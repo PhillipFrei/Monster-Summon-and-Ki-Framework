@@ -1,0 +1,58 @@
+using System;
+using System.Collections.Generic;
+using Verse;
+
+namespace MSKF
+{
+    // Geometry is expressed in cells, relative to the creature's origin.
+    public sealed class HitZoneSpec
+    {
+        public string id;
+        public float offsetX;
+        public float offsetZ;
+        public float radius = 0.5f;
+        public string bodyPart;
+    }
+
+    // Data contract only. This does not alter native pathfinding or damage.
+    public sealed class CreatureProfileDef : Def
+    {
+        public float drawWidth = 1f;
+        public float drawHeight = 1f;
+        public int collisionWidth = 1;
+        public int collisionLength = 1;
+        public bool allowGround = true;
+        public bool allowLowFlight;
+        public bool allowHighFlight;
+        public bool allowJump;
+        public List<HitZoneSpec> hitZones = new List<HitZoneSpec>();
+
+        private static bool Positive(float value) =>
+            float.IsFinite(value) && value > 0f;
+
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach (var error in base.ConfigErrors()) yield return error;
+            if (!Positive(drawWidth) || !Positive(drawHeight))
+                yield return "draw dimensions must be finite and positive.";
+            if (collisionWidth < 1 || collisionLength < 1)
+                yield return "collision dimensions must be positive.";
+            if (!allowGround && !allowLowFlight && !allowHighFlight)
+                yield return "at least one movement mode must be enabled.";
+            if (hitZones == null)
+            {
+                yield return "hitZones must not be null.";
+                yield break;
+            }
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var zone in hitZones)
+            {
+                if (zone == null) { yield return "null hit zone."; continue; }
+                if (string.IsNullOrWhiteSpace(zone.id) || !ids.Add(zone.id))
+                    yield return "hit-zone IDs must be nonempty and unique.";
+                if (!Positive(zone.radius) || !float.IsFinite(zone.offsetX) || !float.IsFinite(zone.offsetZ))
+                    yield return "hit-zone geometry must be finite with a positive radius.";
+            }
+        }
+    }
+}
