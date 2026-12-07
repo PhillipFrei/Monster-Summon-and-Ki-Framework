@@ -3,7 +3,7 @@ on:
   push:
     paths:
       - 'Source/Core/**'
-      - 'Mods/MonsterSummonAndKiFramework/**'
+      - 'Mods/**'
       - '.github/workflows/build-core.yml'
   workflow_dispatch:
 permissions:
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
       - name: Restore
         run: dotnet restore Source/Core/MSKF.Core.csproj
       - name: Build
@@ -23,15 +23,20 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          $folder = 'dist/MonsterSummonAndKiFramework'
-          New-Item -ItemType Directory -Force -Path "$folder/1.6/Assemblies" | Out-Null
-          Copy-Item 'Mods/MonsterSummonAndKiFramework/About' -Destination "$folder/About" -Recurse
-          Copy-Item 'Source/Core/bin/Release/net472/MSKF.Core.dll' "$folder/1.6/Assemblies/MSKF.Core.dll"
-          [xml]$about = Get-Content "$folder/About/About.xml" -Raw
-          if ($about.ModMetaData.packageId -ne 'phillipfrei.mskf.core') { throw 'Incorrect package ID' }
-          Compress-Archive -Path $folder -DestinationPath 'dist/MSKF_Core_0.0.1-alpha.1.zip'
+          New-Item -ItemType Directory -Force -Path 'dist' | Out-Null
+          Copy-Item 'Mods/MonsterSummonAndKiFramework' -Destination 'dist/MonsterSummonAndKiFramework' -Recurse
+          Copy-Item 'Mods/MonsterSummonAndKiFrameworkTestCreatures' -Destination 'dist/MonsterSummonAndKiFrameworkTestCreatures' -Recurse
+          $core = 'dist/MonsterSummonAndKiFramework'
+          New-Item -ItemType Directory -Force -Path "$core/1.7/Assemblies" | Out-Null
+          Copy-Item 'Source/Core/bin/Release/net10.0/MSKF.Core.dll' "$core/1.7/Assemblies/MSKF.Core.dll"
+          [xml]$about = Get-Content "$core/About/About.xml" -Raw
+          if ($about.ModMetaData.packageId -ne 'phillipfrei.mskf.core') { throw 'Incorrect core package ID' }
+          if ($about.ModMetaData.supportedVersions.li -ne '1.7') { throw 'Incorrect game version' }
+          [xml]$profiles = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/CreatureProfiles.xml' -Raw
+          if ($profiles.Defs.'MSKF.CreatureProfileDef'.Count -ne 3) { throw 'Expected three creature profiles' }
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.2.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-Core-0.0.1-alpha.1
-          path: dist/MSKF_Core_0.0.1-alpha.1.zip
+          name: MSKF-0.0.1-alpha.2
+          path: dist/MSKF_0.0.1-alpha.2.zip
           if-no-files-found: error
