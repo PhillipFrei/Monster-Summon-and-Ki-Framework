@@ -1,0 +1,8 @@
+# Alpha.3 runtime test
+Requires RimWorld 1.7, Harmony, MSKF Core and MSKF - Test Creatures. Replace both old mod folders. Use a disposable map; pause the game. Enable development mode. Use the vanilla debug action Spawn pawn and search for MSKF test golem. The prototype uses vanilla lancer art/anatomy and can be hostile or uncontrolled; do not use a production save.
+
+Startup log: three valid profiles, geometry self-test PASS and Harmony self-test PASS. Alpha.2 runtime status remains unverified.
+
+In the debug actions menu, MSKF > Probe hit zone, then click the center and the three peripheral zones. The origin is DrawPos, zones rotate with pawn facing (north canonical, +z forward, -x left in canonical coordinates). Head center 0.8 cells forward; left/right centers 0.8 cells to either side. Click away for MISS. Only one zone is selected per click; overlap resolved by normalized distance to center, then ordinal ID within one profile. Across creatures, first minimum wins. Inspect Player.log. Right-click to exit the tool.
+
+Then use MSKF > Damage hit zone (5 blunt), click the same zones. Check native Health tab and compare injuries. The test submits a single DamageInfo with explicit body part and armor penetration; actual injury can be affected by native damage processing. Missing parts do not receive damage. This is debug-driven spatial point detection, not a projectile or melee hook. Real collision, flight, animation, final graphics, independent hitbox HP and normal weapon interception are not implemented. Dimensions are provisional. Base anatomy/graphics were checked against the provided 1.6 archive; current runtime compatibility still requires testing.
