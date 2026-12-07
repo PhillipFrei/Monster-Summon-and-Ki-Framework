@@ -3,7 +3,7 @@
   <ThingDef ParentName="BaseMechanoidWalker">
     <defName>MSKF_TestGolem</defName>
     <label>MSKF test golem</label>
-    <description>Temporary mechanical test creature. Uses vanilla lancer art and anatomy to test spatial hit zones. Not the finished stone golem.</description>
+    <description>Temporary mechanical test creature. Uses custom Runenwaechter art and vanilla lancer anatomy to test spatial hit zones. Not the finished stone golem.</description>
     <statBases>
       <MoveSpeed>2</MoveSpeed>
       <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
@@ -25,10 +25,10 @@
     <combatPower>100</combatPower>
     <lifeStages>
       <li>
-        <bodyGraphicData><texPath>Things/Pawn/Mechanoid/Lancer</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize></bodyGraphicData>
+        <bodyGraphicData><texPath>MSKF/Creatures/Golem/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize></bodyGraphicData>
       </li>
       <li MayRequire="Ludeon.RimWorld.Biotech">
-        <bodyGraphicData><texPath>Things/Pawn/Mechanoid/Lancer</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize></bodyGraphicData>
+        <bodyGraphicData><texPath>MSKF/Creatures/Golem/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize></bodyGraphicData>
       </li>
     </lifeStages>
   </PawnKindDef>

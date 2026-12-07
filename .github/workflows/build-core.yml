@@ -36,9 +36,16 @@ jobs:
           if ($profiles.Defs.'MSKF.CreatureProfileDef'.Count -ne 3) { throw 'Expected three creature profiles' }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
           if ($golem.Defs.PawnKindDef.defName -ne 'MSKF_TestGolem') { throw 'Missing test golem' }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.3.zip'
+          $textureRoot = 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Textures/MSKF/Creatures/Golem'
+          foreach ($dir in @('north','east','south','west')) {
+            $png = Join-Path $textureRoot "Golem_$dir.png"
+            if (-not (Test-Path $png)) { throw "Missing $png" }
+            $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
+            if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
+          }
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.4.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.3
-          path: dist/MSKF_0.0.1-alpha.3.zip
+          name: MSKF-0.0.1-alpha.4
+          path: dist/MSKF_0.0.1-alpha.4.zip
           if-no-files-found: error
