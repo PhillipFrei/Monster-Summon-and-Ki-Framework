@@ -1,0 +1,37 @@
+name: Build MSKF Core
+on:
+  push:
+    paths:
+      - 'Source/Core/**'
+      - 'Mods/MonsterSummonAndKiFramework/**'
+      - '.github/workflows/build-core.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore Source/Core/MSKF.Core.csproj
+      - name: Build
+        run: dotnet build Source/Core/MSKF.Core.csproj --configuration Release --no-restore
+      - name: Package
+        shell: pwsh
+        run: |
+          $folder = 'dist/MonsterSummonAndKiFramework'
+          New-Item -ItemType Directory -Force -Path "$folder/1.6/Assemblies" | Out-Null
+          Copy-Item 'Mods/MonsterSummonAndKiFramework/About' -Destination "$folder/About" -Recurse
+          Copy-Item 'Source/Core/bin/Release/net472/MSKF.Core.dll' "$folder/1.6/Assemblies/MSKF.Core.dll"
+          [xml]$about = Get-Content "$folder/About/About.xml" -Raw
+          if ($about.ModMetaData.packageId -ne 'phillipfrei.mskf.core') { throw 'Incorrect package ID' }
+          Compress-Archive -Path $folder -DestinationPath 'dist/MSKF_Core_0.0.1-alpha.1.zip'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MSKF-Core-0.0.1-alpha.1
+          path: dist/MSKF_Core_0.0.1-alpha.1.zip
+          if-no-files-found: error
