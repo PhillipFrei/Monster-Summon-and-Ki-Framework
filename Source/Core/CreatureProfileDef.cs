@@ -12,11 +12,13 @@ namespace MSKF
         public float offsetZ;
         public float radius = 0.5f;
         public string bodyPart;
+        public int bodyPartIndex;
     }
 
-    // Data contract only. This does not alter native pathfinding or damage.
+    // Optional race binding; no automatic pathfinding or weapon interception.
     public sealed class CreatureProfileDef : Def
     {
+        public ThingDef race;
         public float drawWidth = 1f;
         public float drawHeight = 1f;
         public int collisionWidth = 1;
@@ -52,6 +54,8 @@ namespace MSKF
                     yield return "hit-zone IDs must be nonempty and unique.";
                 if (!Positive(zone.radius) || !float.IsFinite(zone.offsetX) || !float.IsFinite(zone.offsetZ))
                     yield return "hit-zone geometry must be finite with a positive radius.";
+                if (race != null && (string.IsNullOrWhiteSpace(zone.bodyPart) || zone.bodyPartIndex < 0))
+                    yield return "bound hit zone requires a body part name and nonnegative index.";
             }
         }
     }
