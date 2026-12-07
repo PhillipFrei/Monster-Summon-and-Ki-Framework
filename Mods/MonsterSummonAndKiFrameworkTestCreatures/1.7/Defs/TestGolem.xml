@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BaseMechanoidWalker">
+    <defName>MSKF_TestGolem</defName>
+    <label>MSKF test golem</label>
+    <description>Temporary mechanical test creature. Uses vanilla lancer art and anatomy to test spatial hit zones. Not the finished stone golem.</description>
+    <statBases>
+      <MoveSpeed>2</MoveSpeed>
+      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+    </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
+    <race>
+      <body>Lancer</body>
+      <baseBodySize>2</baseBodySize>
+      <baseHealthScale>2</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef>
+    <defName>MSKF_TestGolem</defName>
+    <label>MSKF test golem</label>
+    <race>MSKF_TestGolem</race>
+    <combatPower>100</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData><texPath>Things/Pawn/Mechanoid/Lancer</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize></bodyGraphicData>
+      </li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
+        <bodyGraphicData><texPath>Things/Pawn/Mechanoid/Lancer</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize></bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>
