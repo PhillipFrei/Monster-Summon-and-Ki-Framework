@@ -4,10 +4,10 @@
   <author>PhillipFrei</author>
   <packageId>phillipfrei.mskf.testcreatures</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <modVersion>0.0.1-alpha.2</modVersion>
+  <modVersion>0.0.1-alpha.3</modVersion>
   <modDependencies>
     <li><packageId>phillipfrei.mskf.core</packageId><displayName>Monster Summon and Ki Framework</displayName><downloadUrl>https://github.com/PhillipFrei/Monster-Summon-and-Ki-Framework</downloadUrl></li>
   </modDependencies>
   <loadAfter><li>phillipfrei.mskf.core</li></loadAfter>
-  <description>Experimental XML test profiles only. No spawnable creatures yet.</description>
+  <description>Experimental test golem using native lancer art and anatomy, plus unspawnable wolf and dragon profiles. Debug hit-zone tests only.</description>
 </ModMetaData>
