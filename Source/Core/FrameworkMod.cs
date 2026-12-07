@@ -1,25 +1,61 @@
 using System;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Verse;
 
 namespace MSKF
 {
-    // Load smoke test only. No Harmony patches or gameplay state changes.
     public sealed class FrameworkMod : Mod
     {
         public const string PackageId = "phillipfrei.mskf.core";
-        public const string Version = "0.0.1-alpha.1";
+        public const string Version = "0.0.1-alpha.2";
 
         public FrameworkMod(ModContentPack content) : base(content)
         {
-            var harmonyVersion = typeof(Harmony).Assembly.GetName().Version;
-            Log.Message("[MSKF] Core " + Version + " initialized; Harmony assembly " + harmonyVersion + ".");
+            Log.Message("[MSKF] Core " + Version + " initialized; Harmony assembly " + typeof(Harmony).Assembly.GetName().Version + ".");
             LongEventHandler.ExecuteWhenFinished(ReportReady);
         }
 
         private static void ReportReady()
         {
-            Log.Message("[MSKF] Core startup callback reached. Load smoke test only; no gameplay patches installed.");
+            try
+            {
+                var profiles = DefDatabase<CreatureProfileDef>.AllDefsListForReading;
+                var valid = 0;
+                foreach (var profile in profiles)
+                {
+                    var errors = profile.ConfigErrors().ToArray();
+                    if (errors.Length == 0) valid++;
+                    else foreach (var error in errors)
+                        Log.Error("[MSKF] Profile " + profile.defName + ": " + error);
+                }
+                Log.Message("[MSKF] Creature profiles: " + profiles.Count + " loaded, " + valid + " valid.");
+                RunPatchProbe();
+                Log.Message("[MSKF] Core startup callback reached. No game methods patched.");
+            }
+            catch (Exception ex)
+            {
+                Log.Error("[MSKF] Core diagnostic failed: " + ex);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static int ProbeTarget() { return 41; }
+
+        private static void ProbePostfix(ref int __result) { __result += 1; }
+
+        private static void RunPatchProbe()
+        {
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var target = typeof(FrameworkMod).GetMethod(nameof(ProbeTarget), flags);
+            var postfix = typeof(FrameworkMod).GetMethod(nameof(ProbePostfix), flags);
+            var harmony = new Harmony(PackageId + ".selftest");
+            if (ProbeTarget() != 41) throw new InvalidOperationException("Unexpected unpatched probe result.");
+            harmony.Patch(target, postfix: new HarmonyMethod(postfix));
+            if (ProbeTarget() != 42) throw new InvalidOperationException("Harmony postfix did not change the probe result.");
+            Log.Message("[MSKF] Harmony self-test PASS (41 -> 42); only private probe method patched.");
         }
     }
 }
