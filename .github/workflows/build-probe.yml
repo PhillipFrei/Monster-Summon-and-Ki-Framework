@@ -1,0 +1,24 @@
+name: Build reference probe
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore Source/BuildProbe/BuildProbe.csproj
+      - name: Build
+        run: dotnet build Source/BuildProbe/BuildProbe.csproj --configuration Release --no-restore
+      - name: Upload compiled probe only
+        uses: actions/upload-artifact@v4
+        with:
+          name: MSKF-BuildProbe
+          path: Source/BuildProbe/bin/Release/net472/MSKF.BuildProbe.dll
+          if-no-files-found: error
