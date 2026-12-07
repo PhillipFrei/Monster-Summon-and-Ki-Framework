@@ -3,13 +3,14 @@
   <MSKF.CreatureProfileDef>
     <defName>MSKF_TestGolemProfile</defName>
     <label>test golem profile</label>
+    <race>MSKF_TestGolem</race>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>2</collisionWidth><collisionLength>2</collisionLength>
     <hitZones>
-      <li><id>torso</id><radius>0.8</radius></li>
-      <li><id>head</id><offsetZ>0.8</offsetZ><radius>0.35</radius></li>
-      <li><id>leftArm</id><offsetX>-0.8</offsetX><radius>0.4</radius></li>
-      <li><id>rightArm</id><offsetX>0.8</offsetX><radius>0.4</radius></li>
+      <li><id>torso</id><radius>0.8</radius><bodyPart>MechanicalThorax</bodyPart></li>
+      <li><id>head</id><offsetZ>0.8</offsetZ><radius>0.35</radius><bodyPart>MechanicalHead</bodyPart></li>
+      <li><id>leftArm</id><offsetX>-0.8</offsetX><radius>0.4</radius><bodyPart>MechanicalArm</bodyPart><bodyPartIndex>0</bodyPartIndex></li>
+      <li><id>rightArm</id><offsetX>0.8</offsetX><radius>0.4</radius><bodyPart>MechanicalArm</bodyPart><bodyPartIndex>1</bodyPartIndex></li>
     </hitZones>
   </MSKF.CreatureProfileDef>
   <MSKF.CreatureProfileDef>
