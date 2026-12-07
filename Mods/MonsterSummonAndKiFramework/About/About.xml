@@ -3,10 +3,8 @@
   <name>Monster Summon and Ki Framework</name>
   <author>PhillipFrei</author>
   <packageId>phillipfrei.mskf.core</packageId>
-  <supportedVersions>
-    <li>1.6</li>
-  </supportedVersions>
-  <modVersion>0.0.1-alpha.1</modVersion>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modVersion>0.0.1-alpha.2</modVersion>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -14,8 +12,6 @@
       <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
     </li>
   </modDependencies>
-  <loadAfter>
-    <li>brrainz.harmony</li>
-  </loadAfter>
-  <description>Internal development build 0.0.1-alpha.1. Tests framework assembly loading and Harmony availability only. No creature definitions or gameplay changes. In-game verification pending.</description>
+  <loadAfter><li>brrainz.harmony</li></loadAfter>
+  <description>Internal development build for RimWorld 1.7. Creature profile XML contract, validation and isolated Harmony patch probe. No gameplay patches or spawnable creatures. Runtime test of this build pending.</description>
 </ModMetaData>
