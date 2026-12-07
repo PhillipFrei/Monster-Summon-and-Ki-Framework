@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_TestGolemProfile</defName>
+    <label>test golem profile</label>
+    <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
+    <collisionWidth>2</collisionWidth><collisionLength>2</collisionLength>
+    <hitZones>
+      <li><id>torso</id><radius>0.8</radius></li>
+      <li><id>head</id><offsetZ>0.8</offsetZ><radius>0.35</radius></li>
+      <li><id>leftArm</id><offsetX>-0.8</offsetX><radius>0.4</radius></li>
+      <li><id>rightArm</id><offsetX>0.8</offsetX><radius>0.4</radius></li>
+    </hitZones>
+  </MSKF.CreatureProfileDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_TestWolfProfile</defName>
+    <label>test wolf profile</label>
+    <drawWidth>1.5</drawWidth><drawHeight>1.5</drawHeight>
+    <allowJump>true</allowJump>
+    <hitZones><li><id>body</id><radius>0.65</radius></li></hitZones>
+  </MSKF.CreatureProfileDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_TestDragonProfile</defName>
+    <label>test dragon profile</label>
+    <drawWidth>6</drawWidth><drawHeight>6</drawHeight>
+    <collisionWidth>3</collisionWidth><collisionLength>4</collisionLength>
+    <allowLowFlight>true</allowLowFlight><allowHighFlight>true</allowHighFlight>
+    <hitZones>
+      <li><id>body</id><radius>1.2</radius></li>
+      <li><id>head</id><offsetZ>1.5</offsetZ><radius>0.55</radius></li>
+      <li><id>leftWing</id><offsetX>-2</offsetX><radius>1</radius></li>
+      <li><id>rightWing</id><offsetX>2</offsetX><radius>1</radius></li>
+    </hitZones>
+  </MSKF.CreatureProfileDef>
+</Defs>
