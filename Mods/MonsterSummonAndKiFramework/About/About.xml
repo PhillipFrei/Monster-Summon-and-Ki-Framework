@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Monster Summon and Ki Framework</name>
+  <author>PhillipFrei</author>
+  <packageId>phillipfrei.mskf.core</packageId>
+  <supportedVersions>
+    <li>1.6</li>
+  </supportedVersions>
+  <modVersion>0.0.1-alpha.1</modVersion>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+  </loadAfter>
+  <description>Internal development build 0.0.1-alpha.1. Tests framework assembly loading and Harmony availability only. No creature definitions or gameplay changes. In-game verification pending.</description>
+</ModMetaData>
