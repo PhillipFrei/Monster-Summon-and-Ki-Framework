@@ -1,0 +1,4 @@
+# Alpha.2 test plan
+Alpha.1 startup passed in RimWorld 1.7.5028 rev893, Waylith, macOS Apple M3, Harmony library 3.0.0.0-rc.7, on 2026-12-07. The older assembly used 1.6 references. No gameplay patches were tested.
+
+Alpha.2 targets 1.7 directly. Install the two folders from the bundle in the game Mods directory, replacing the previous core folder rather than creating a duplicate. Enable Harmony, then MSKF Core, then MSKF - Test Creatures. Restart. Use a disposable test map, preferably with only these mods and Core. Check Player.log for startup, three valid profiles, and Harmony self-test. Without the optional Test Creatures mod zero profiles is expected. No spawnable pawns, movement, collision or damage behavior is implemented. Geometry values are provisional examples, not balance decisions. Body-part strings are reserved metadata, not resolved BodyPartDefs. All new behavior requires future runtime tests.
