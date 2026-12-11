@@ -7,5 +7,6 @@ HitRayTests.Run();
 MeleeReachTests.Run();
 ProjectileHitTests.Run();
 AreaHitTests.Run();
-if (args.Length != 1) throw new System.ArgumentException("Pass the RimWorld reference Assembly-CSharp.dll to verify the native hooks.");
+if (args.Length != 2) throw new System.ArgumentException("Pass reference Assembly-CSharp.dll and Test Creatures Defs directory.");
 MeleeApiCheck.Run(args[0]);
+GolemAnatomyTests.Run(args[1]);

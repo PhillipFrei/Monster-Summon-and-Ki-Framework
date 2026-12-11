@@ -21,7 +21,7 @@ jobs:
         run: dotnet restore Source/Core/MSKF.Core.csproj
       - name: Build
         run: dotnet build Source/Core/MSKF.Core.csproj --configuration Release --no-restore
-      - name: Geometry, path, melee, projectile and explosion reference tests
+      - name: Geometry, combat reference and anatomy XML tests
         shell: pwsh
         run: |
           $assets = Get-Content 'Source/Core/obj/project.assets.json' -Raw | ConvertFrom-Json
@@ -33,7 +33,7 @@ jobs:
             if (Test-Path $candidate) { $refPath = $candidate; break }
           }
           if (-not $refPath) { throw 'Reference Assembly-CSharp file not found' }
-          dotnet run --project Source/FootprintTests/FootprintTests.csproj --configuration Release -- "$refPath"
+          dotnet run --project Source/FootprintTests/FootprintTests.csproj --configuration Release -- "$refPath" "Mods/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs"
           if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
       - name: Package
         shell: pwsh
@@ -57,6 +57,11 @@ jobs:
           if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalExplosionHitZones -ne 'true') { throw 'Missing test golem explosion opt-in' }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
           if ($golem.Defs.PawnKindDef.defName -ne 'MSKF_TestGolem') { throw 'Missing test golem' }
+          if ($golem.Defs.ThingDef.race.body -ne 'MSKF_GolemBody') { throw 'Incorrect golem body binding' }
+          foreach ($defFile in @('GolemBody.xml','GolemBodyParts.xml')) {
+            [xml]$anatomy = Get-Content "dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/$defFile" -Raw
+            if (-not $anatomy.Defs) { throw "Invalid anatomy file $defFile" }
+          }
           $textureRoot = 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Textures/MSKF/Creatures/Golem'
           foreach ($dir in @('north','east','south','west')) {
             $png = Join-Path $textureRoot "Golem_$dir.png"
@@ -64,9 +69,9 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.10.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.11.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.10
-          path: dist/MSKF_0.0.1-alpha.10.zip
+          name: MSKF-0.0.1-alpha.11
+          path: dist/MSKF_0.0.1-alpha.11.zip
           if-no-files-found: error

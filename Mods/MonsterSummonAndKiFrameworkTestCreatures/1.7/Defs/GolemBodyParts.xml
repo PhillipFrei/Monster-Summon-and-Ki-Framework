@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Provisional structural HP, not final balance. No biological bleeding. -->
+  <BodyPartDef Name="MSKF_StonePartBase" Abstract="True">
+    <permanentInjuryChanceFactor>0</permanentInjuryChanceFactor>
+    <skinCovered>false</skinCovered>
+    <solid>true</solid>
+    <alive>false</alive>
+    <bleedRate>0</bleedRate>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemTorso</defName>
+    <label>stone torso</label>
+    <hitPoints>40</hitPoints>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemHead</defName>
+    <label>stone head</label>
+    <hitPoints>30</hitPoints>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemLeftArm</defName>
+    <label>left stone arm</label>
+    <hitPoints>30</hitPoints>
+    <tags><li>ManipulationLimbCore</li></tags>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemRightArm</defName>
+    <label>right stone arm</label>
+    <hitPoints>30</hitPoints>
+    <tags><li>ManipulationLimbCore</li></tags>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemLeftLeg</defName>
+    <label>left stone leg</label>
+    <hitPoints>30</hitPoints>
+    <tags><li>MovingLimbCore</li></tags>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemRightLeg</defName>
+    <label>right stone leg</label>
+    <hitPoints>30</hitPoints>
+    <tags><li>MovingLimbCore</li></tags>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemRuneCore</defName>
+    <label>rune core</label>
+    <hitPoints>10</hitPoints>
+    <tags><li>ConsciousnessSource</li></tags>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemSightRune</defName>
+    <label>sight rune</label>
+    <hitPoints>10</hitPoints>
+    <tags><li>SightSource</li></tags>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemHearingRune</defName>
+    <label>hearing rune</label>
+    <hitPoints>10</hitPoints>
+    <tags><li>HearingSource</li></tags>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemFist</defName>
+    <label>stone fist</label>
+    <hitPoints>20</hitPoints>
+    <tags><li>ManipulationLimbSegment</li></tags>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemGrip</defName>
+    <label>grip joint</label>
+    <hitPoints>10</hitPoints>
+    <tags><li>ManipulationLimbDigit</li></tags>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_GolemFoot</defName>
+    <label>stone foot</label>
+    <hitPoints>20</hitPoints>
+    <tags><li>MovingLimbSegment</li></tags>
+  </BodyPartDef>
+</Defs>

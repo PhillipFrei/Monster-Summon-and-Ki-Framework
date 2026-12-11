@@ -4,7 +4,7 @@
   <author>PhillipFrei</author>
   <packageId>phillipfrei.mskf.core</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <modVersion>0.0.1-alpha.10</modVersion>
+  <modVersion>0.0.1-alpha.11</modVersion>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -13,5 +13,5 @@
     </li>
   </modDependencies>
   <loadAfter><li>brrainz.harmony</li></loadAfter>
-  <description>Development build for RimWorld 1.7. Rotating point hit zones, explicit native body-part damage in debug mode, isolated Harmony probe. Opt-in native melee hit-part routing; explicit experimental footprint melee reach job; native AI unchanged. Debug-only selected-pawn overlay with facing and observed movement arrows. Optional experimental 3x3 ground collision gate, disabled by default. Experimental footprint-aware debug route. Opt-in vanilla bullet hit zones and separate endpoint extension. Opt-in native explosion outer-zone routing with per-explosion dedup. Alpha.5 through alpha.10 runtime tests pending.</description>
+  <description>Development build for RimWorld 1.7. Rotating point hit zones, explicit native body-part damage in debug mode, isolated Harmony probe. Opt-in native melee hit-part routing; explicit experimental footprint melee reach job; native AI unchanged. Debug-only selected-pawn overlay with facing and observed movement arrows. Optional experimental 3x3 ground collision gate, disabled by default. Experimental footprint-aware debug route. Opt-in vanilla bullet hit zones and separate endpoint extension. Opt-in native explosion outer-zone routing with per-explosion dedup. Optional distinct body-part mapping validation. Alpha.5 through alpha.11 runtime tests pending.</description>
 </ModMetaData>

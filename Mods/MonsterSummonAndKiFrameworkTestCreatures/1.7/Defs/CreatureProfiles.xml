@@ -10,11 +10,14 @@
     <experimentalMeleeHitZones>true</experimentalMeleeHitZones>
     <experimentalProjectileHitZones>true</experimentalProjectileHitZones>
     <experimentalExplosionHitZones>true</experimentalExplosionHitZones>
+    <requireDistinctBodyPartMappings>true</requireDistinctBodyPartMappings>
     <hitZones>
-      <li><id>torso</id><radius>0.8</radius><bodyPart>MechanicalThorax</bodyPart></li>
-      <li><id>head</id><offsetZ>0.8</offsetZ><radius>0.35</radius><bodyPart>MechanicalHead</bodyPart></li>
-      <li><id>leftArm</id><offsetX>-0.8</offsetX><radius>0.4</radius><bodyPart>MechanicalArm</bodyPart><bodyPartIndex>0</bodyPartIndex></li>
-      <li><id>rightArm</id><offsetX>0.8</offsetX><radius>0.4</radius><bodyPart>MechanicalArm</bodyPart><bodyPartIndex>1</bodyPartIndex></li>
+      <li><id>torso</id><radius>0.8</radius><bodyPart>MSKF_GolemTorso</bodyPart></li>
+      <li><id>head</id><offsetZ>0.8</offsetZ><radius>0.35</radius><bodyPart>MSKF_GolemHead</bodyPart></li>
+      <li><id>leftArm</id><offsetX>-0.8</offsetX><radius>0.4</radius><bodyPart>MSKF_GolemLeftArm</bodyPart></li>
+      <li><id>rightArm</id><offsetX>0.8</offsetX><radius>0.4</radius><bodyPart>MSKF_GolemRightArm</bodyPart></li>
+      <li><id>leftLeg</id><offsetX>-0.45</offsetX><offsetZ>-0.75</offsetZ><radius>0.3</radius><bodyPart>MSKF_GolemLeftLeg</bodyPart></li>
+      <li><id>rightLeg</id><offsetX>0.45</offsetX><offsetZ>-0.75</offsetZ><radius>0.3</radius><bodyPart>MSKF_GolemRightLeg</bodyPart></li>
     </hitZones>
   </MSKF.CreatureProfileDef>
   <MSKF.CreatureProfileDef>

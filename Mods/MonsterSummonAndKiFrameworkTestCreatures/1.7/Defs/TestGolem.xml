@@ -3,7 +3,7 @@
   <ThingDef ParentName="BaseMechanoidWalker">
     <defName>MSKF_TestGolem</defName>
     <label>MSKF test golem</label>
-    <description>Temporary mechanical test creature. Uses custom Runenwaechter art and vanilla lancer anatomy to test spatial hit zones. Not the finished stone golem.</description>
+    <description>Temporary mechanical test creature. Uses custom Runenwaechter art and a provisional stone body with native health records. Not the finished stone golem.</description>
     <statBases>
       <MoveSpeed>2</MoveSpeed>
       <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
@@ -13,7 +13,7 @@
       <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
     </tools>
     <race>
-      <body>Lancer</body>
+      <body>MSKF_GolemBody</body>
       <baseBodySize>2</baseBodySize>
       <baseHealthScale>2</baseHealthScale>
     </race>

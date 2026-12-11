@@ -27,6 +27,7 @@ namespace MSKF
         public bool experimentalMeleeHitZones;
         public bool experimentalProjectileHitZones;
         public bool experimentalExplosionHitZones;
+        public bool requireDistinctBodyPartMappings;
         public bool allowGround = true;
         public bool allowLowFlight;
         public bool allowHighFlight;
@@ -60,6 +61,7 @@ namespace MSKF
                 yield break;
             }
             var ids = new HashSet<string>(StringComparer.Ordinal);
+            var mappedParts = new HashSet<BodyPartRecord>();
             foreach (var zone in hitZones)
             {
                 if (zone == null) { yield return "null hit zone."; continue; }
@@ -69,8 +71,14 @@ namespace MSKF
                     yield return "hit-zone geometry must be finite with a positive radius.";
                 if (race != null && (string.IsNullOrWhiteSpace(zone.bodyPart) || zone.bodyPartIndex < 0))
                     yield return "bound hit zone requires a body part name and nonnegative index.";
-                else if (race != null && BodyPartMapping.Resolve(race, zone) == null)
-                    yield return "unresolved native body part for zone " + zone.id + ": " + zone.bodyPart + "[" + zone.bodyPartIndex + "]";
+                else if (race != null)
+                {
+                    var part = BodyPartMapping.Resolve(race, zone);
+                    if (part == null)
+                        yield return "unresolved native body part for zone " + zone.id + ": " + zone.bodyPart + "[" + zone.bodyPartIndex + "]";
+                    else if (requireDistinctBodyPartMappings && !mappedParts.Add(part))
+                        yield return "duplicate native body part for zone " + zone.id + " in distinct-mapping profile.";
+                }
             }
         }
     }
