@@ -47,12 +47,17 @@ namespace MSKF
 
         public static HitZoneSpec ResolveApproach(CreatureProfileDef profile, float x, float z, out double contact)
         {
+            return ResolveSegment(profile,x,z,0,0,out contact);
+        }
+
+        public static HitZoneSpec ResolveSegment(CreatureProfileDef profile,float sx,float sz,float ex,float ez,out double contact)
+        {
             contact = double.PositiveInfinity;
             HitZoneSpec best = null;
             if (profile?.hitZones == null) return null;
             foreach (var zone in profile.hitZones)
             {
-                if (zone == null || !HitRayMath.FirstContact(x, z, 0, 0,
+                if (zone == null || !HitRayMath.FirstContact(sx, sz, ex, ez,
                     zone.offsetX, zone.offsetZ, zone.radius, out double t)) continue;
                 if (HitRayMath.Prefer(t, zone.id, contact, best?.id))
                 { best = zone; contact = t; }
@@ -94,6 +99,16 @@ namespace MSKF
                 if (ResolveApproach(p, local.x, local.y, out _)?.id != "head")
                     throw new InvalidOperationException("melee approach rotation " + r);
             }
+            for (int r = 0; r < 4; r++)
+            {
+                var a = ToWorld(-3,0,r);
+                var b = ToWorld(-.75f,0,r);
+                var la = ToLocal(a.x,a.y,r);
+                var lb = ToLocal(b.x,b.y,r);
+                if (ResolveSegment(p,la.x,la.y,lb.x,lb.y,out _)?.id != "left")
+                    throw new InvalidOperationException("projectile segment rotation " + r);
+            }
+            Log.Message("[MSKF] Projectile segment rotation self-test PASS: four directions.");
             Log.Message("[MSKF] Melee approach rotation self-test PASS: four directions.");
             Log.Message("[MSKF] Overlay geometry self-test PASS: 16 zone/rotation round trips.");
             Log.Message("[MSKF] Geometry self-test PASS: four rotations, torso, left, right, miss.");

@@ -21,7 +21,7 @@ jobs:
         run: dotnet restore Source/Core/MSKF.Core.csproj
       - name: Build
         run: dotnet build Source/Core/MSKF.Core.csproj --configuration Release --no-restore
-      - name: Geometry, path and melee reference tests
+      - name: Geometry, path, melee and projectile reference tests
         shell: pwsh
         run: |
           $assets = Get-Content 'Source/Core/obj/project.assets.json' -Raw | ConvertFrom-Json
@@ -53,6 +53,7 @@ jobs:
           [xml]$profiles = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/CreatureProfiles.xml' -Raw
           if ($profiles.Defs.'MSKF.CreatureProfileDef'.Count -ne 3) { throw 'Expected three creature profiles' }
           if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalMeleeHitZones -ne 'true') { throw 'Missing test golem melee opt-in' }
+          if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalProjectileHitZones -ne 'true') { throw 'Missing test golem projectile opt-in' }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
           if ($golem.Defs.PawnKindDef.defName -ne 'MSKF_TestGolem') { throw 'Missing test golem' }
           $textureRoot = 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Textures/MSKF/Creatures/Golem'
@@ -62,9 +63,9 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.8.1.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.9.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.8.1
-          path: dist/MSKF_0.0.1-alpha.8.1.zip
+          name: MSKF-0.0.1-alpha.9
+          path: dist/MSKF_0.0.1-alpha.9.zip
           if-no-files-found: error

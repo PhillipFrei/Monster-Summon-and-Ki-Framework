@@ -25,6 +25,7 @@ namespace MSKF
         public int collisionLength = 1;
         public bool experimentalGroundCollision;
         public bool experimentalMeleeHitZones;
+        public bool experimentalProjectileHitZones;
         public bool allowGround = true;
         public bool allowLowFlight;
         public bool allowHighFlight;
@@ -46,6 +47,8 @@ namespace MSKF
                 yield return "experimental collision requires a bound ground-only profile and an odd square (3, 5, 7 or 9 cells wide).";
             if (experimentalMeleeHitZones && (race == null || hitZones == null || hitZones.Count == 0))
                 yield return "experimental melee routing requires a race and mapped hit zones.";
+            if (experimentalProjectileHitZones && (race == null || hitZones == null || hitZones.Count == 0))
+                yield return "experimental projectile routing requires a race and mapped hit zones.";
             if (!allowGround && !allowLowFlight && !allowHighFlight)
                 yield return "at least one movement mode must be enabled.";
             if (hitZones == null)

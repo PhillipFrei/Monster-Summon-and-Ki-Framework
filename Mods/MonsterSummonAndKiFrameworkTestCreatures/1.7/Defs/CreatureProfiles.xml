@@ -8,6 +8,7 @@
     <collisionWidth>3</collisionWidth><collisionLength>3</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalMeleeHitZones>true</experimentalMeleeHitZones>
+    <experimentalProjectileHitZones>true</experimentalProjectileHitZones>
     <hitZones>
       <li><id>torso</id><radius>0.8</radius><bodyPart>MechanicalThorax</bodyPart></li>
       <li><id>head</id><offsetZ>0.8</offsetZ><radius>0.35</radius><bodyPart>MechanicalHead</bodyPart></li>

@@ -1,0 +1,16 @@
+# Alpha 9 — experimental vanilla bullet hit zones
+Cumulative Alpha 5–8.1 tests remain open. Install both mod folders in a disposable RimWorld 1.7 map; DevMode. Core remains independent of Test Creatures. No game runtime verification yet.
+
+Two independent debug stages, both default OFF and nonpersistent:
+- MSKF > Toggle experimental projectile hit zones: only exact vanilla Bullet impacts on opted-in creatures. Use launch origin and actual impact position, transformed into the victim's current logical rotation/local coordinates, choose first intersected zone. Primary native DamageInfo may receive a mapped body part if unspecified; existing explicit parts, extra packets, damage amount and armor untouched. No separate TakeDamage call. Scoped context is restored even on exceptions/nested impacts.
+- MSKF > Toggle experimental projectile endpoint extension: optional extension for a native empty, unshielded endpoint matching usedTarget.Cell that is inside the intended creature's current zone and passes native CanHit and conservative cell clearance. No replacement of an existing native impact. Does not change the shot's destination, force a hit along its flight, or provide unrestricted edge click targeting. This changes some eligible native misses at the outer zone into native hits; not a new accuracy model.
+
+R9-01: toggles OFF, ordinary bullets, golem and unregistered target baseline; switch ON, repeat from four directions with stationary golem. Compare overlay, logical rotation, zone log, actual injuries/armor.
+R9-02: different weapon damages, bursts, extra damage packets, missing mapped limb/torso fallback, explicit parts; exactly one primary packet routed at most per impact, no extra damage call.
+R9-03: moving/turning golem, native miss, blocked shield, wall, closed door, cover, intervening pawn, friendly fire flags; without endpoint extension native hit decision unchanged.
+R9-04: turn endpoint extension ON; actual missed endpoint in an outer zone, outside all zones, beyond map edge, blocked cell, target moved/despawned; only eligible terminal impact assigned, never replace real hit on another thing. Verify native CanHit may refuse intended target after a miss. If no eligible case arises, do not claim outer hits verified.
+R9-05: shot crosses zone earlier but terminates outside; not promoted. Direct edge targeting, swept moving geometry and intermediate projectile interception are future work requiring native ordering verification.
+R9-06: ordinary pawn vs ordinary pawn, explosive projectile, custom projectile subclass, beams, turrets with vanilla bullets, save/load, toggles OFF, combat mods, minimal setup. Explosions/area damage not routed by this stage; separate Alpha 10.
+R9-07: verify native API signature/field checks, hook install on M3, startup/rotation checks, performance under bursts; geometry/CI do not prove actual game damage or native hook compatibility.
+
+No proprietary code or DLL committed. Implementation uses original project math and checked native API references. Runtime caveats: exact Bullet class only, line from launch to endpoint at current pose (not swept motion/trajectory history), no ranged target selection/proxy or enlarged mid-flight interception, no custom projectile or flight integration. The endpoint extension is separately gated pending actual game results.

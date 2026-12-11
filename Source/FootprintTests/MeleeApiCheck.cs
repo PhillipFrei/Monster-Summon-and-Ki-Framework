@@ -33,7 +33,24 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
         CheckMethod(md,provider,"Verb","TryFindShootLineFromTo",false,
             "Boolean","Verse.IntVec3","Verse.LocalTargetInfo","Verse.ShootLine&","Boolean");
         CheckMethod(md,provider,"Verb_MeleeAttack","TryCastShot",false,"Boolean");
-        Console.WriteLine("Melee API reference signatures PASS: " + Path.GetFileName(file));
+        CheckMethod(md,provider,"Bullet","Impact",false,"Void","Verse.Thing","Boolean");
+        CheckMethod(md,provider,"Projectile","CanHit",false,"Boolean","Verse.Thing");
+        CheckMethod(md,provider,"Thing","TakeDamage",false,"Verse.DamageWorker.DamageResult","Verse.DamageInfo");
+        CheckField(md,provider,"Projectile","origin","UnityEngine.Vector3");
+        CheckField(md,provider,"Projectile","launcher","Verse.Thing");
+        CheckField(md,provider,"Projectile","intendedTarget","Verse.LocalTargetInfo");
+        CheckField(md,provider,"Projectile","usedTarget","Verse.LocalTargetInfo");
+        Console.WriteLine("Melee and projectile API reference signatures PASS: " + Path.GetFileName(file));
+    }
+    private static void CheckField(MetadataReader md,MeleeApiCheck provider,string type,string name,string expected)
+    {
+        var fields=md.TypeDefinitions.Select(md.GetTypeDefinition)
+            .Where(t=>md.GetString(t.Name)==type)
+            .SelectMany(t=>t.GetFields().Select(md.GetFieldDefinition))
+            .Where(f=>md.GetString(f.Name)==name && (f.Attributes & FieldAttributes.Static)==0)
+            .Select(f=>f.DecodeSignature(provider,null)).ToArray();
+        if(fields.Length!=1 || fields[0]!=expected)
+            throw new Exception("Unsupported projectile field "+type+"."+name+": "+string.Join(",",fields));
     }
     private static void CheckMethod(MetadataReader md,MeleeApiCheck provider,string type,string name,
         bool isStatic,string result,params string[] parameters)
@@ -52,9 +69,9 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
     private static string Name(MetadataReader r, StringHandle ns, StringHandle name) =>
         (ns.IsNil || r.GetString(ns).Length == 0 ? "" : r.GetString(ns) + ".") + r.GetString(name);
     public string GetTypeFromDefinition(MetadataReader r, TypeDefinitionHandle h, byte k)
-    { var t=r.GetTypeDefinition(h); return Name(r,t.Namespace,t.Name); }
+    { var t=r.GetTypeDefinition(h); var parent=t.GetDeclaringType(); return parent.IsNil ? Name(r,t.Namespace,t.Name) : GetTypeFromDefinition(r,parent,k)+"."+r.GetString(t.Name); }
     public string GetTypeFromReference(MetadataReader r, TypeReferenceHandle h, byte k)
-    { var t=r.GetTypeReference(h); return Name(r,t.Namespace,t.Name); }
+    { var t=r.GetTypeReference(h); return t.ResolutionScope.Kind==HandleKind.TypeReference ? GetTypeFromReference(r,(TypeReferenceHandle)t.ResolutionScope,k)+"."+r.GetString(t.Name) : Name(r,t.Namespace,t.Name); }
     public string GetTypeFromSpecification(MetadataReader r, object c, TypeSpecificationHandle h, byte k) =>
         r.GetTypeSpecification(h).DecodeSignature(this,c);
     public string GetGenericInstantiation(string type, ImmutableArray<string> args) =>
