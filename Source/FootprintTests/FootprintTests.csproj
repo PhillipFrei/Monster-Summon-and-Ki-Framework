@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><Compile Include="../Core/FootprintMath.cs" Link="FootprintMath.cs" /><Compile Include="../Core/FootprintPathSearch.cs" Link="FootprintPathSearch.cs" /><Compile Include="../Core/HitRayMath.cs" Link="HitRayMath.cs" /><Compile Include="../Core/MeleeReachMath.cs" Link="MeleeReachMath.cs" /><Compile Include="../Core/ProjectileHitMath.cs" Link="ProjectileHitMath.cs" /><Compile Include="../Core/AreaHitMath.cs" Link="AreaHitMath.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../Core/FootprintMath.cs" Link="FootprintMath.cs" /><Compile Include="../Core/FootprintPathSearch.cs" Link="FootprintPathSearch.cs" /><Compile Include="../Core/HitRayMath.cs" Link="HitRayMath.cs" /><Compile Include="../Core/MeleeReachMath.cs" Link="MeleeReachMath.cs" /><Compile Include="../Core/ProjectileHitMath.cs" Link="ProjectileHitMath.cs" /><Compile Include="../Core/AreaHitMath.cs" Link="AreaHitMath.cs" /><Compile Include="../Core/PartAbilityMath.cs" Link="PartAbilityMath.cs" /></ItemGroup>
 </Project>

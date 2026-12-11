@@ -32,6 +32,7 @@ namespace MSKF
                 Log.Warning("[MSKF] Enable footprint collision and select an eligible standing creature.");
                 return;
             }
+            if (!PartAbilityGate.Allows(pawn,"groundMove")) return;
             var pnt = UI.MouseMapPosition();
             var target = new IntVec3(Mathf.FloorToInt(pnt.x), 0, Mathf.FloorToInt(pnt.z));
             if (!target.InBounds(pawn.Map)) return;
@@ -76,6 +77,8 @@ namespace MSKF
                 var state = map?.GetComponent<FootprintCollision>();
                 if (state == null || !state.Active || state.RadiusFor(pawn) == 0)
                 { EndJobWith(JobCondition.InterruptForced); return; }
+                if (!PartAbilityGate.Allows(pawn,"groundMove"))
+                { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 int now = Find.TickManager.TicksGame;
                 if (failures >= MaxFailures)
                 { Log.Message("[MSKF] Footprint route stopped: retry limit."); EndJobWith(JobCondition.Incompletable); return; }

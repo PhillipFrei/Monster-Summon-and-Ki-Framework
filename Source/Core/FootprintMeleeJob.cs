@@ -28,6 +28,7 @@ namespace MSKF
             if (actor == null || !actor.Spawned || actor.Map != map || actor.Dead || actor.Downed ||
                 gate == null || !gate.Active)
             { Log.Warning("[MSKF] Enable footprint collision and select a standing attacker."); return; }
+            if (!PartAbilityGate.Allows(actor,"melee")) return;
             var pnt = UI.MouseMapPosition();
             int x = Mathf.FloorToInt(pnt.x), z = Mathf.FloorToInt(pnt.z);
             Pawn victim = null;
@@ -108,6 +109,8 @@ namespace MSKF
                 var target = Victim;
                 if (!Matches(target))
                 { EndJobWith(JobCondition.InterruptForced); return; }
+                if (!PartAbilityGate.Allows(pawn,"melee"))
+                { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 int now = Find.TickManager.TicksGame;
                 if (!started) { started = true; startedAt = now; }
                 if (failures >= 3 || now - startedAt > 7200)
@@ -118,6 +121,8 @@ namespace MSKF
                     if (!pawn.stances.FullBodyBusy) EndJobWith(JobCondition.Succeeded);
                     return;
                 }
+                if (!PartAbilityGate.Allows(pawn,"groundMove") && (travelling || !Contact(pawn.Position,out _,out _)))
+                { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 if (now < retryAt) return;
                 if (travelling)
                 {

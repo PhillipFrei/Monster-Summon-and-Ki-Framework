@@ -32,6 +32,7 @@ namespace MSKF
         public bool allowLowFlight;
         public bool allowHighFlight;
         public bool allowJump;
+        public List<PartAbilityRule> partAbilityRules = new List<PartAbilityRule>();
         public List<HitZoneSpec> hitZones = new List<HitZoneSpec>();
 
         private static bool Positive(float value) =>
@@ -55,6 +56,7 @@ namespace MSKF
                 yield return "experimental explosion routing requires a race and mapped hit zones.";
             if (!allowGround && !allowLowFlight && !allowHighFlight)
                 yield return "at least one movement mode must be enabled.";
+            foreach (var error in PartAbilityRules.ConfigErrors(this)) yield return error;
             if (hitZones == null)
             {
                 yield return "hitZones must not be null.";

@@ -7,7 +7,7 @@ Experimental RimWorld creature framework. No playable release yet.
 - Harmony: Lib.Harmony.Ref 3.0.0-rc.7; installed Harmony supplies runtime.
 - .NET 10, AnyCPU.
 - Alpha.1 startup passed under 1.7.5028 rev893 on macOS Apple M3 with Waylith and Harmony 3.0.0.0-rc.7.
-- Alpha.2 through alpha.11 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
+- Alpha.2 through alpha.12 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
 
 Core package ID: phillipfrei.mskf.core. Core folder: MonsterSummonAndKiFramework.
 Optional test profiles: phillipfrei.mskf.testcreatures, folder MonsterSummonAndKiFrameworkTestCreatures.
@@ -27,3 +27,5 @@ Alpha.9: opt-in native vanilla Bullet primary hit-part routing at actual impact,
 Alpha.10: opt-in native explosion affected-cell/rotated hit-zone overlap with per-explosion native-list and weak-key dedup. One native attempt per eligible creature, first qualifying cell, native body-part selection; no custom AoE/worker integration. See Documentation/TEST-0.0.1-alpha.10.md; runtime unverified.
 
 Alpha.11: Test Creatures uses original custom stone BodyDef/12 BodyPartDefs and six mapped external hit zones. Native health and existing mechanoid race base retained; provisional anatomy and HP. New save/newly spawned golems only, no old Lancer save migration. See Documentation/TEST-0.0.1-alpha.11.md; runtime unverified.
+
+Alpha.12: configurable native part health/presence rules, opt-in enforcement for explicit framework movement/approach and native melee casts, future arm and aura ability queries. No global movement override or additional attacks. See Documentation/TEST-0.0.1-alpha.12.md; runtime unverified.

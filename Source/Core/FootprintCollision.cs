@@ -84,6 +84,7 @@ namespace MSKF
                 Log.Warning("[MSKF] Select a living, standing registered creature first.");
                 return;
             }
+            if (!PartAbilityGate.Allows(pawn,"groundMove")) return;
             var pnt = UI.MouseMapPosition();
             var cell = new IntVec3(Mathf.FloorToInt(pnt.x), 0, Mathf.FloorToInt(pnt.z));
             if (!cell.InBounds(pawn.Map)) return;

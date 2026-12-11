@@ -11,6 +11,31 @@
     <experimentalProjectileHitZones>true</experimentalProjectileHitZones>
     <experimentalExplosionHitZones>true</experimentalExplosionHitZones>
     <requireDistinctBodyPartMappings>true</requireDistinctBodyPartMappings>
+    <partAbilityRules>
+      <li><id>groundMove</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts><li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts><li><bodyPart>MSKF_GolemLeftLeg</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li><li><bodyPart>MSKF_GolemRightLeg</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>
+      </groups></li>
+      <li><id>melee</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts><li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts><li><bodyPart>MSKF_GolemHead</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>
+      </groups></li>
+      <li><id>leftArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts><li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts><li><bodyPart>MSKF_GolemLeftArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>
+      </groups></li>
+      <li><id>rightArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts><li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts><li><bodyPart>MSKF_GolemRightArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>
+      </groups></li>
+      <li><id>twoArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts><li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>
+        <li><minimumAvailable>2</minimumAvailable><parts><li><bodyPart>MSKF_GolemLeftArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li><li><bodyPart>MSKF_GolemRightArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>
+      </groups></li>
+      <li><id>suppressionAura</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts><li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>
+      </groups></li>
+    </partAbilityRules>
     <hitZones>
       <li><id>torso</id><radius>0.8</radius><bodyPart>MSKF_GolemTorso</bodyPart></li>
       <li><id>head</id><offsetZ>0.8</offsetZ><radius>0.35</radius><bodyPart>MSKF_GolemHead</bodyPart></li>
