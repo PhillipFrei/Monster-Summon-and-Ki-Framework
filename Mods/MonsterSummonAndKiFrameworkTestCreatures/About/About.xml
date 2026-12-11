@@ -4,10 +4,10 @@
   <author>PhillipFrei</author>
   <packageId>phillipfrei.mskf.testcreatures</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <modVersion>0.0.1-alpha.5</modVersion>
+  <modVersion>0.0.1-alpha.6</modVersion>
   <modDependencies>
     <li><packageId>phillipfrei.mskf.core</packageId><displayName>Monster Summon and Ki Framework</displayName><downloadUrl>https://github.com/PhillipFrei/Monster-Summon-and-Ki-Framework</downloadUrl></li>
   </modDependencies>
   <loadAfter><li>phillipfrei.mskf.core</li></loadAfter>
-  <description>Experimental test golem using original violet rune guardian textures and temporary native lancer anatomy, plus unspawnable wolf and dragon profiles. Debug hit-zone tests only.</description>
+  <description>Experimental test golem using original violet rune guardian textures and temporary native lancer anatomy, plus unspawnable wolf and dragon profiles. Debug hit-zone and opt-in ground collision tests.</description>
 </ModMetaData>

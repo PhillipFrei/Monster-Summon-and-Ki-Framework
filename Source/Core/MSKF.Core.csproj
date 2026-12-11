@@ -7,7 +7,7 @@
     <LangVersion>7.3</LangVersion>
     <Deterministic>true</Deterministic>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-    <Version>0.0.1-alpha.5</Version>
+    <Version>0.0.1-alpha.6</Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Krafs.Rimworld.Ref" Version="[1.7.5028]" PrivateAssets="all" ExcludeAssets="runtime" />

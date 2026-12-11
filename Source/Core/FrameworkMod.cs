@@ -10,7 +10,7 @@ namespace MSKF
     public sealed class FrameworkMod : Mod
     {
         public const string PackageId = "phillipfrei.mskf.core";
-        public const string Version = "0.0.1-alpha.5";
+        public const string Version = "0.0.1-alpha.6";
 
         public FrameworkMod(ModContentPack content) : base(content)
         {
@@ -39,6 +39,8 @@ namespace MSKF
                 }
                 Log.Message("[MSKF] Creature profiles: " + profiles.Count + " loaded, " + valid + " valid.");
                 HitZoneResolver.SelfTest();
+                FootprintMath.SelfTest();
+                Log.Message("[MSKF] Footprint geometry self-test PASS: 16 checks.");
                 RunPatchProbe();
                 Log.Message("[MSKF] Core startup callback reached. No game methods patched.");
             }

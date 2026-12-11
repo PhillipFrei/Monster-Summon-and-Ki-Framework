@@ -23,6 +23,7 @@ namespace MSKF
         public float drawHeight = 1f;
         public int collisionWidth = 1;
         public int collisionLength = 1;
+        public bool experimentalGroundCollision;
         public bool allowGround = true;
         public bool allowLowFlight;
         public bool allowHighFlight;
@@ -39,6 +40,9 @@ namespace MSKF
                 yield return "draw dimensions must be finite and positive.";
             if (collisionWidth < 1 || collisionLength < 1)
                 yield return "collision dimensions must be positive.";
+            if (experimentalGroundCollision && (race == null || !FootprintMath.ValidSize(collisionWidth, collisionLength) ||
+                !allowGround || allowLowFlight || allowHighFlight || allowJump))
+                yield return "experimental collision requires a bound ground-only profile and an odd square (3, 5, 7 or 9 cells wide).";
             if (!allowGround && !allowLowFlight && !allowHighFlight)
                 yield return "at least one movement mode must be enabled.";
             if (hitZones == null)

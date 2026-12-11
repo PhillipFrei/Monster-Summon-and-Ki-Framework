@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'Source/Core/**'
+      - 'Source/FootprintTests/**'
       - 'Mods/**'
       - '.github/workflows/build-core.yml'
   workflow_dispatch:
@@ -20,6 +21,8 @@ jobs:
         run: dotnet restore Source/Core/MSKF.Core.csproj
       - name: Build
         run: dotnet build Source/Core/MSKF.Core.csproj --configuration Release --no-restore
+      - name: Footprint geometry tests
+        run: dotnet run --project Source/FootprintTests/FootprintTests.csproj --configuration Release
       - name: Package
         shell: pwsh
         run: |
@@ -43,9 +46,9 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.5.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.6.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.5
-          path: dist/MSKF_0.0.1-alpha.5.zip
+          name: MSKF-0.0.1-alpha.6
+          path: dist/MSKF_0.0.1-alpha.6.zip
           if-no-files-found: error

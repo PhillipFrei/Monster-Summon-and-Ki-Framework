@@ -75,6 +75,19 @@ namespace MSKF
                         center + new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b)) * zone.radius, color, 0.035f);
                 }
             }
+            int radius = FootprintCollision.RadiusFor(profile);
+            if (radius > 0)
+            {
+                var footprint = map.GetComponent<FootprintCollision>();
+                var color = footprint != null && footprint.Active ? SimpleColor.Yellow : SimpleColor.White;
+                float x0 = pawn.Position.x - radius, x1 = pawn.Position.x + radius + 1;
+                float z0 = pawn.Position.z - radius, z1 = pawn.Position.z + radius + 1;
+                for (int i = 0; i <= 2 * radius + 1; i++)
+                {
+                    GenDraw.DrawLineBetween(new Vector3(x0 + i, pos.y, z0), new Vector3(x0 + i, pos.y, z1), color, .025f);
+                    GenDraw.DrawLineBetween(new Vector3(x0, pos.y, z0 + i), new Vector3(x1, pos.y, z0 + i), color, .025f);
+                }
+            }
             var front = HitZoneResolver.ToWorld(0, 1, rotation);
             Arrow(pos, new Vector3(front.x, 0, front.y), 1.65f, SimpleColor.Red);
             // DrawPos displacement, not path destination. Expire after 12 rendered frames.
