@@ -1,0 +1,24 @@
+name: Export Alpha 14 source snapshot
+on:
+  push:
+    branches: ['handover/alpha14-source-export']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Archive exact development commit
+        run: |
+          git archive --format=zip --prefix=MSKF_Source_alpha14/ --output=MSKF_Source_alpha14.zip 0d353f19ffebebd98c4eb77ee7133da489eb5b03
+          git ls-tree -r 0d353f19ffebebd98c4eb77ee7133da489eb5b03 > MSKF_Source_alpha14_tree.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MSKF-Source-alpha14
+          path: |
+            MSKF_Source_alpha14.zip
+            MSKF_Source_alpha14_tree.txt
+          if-no-files-found: error
