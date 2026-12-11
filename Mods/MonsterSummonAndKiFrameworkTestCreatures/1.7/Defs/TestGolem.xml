@@ -6,8 +6,9 @@
     <description>Temporary mechanical test creature. Uses custom Runenwaechter art and a provisional stone body with native health records. Not the finished stone golem.</description>
     <statBases>
       <MoveSpeed>2</MoveSpeed>
-      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
-      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
     </statBases>
     <tools>
       <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>

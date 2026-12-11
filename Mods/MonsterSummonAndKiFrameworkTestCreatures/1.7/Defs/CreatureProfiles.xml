@@ -11,6 +11,19 @@
     <experimentalProjectileHitZones>true</experimentalProjectileHitZones>
     <experimentalExplosionHitZones>true</experimentalExplosionHitZones>
     <requireDistinctBodyPartMappings>true</requireDistinctBodyPartMappings>
+    <damageResistances>
+      <li><damageDef>Blunt</damageDef><multiplier>0.8</multiplier></li>
+      <li><damageDef>Flame</damageDef><multiplier>0.5</multiplier></li>
+      <li><damageDef>Burn</damageDef><multiplier>0.5</multiplier></li>
+      <li><damageDef>Bomb</damageDef><multiplier>1.1</multiplier></li>
+      <li><damageDef>Bullet</damageDef><multiplier>1.0</multiplier></li>
+    </damageResistances>
+    <partProtectionRules>
+      <li><bodyPart>MSKF_GolemTorso</bodyPart><damageDef>Bullet</damageDef><extraArmor>0.25</extraArmor></li>
+      <li><bodyPart>MSKF_GolemHead</bodyPart><damageDef>Bullet</damageDef><resistanceOverride>1.2</resistanceOverride><extraArmor>0.1</extraArmor></li>
+      <li><bodyPart>MSKF_GolemLeftArm</bodyPart><damageDef>Blunt</damageDef><extraArmor>0.15</extraArmor></li>
+      <li><bodyPart>MSKF_GolemRightArm</bodyPart><damageDef>Blunt</damageDef><extraArmor>0.15</extraArmor></li>
+    </partProtectionRules>
     <partAbilityRules>
       <li><id>groundMove</id><groups>
         <li><minimumAvailable>1</minimumAvailable><parts><li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li></parts></li>

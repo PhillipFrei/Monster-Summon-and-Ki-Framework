@@ -45,7 +45,11 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
             "Verse.Explosion","Verse.IntVec3",thingList,thingList,"Boolean");
         CheckMethod(md,provider,"DamageWorker","ExplosionDamageThing",false,"Void",
             "Verse.Explosion","Verse.Thing",thingList,thingList,"Verse.IntVec3");
-        Console.WriteLine("Melee, projectile and explosion API reference signatures PASS: " + Path.GetFileName(file));
+        CheckMethod(md,provider,"DamageInfo","SetAmount",false,"Void","Single");
+        CheckMethod(md,provider,"DamageInfo","get_Amount",false,"Single");
+        CheckMethod(md,provider,"DamageInfo","get_ArmorPenetrationInt",false,"Single");
+        CheckMethod(md,provider,"DamageInfo","get_IgnoreArmor",false,"Boolean");
+        Console.WriteLine("Melee, projectile, explosion and protection API reference signatures PASS: " + Path.GetFileName(file));
     }
     private static void CheckField(MetadataReader md,MeleeApiCheck provider,string type,string name,string expected)
     {

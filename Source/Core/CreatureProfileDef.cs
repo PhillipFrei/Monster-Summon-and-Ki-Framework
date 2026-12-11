@@ -32,6 +32,8 @@ namespace MSKF
         public bool allowLowFlight;
         public bool allowHighFlight;
         public bool allowJump;
+        public List<DamageResistanceSpec> damageResistances = new List<DamageResistanceSpec>();
+        public List<PartProtectionSpec> partProtectionRules = new List<PartProtectionSpec>();
         public List<PartAbilityRule> partAbilityRules = new List<PartAbilityRule>();
         public List<HitZoneSpec> hitZones = new List<HitZoneSpec>();
 
@@ -57,6 +59,7 @@ namespace MSKF
             if (!allowGround && !allowLowFlight && !allowHighFlight)
                 yield return "at least one movement mode must be enabled.";
             foreach (var error in PartAbilityRules.ConfigErrors(this)) yield return error;
+            foreach (var error in ProtectionRules.ConfigErrors(this)) yield return error;
             if (hitZones == null)
             {
                 yield return "hitZones must not be null.";

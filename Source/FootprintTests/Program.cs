@@ -11,3 +11,4 @@ if (args.Length != 2) throw new System.ArgumentException("Pass reference Assembl
 MeleeApiCheck.Run(args[0]);
 GolemAnatomyTests.Run(args[1]);
 PartAbilityTests.Run(args[1]);
+ProtectionTests.Run(args[1]);
