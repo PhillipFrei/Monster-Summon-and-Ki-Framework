@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Generic;
+using LudeonTK;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace MSKF
+{
+    // Experimental explicit debug job, not a patch of native path requests.
+    public sealed class FootprintPathJob : JobDriver
+    {
+        private List<int> route;
+        private int index;
+        private IntVec3 expected;
+        private bool travelling;
+        private int failures;
+        private int retryAt;
+        private int deadline;
+        private const int SearchBudget = 12000;
+        private const int MaxFailures = 3;
+
+        [DebugAction("MSKF", "Move via footprint-aware route", actionType = DebugActionType.ToolMap,
+            allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void Order()
+        {
+            var pawn = Find.Selector.SingleSelectedThing as Pawn;
+            var state = Find.CurrentMap?.GetComponent<FootprintCollision>();
+            if (pawn == null || state == null || !state.Active || pawn.Map != Find.CurrentMap ||
+                state.RadiusFor(pawn) == 0 || pawn.jobs == null)
+            {
+                Log.Warning("[MSKF] Enable footprint collision and select an eligible standing creature.");
+                return;
+            }
+            var pnt = UI.MouseMapPosition();
+            var target = new IntVec3(Mathf.FloorToInt(pnt.x), 0, Mathf.FloorToInt(pnt.z));
+            if (!target.InBounds(pawn.Map)) return;
+            var def = DefDatabase<JobDef>.GetNamed("MSKF_FootprintMove");
+            pawn.jobs.StartJob(JobMaker.MakeJob(def, target), JobCondition.InterruptForced);
+        }
+
+        public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
+
+        protected override IEnumerable<Toil> MakeNewToils()
+        {
+            var toil = ToilMaker.MakeToil("MSKF footprint travel");
+            toil.defaultCompleteMode = ToilCompleteMode.Never;
+            toil.tickIntervalAction = delta => Advance();
+            yield return toil;
+        }
+
+        // The existing cell-entry gate also calls this when a dynamic blocker appears.
+        public override void Notify_PatherFailed()
+        {
+            Invalidate("native path failed or cell-entry blocked");
+        }
+
+        private void Invalidate(string reason)
+        {
+            if (route == null && !travelling && retryAt > Find.TickManager.TicksGame) return;
+            route = null;
+            travelling = false;
+            failures++;
+            retryAt = Find.TickManager.TicksGame + 30;
+            Log.Message("[MSKF] Footprint route replan " + failures + "/" + MaxFailures + ": " + reason);
+        }
+
+        // Cell-entry guard prevents a native detour from departing from a planned edge.
+        internal bool PermitsStep(IntVec3 next) => travelling && next == expected;
+
+        private void Advance()
+        {
+            try
+            {
+                var map = pawn.Map;
+                var state = map?.GetComponent<FootprintCollision>();
+                if (state == null || !state.Active || state.RadiusFor(pawn) == 0)
+                { EndJobWith(JobCondition.InterruptForced); return; }
+                int now = Find.TickManager.TicksGame;
+                if (failures >= MaxFailures)
+                { Log.Message("[MSKF] Footprint route stopped: retry limit."); EndJobWith(JobCondition.Incompletable); return; }
+                if (now < retryAt) return;
+                var goal = job.targetA.Cell;
+                if (!goal.InBounds(map))
+                { EndJobWith(JobCondition.Incompletable); return; }
+                if (travelling)
+                {
+                    if (pawn.Position == expected)
+                    {
+                        travelling = false;
+                        index++;
+                    }
+                    else
+                    {
+                        if (!pawn.pather.Moving || now >= deadline)
+                        {
+                            pawn.pather.StopDead();
+                            Invalidate("step did not complete");
+                        }
+                        return;
+                    }
+                }
+                if (!state.CanOccupy(pawn, goal))
+                { Log.Message("[MSKF] Footprint route refused: invalid destination."); EndJobWith(JobCondition.Incompletable); return; }
+                if (pawn.Position == goal)
+                { Log.Message("[MSKF] Footprint route arrived: " + goal); EndJobWith(JobCondition.Succeeded); return; }
+                int width = map.Size.x;
+                if (route == null)
+                {
+                    int start = pawn.Position.z * width + pawn.Position.x;
+                    int end = goal.z * width + goal.x;
+                    var status = FootprintPathSearch.Find(width, map.Size.z, start, end,
+                        (a,b) => state.CanStep(pawn, Cell(a,width), Cell(b,width)), SearchBudget, out route);
+                    if (status != FootprintPathSearch.Status.Found)
+                    {
+                        route = null;
+                        Log.Message("[MSKF] Footprint route refused: " + status);
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
+                    }
+                    index = 0;
+                    Log.Message("[MSKF] Footprint route planned: " + route.Count + " steps to " + goal);
+                }
+                if (index >= route.Count)
+                { Invalidate("route exhausted"); return; }
+                var next = Cell(route[index], width);
+                if (Math.Abs(next.x - pawn.Position.x) > 1 || Math.Abs(next.z - pawn.Position.z) > 1 ||
+                    !state.CanStep(pawn, pawn.Position, next))
+                { Invalidate("next footprint changed"); return; }
+                if (pawn.stances.FullBodyBusy) return;
+                expected = next;
+                travelling = true;
+                deadline = now + 600;
+                pawn.pather.StartPath(next, PathEndMode.OnCell);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("[MSKF] Footprint route aborted: " + ex);
+                EndJobWith(JobCondition.Errored);
+            }
+        }
+
+        private static IntVec3 Cell(int index, int width) => new IntVec3(index % width, 0, index / width);
+    }
+}

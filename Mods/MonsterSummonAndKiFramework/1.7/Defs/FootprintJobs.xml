@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>MSKF_FootprintMove</defName>
+    <driverClass>MSKF.FootprintPathJob</driverClass>
+    <reportString>following an experimental footprint route.</reportString>
+    <checkOverrideOnExpire>false</checkOverrideOnExpire>
+  </JobDef>
+</Defs>

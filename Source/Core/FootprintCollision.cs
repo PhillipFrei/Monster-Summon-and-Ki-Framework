@@ -34,7 +34,7 @@ namespace MSKF
                 ? profile.collisionWidth / 2 : 0;
         }
 
-        private int RadiusFor(Pawn pawn)
+        internal int RadiusFor(Pawn pawn)
         {
             if (pawn == null || pawn.Dead || pawn.Downed || !pawn.Spawned || pawn.Map != map) return 0;
             return radii.TryGetValue(pawn.def, out int r) ? r : 0;
@@ -65,7 +65,7 @@ namespace MSKF
                 EnsurePatch();
                 state.cachedTick = int.MinValue;
                 state.active = true;
-                Log.Message("[MSKF] Footprint collision ON for this map. Cell-entry gate only; native paths are not footprint-aware.");
+                Log.Message("[MSKF] Footprint collision ON for this map. Native paths unchanged; explicit footprint-route debug job available.");
             }
             catch (Exception ex)
             {
@@ -122,7 +122,9 @@ namespace MSKF
             string reason;
             try
             {
-                if (!state.Blocked(___pawn, ___nextCell, out reason)) return true;
+                if (___pawn.jobs?.curDriver is FootprintPathJob route && !route.PermitsStep(___nextCell))
+                    reason = "native detour outside planned edge";
+                else if (!state.Blocked(___pawn, ___nextCell, out reason)) return true;
             }
             catch (Exception ex)
             {
@@ -159,10 +161,26 @@ namespace MSKF
         private bool Blocked(Pawn pawn, IntVec3 next, out string reason)
         {
             reason = null;
+            return BlockedFrom(pawn, pawn.Position, next, out reason);
+        }
+
+        internal bool CanStep(Pawn pawn, IntVec3 from, IntVec3 next) =>
+            Active && RadiusFor(pawn) > 0 && !BlockedFrom(pawn, from, next, out _);
+
+        internal bool CanOccupy(Pawn pawn, IntVec3 cell)
+        {
+            RefreshRegistered();
+            int r = RadiusFor(pawn);
+            return Active && r > 0 &&
+                !BlockedAt(pawn, new IntVec3(-100, 0, -100), cell, r, out _);
+        }
+
+        private bool BlockedFrom(Pawn pawn, IntVec3 old, IntVec3 next, out string reason)
+        {
+            reason = null;
             RefreshRegistered();
             int r = RadiusFor(pawn);
             if (r == 0 && registered.Count == 0) return false;
-            var old = pawn.Position;
             // Conservative diagonal sweep: both intermediate cardinal placements must fit.
             if (r > 0 && old.x != next.x && old.z != next.z)
             {

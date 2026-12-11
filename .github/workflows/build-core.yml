@@ -21,7 +21,7 @@ jobs:
         run: dotnet restore Source/Core/MSKF.Core.csproj
       - name: Build
         run: dotnet build Source/Core/MSKF.Core.csproj --configuration Release --no-restore
-      - name: Footprint geometry tests
+      - name: Footprint geometry and path tests
         run: dotnet run --project Source/FootprintTests/FootprintTests.csproj --configuration Release
       - name: Package
         shell: pwsh
@@ -35,6 +35,8 @@ jobs:
           [xml]$about = Get-Content "$core/About/About.xml" -Raw
           if ($about.ModMetaData.packageId -ne 'phillipfrei.mskf.core') { throw 'Incorrect core package ID' }
           if ($about.ModMetaData.supportedVersions.li -ne '1.7') { throw 'Incorrect game version' }
+          [xml]$jobs = Get-Content "$core/1.7/Defs/FootprintJobs.xml" -Raw
+          if ($jobs.Defs.JobDef.driverClass -ne 'MSKF.FootprintPathJob') { throw 'Missing footprint job' }
           [xml]$profiles = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/CreatureProfiles.xml' -Raw
           if ($profiles.Defs.'MSKF.CreatureProfileDef'.Count -ne 3) { throw 'Expected three creature profiles' }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
@@ -46,9 +48,9 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.6.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.7.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.6
-          path: dist/MSKF_0.0.1-alpha.6.zip
+          name: MSKF-0.0.1-alpha.7
+          path: dist/MSKF_0.0.1-alpha.7.zip
           if-no-files-found: error
