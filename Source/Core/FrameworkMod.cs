@@ -10,7 +10,7 @@ namespace MSKF
     public sealed class FrameworkMod : Mod
     {
         public const string PackageId = "phillipfrei.mskf.core";
-        public const string Version = "0.0.1-alpha.4";
+        public const string Version = "0.0.1-alpha.5";
 
         public FrameworkMod(ModContentPack content) : base(content)
         {
@@ -27,7 +27,13 @@ namespace MSKF
                 foreach (var profile in profiles)
                 {
                     var errors = profile.ConfigErrors().ToArray();
-                    if (errors.Length == 0) valid++;
+                    if (errors.Length == 0)
+                    {
+                        valid++;
+                        if (profile.race != null)
+                            foreach (var zone in profile.hitZones)
+                                Log.Message("[MSKF] Body mapping " + profile.defName + "/" + zone.id + " -> " + BodyPartMapping.Resolve(profile.race, zone).Label);
+                    }
                     else foreach (var error in errors)
                         Log.Error("[MSKF] Profile " + profile.defName + ": " + error);
                 }

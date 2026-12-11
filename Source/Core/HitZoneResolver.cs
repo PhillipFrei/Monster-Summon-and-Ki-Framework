@@ -19,6 +19,12 @@ namespace MSKF
             }
         }
 
+        public static Vector2 ToWorld(float x, float z, int rotation)
+        {
+            if (rotation < 0 || rotation > 3) throw new ArgumentOutOfRangeException(nameof(rotation));
+            return ToLocal(x, z, (4 - rotation) % 4);
+        }
+
         public static HitZoneSpec Resolve(CreatureProfileDef profile, float x, float z, out float score)
         {
             score = float.PositiveInfinity;
@@ -57,6 +63,16 @@ namespace MSKF
                 Resolve(p, .8f, 0, out _)?.id != "right" ||
                 Resolve(p, 0, 2, out _) != null)
                 throw new InvalidOperationException("zone center or miss");
+            foreach (var zone in p.hitZones)
+                for (int r = 0; r < 4; r++)
+                {
+                    var world = ToWorld(zone.offsetX, zone.offsetZ, r);
+                    var local = ToLocal(world.x, world.y, r);
+                    if (Math.Abs(local.x - zone.offsetX) > .0001f || Math.Abs(local.y - zone.offsetZ) > .0001f ||
+                        Resolve(p, local.x, local.y, out _) != zone)
+                        throw new InvalidOperationException("overlay round trip " + zone.id + "/" + r);
+                }
+            Log.Message("[MSKF] Overlay geometry self-test PASS: 16 zone/rotation round trips.");
             Log.Message("[MSKF] Geometry self-test PASS: four rotations, torso, left, right, miss.");
         }
     }

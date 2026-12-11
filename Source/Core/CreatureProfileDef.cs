@@ -56,6 +56,8 @@ namespace MSKF
                     yield return "hit-zone geometry must be finite with a positive radius.";
                 if (race != null && (string.IsNullOrWhiteSpace(zone.bodyPart) || zone.bodyPartIndex < 0))
                     yield return "bound hit zone requires a body part name and nonnegative index.";
+                else if (race != null && BodyPartMapping.Resolve(race, zone) == null)
+                    yield return "unresolved native body part for zone " + zone.id + ": " + zone.bodyPart + "[" + zone.bodyPartIndex + "]";
             }
         }
     }

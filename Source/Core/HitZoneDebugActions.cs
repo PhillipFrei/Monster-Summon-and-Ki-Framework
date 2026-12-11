@@ -28,6 +28,7 @@ namespace MSKF
                 if (pawn.Dead) continue;
                 var profile = profiles.FirstOrDefault(p => p.race == pawn.def);
                 if (profile == null) continue;
+                if (pawn.Rotation.AsInt > 3) continue;
                 var pos = pawn.DrawPos;
                 var local = HitZoneResolver.ToLocal(point.x - pos.x, point.z - pos.z, pawn.Rotation.AsInt);
                 var zone = HitZoneResolver.Resolve(profile, local.x, local.y, out float score);
@@ -42,18 +43,18 @@ namespace MSKF
                 return;
             }
             // Index is taken from the full stable body definition, never from surviving parts.
-            var parts = victim.RaceProps.body.AllParts.Where(p => p.def.defName == best.bodyPart).ToList();
-            var part = best.bodyPartIndex >= 0 && best.bodyPartIndex < parts.Count ? parts[best.bodyPartIndex] : null;
+            var part = BodyPartMapping.Resolve(victim.def, best);
             if (part == null || !victim.health.hediffSet.GetNotMissingParts().Contains(part))
             {
                 Log.Warning("[MSKF] Hit probe zone " + best.id + ": no surviving mapped body part. No damage.");
                 return;
             }
-            Log.Message("[MSKF] Hit probe HIT: " + victim.def.defName + " zone=" + best.id + " part=" + part.Label);
+            Log.Message("[MSKF] Hit probe HIT: " + victim.def.defName + " zone=" + best.id + " part=" + part.Label + " facing=" + victim.Rotation.AsInt + " score=" + bestScore.ToString("F3"));
             if (!damage) return;
             var info = new DamageInfo(DamageDefOf.Blunt, 5f, 10f);
             info.SetHitPart(part);
-            victim.TakeDamage(info);
+            var result = victim.TakeDamage(info);
+            Log.Message("[MSKF] Native damage result: " + result.totalDamageDealt + " damage dealt.");
             Log.Message("[MSKF] Native damage submitted to " + part.Label + "; inspect Health tab for actual injury.");
         }
     }
