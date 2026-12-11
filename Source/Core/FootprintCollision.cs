@@ -124,6 +124,8 @@ namespace MSKF
             {
                 if (___pawn.jobs?.curDriver is FootprintPathJob route && !route.PermitsStep(___nextCell))
                     reason = "native detour outside planned edge";
+                else if (___pawn.jobs?.curDriver is FootprintMeleeJob melee && !melee.PermitsStep(___nextCell))
+                    reason = "native detour outside melee approach edge";
                 else if (!state.Blocked(___pawn, ___nextCell, out reason)) return true;
             }
             catch (Exception ex)
@@ -166,6 +168,36 @@ namespace MSKF
 
         internal bool CanStep(Pawn pawn, IntVec3 from, IntVec3 next) =>
             Active && RadiusFor(pawn) > 0 && !BlockedFrom(pawn, from, next, out _);
+
+        internal bool ClearMeleeCell(IntVec3 cell, Pawn actor, Pawn victim)
+        {
+            if (!cell.InBounds(map)) return false;
+            var terrain = cell.GetTerrain(map);
+            if (terrain != null && terrain.passability == Traversability.Impassable) return false;
+            foreach (var thing in cell.GetThingList(map))
+            {
+                if (thing == actor || thing == victim) continue;
+                if (thing is Pawn other)
+                { if (!other.Dead && !other.Downed) return false; }
+                else if (thing is Building_Door door)
+                { if (!door.Open) return false; }
+                else if (thing.def.passability == Traversability.Impassable) return false;
+            }
+            return true;
+        }
+
+        internal bool CanStepForMelee(Pawn pawn, IntVec3 from, IntVec3 next)
+        {
+            if (!Active || BlockedFrom(pawn,from,next,out _) || !ClearMeleeCell(next,pawn,null)) return false;
+            if (from.x != next.x && from.z != next.z)
+            {
+                var a = new IntVec3(next.x,0,from.z);
+                var b = new IntVec3(from.x,0,next.z);
+                if (!ClearMeleeCell(a,pawn,null) || !ClearMeleeCell(b,pawn,null) ||
+                    BlockedFrom(pawn,from,a,out _) || BlockedFrom(pawn,from,b,out _)) return false;
+            }
+            return true;
+        }
 
         internal bool CanOccupy(Pawn pawn, IntVec3 cell)
         {

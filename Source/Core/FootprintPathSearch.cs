@@ -13,26 +13,40 @@ namespace MSKF
         public static Status Find(int width, int height, int start, int goal,
             Func<int, int, bool> canStep, int budget, out List<int> path)
         {
+            if (width <= 0 || height <= 0 || width > int.MaxValue / height ||
+                goal < 0 || goal >= width * height)
+            { path = new List<int>(); return Status.NoPath; }
+            return Search(width,height,start,c=>c==goal,c=>Heuristic(c,goal,width),canStep,budget,out path);
+        }
+
+        // Multi-goal Dijkstra uses the same bounded queue and deterministic ordering.
+        public static Status FindAny(int width,int height,int start,Func<int,bool> isGoal,
+            Func<int,int,bool> canStep,int budget,out List<int> path) =>
+            Search(width,height,start,isGoal,c=>0L,canStep,budget,out path);
+
+        private static Status Search(int width,int height,int start,Func<int,bool> isGoal,
+            Func<int,long> heuristic,Func<int,int,bool> canStep,int budget,out List<int> path)
+        {
             path = new List<int>();
             if (width <= 0 || height <= 0 || width > int.MaxValue / height ||
-                start < 0 || goal < 0 || start >= width * height || goal >= width * height)
+                start < 0 || start >= width * height || isGoal == null || canStep == null)
                 return Status.NoPath;
-            if (start == goal) return Status.Found;
+            if (isGoal(start)) return Status.Found;
             var open = new PriorityQueue<(int cell, int cost), (long score, long sequence)>();
             var costs = new Dictionary<int, int>();
             var parent = new Dictionary<int, int>();
             long sequence = 0;
             costs[start] = 0;
-            open.Enqueue((start, 0), (Heuristic(start, goal, width), sequence++));
+            open.Enqueue((start, 0), (heuristic(start), sequence++));
             int expanded = 0;
             while (open.Count != 0)
             {
                 var node = open.Dequeue();
                 int current = node.cell;
                 if (costs[current] != node.cost) continue;
-                if (current == goal)
+                if (isGoal(current))
                 {
-                    for (int c = goal; c != start; c = parent[c]) path.Add(c);
+                    for (int c = current; c != start; c = parent[c]) path.Add(c);
                     path.Reverse();
                     return Status.Found;
                 }
@@ -48,7 +62,7 @@ namespace MSKF
                     if (!canStep(current, next)) continue;
                     costs[next] = cost;
                     parent[next] = current;
-                    open.Enqueue((next, cost), (cost + Heuristic(next, goal, width), sequence++));
+                    open.Enqueue((next, cost), (cost + heuristic(next), sequence++));
                 }
             }
             return Status.NoPath;

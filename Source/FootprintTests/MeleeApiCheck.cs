@@ -28,7 +28,26 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
         if (valid != 1) throw new Exception("Expected exactly one supported melee hook; found " +
             valid + ". Candidates: " + string.Join("; ", matches.Select(s =>
                 s.ReturnType + "(" + string.Join(",",s.ParameterTypes) + ")")));
-        Console.WriteLine("Melee API reference signature PASS: " + Path.GetFileName(file));
+        CheckMethod(md,provider,"ReachabilityImmediate","CanReachImmediate",true,
+            "Boolean","Verse.IntVec3","Verse.LocalTargetInfo","Verse.Map","Verse.AI.PathEndMode","Verse.Pawn");
+        CheckMethod(md,provider,"Verb","TryFindShootLineFromTo",false,
+            "Boolean","Verse.IntVec3","Verse.LocalTargetInfo","Verse.ShootLine&","Boolean");
+        CheckMethod(md,provider,"Verb_MeleeAttack","TryCastShot",false,"Boolean");
+        Console.WriteLine("Melee API reference signatures PASS: " + Path.GetFileName(file));
+    }
+    private static void CheckMethod(MetadataReader md,MeleeApiCheck provider,string type,string name,
+        bool isStatic,string result,params string[] parameters)
+    {
+        var signatures=md.TypeDefinitions.Select(md.GetTypeDefinition)
+            .Where(t=>md.GetString(t.Name)==type)
+            .SelectMany(t=>t.GetMethods().Select(md.GetMethodDefinition))
+            .Where(m=>md.GetString(m.Name)==name &&
+                ((m.Attributes & MethodAttributes.Static)!=0)==isStatic &&
+                (m.Attributes & MethodAttributes.Abstract)==0)
+            .Select(m=>m.DecodeSignature(provider,null)).ToArray();
+        if(signatures.Count(s=>s.ReturnType==result && s.ParameterTypes.SequenceEqual(parameters))!=1)
+            throw new Exception("Unsupported reach API "+type+"."+name+": "+
+                string.Join("; ",signatures.Select(s=>s.ReturnType+"("+string.Join(",",s.ParameterTypes)+")")));
     }
     private static string Name(MetadataReader r, StringHandle ns, StringHandle name) =>
         (ns.IsNil || r.GetString(ns).Length == 0 ? "" : r.GetString(ns) + ".") + r.GetString(name);

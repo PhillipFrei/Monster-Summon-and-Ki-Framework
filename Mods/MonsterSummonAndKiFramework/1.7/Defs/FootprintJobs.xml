@@ -6,4 +6,10 @@
     <reportString>following an experimental footprint route.</reportString>
     <checkOverrideOnExpire>false</checkOverrideOnExpire>
   </JobDef>
+  <JobDef>
+    <defName>MSKF_FootprintMelee</defName>
+    <driverClass>MSKF.FootprintMeleeJob</driverClass>
+    <reportString>approaching an experimental footprint melee target.</reportString>
+    <checkOverrideOnExpire>false</checkOverrideOnExpire>
+  </JobDef>
 </Defs>
