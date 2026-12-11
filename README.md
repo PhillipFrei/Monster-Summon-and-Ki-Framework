@@ -7,7 +7,7 @@ Experimental RimWorld creature framework. No playable release yet.
 - Harmony: Lib.Harmony.Ref 3.0.0-rc.7; installed Harmony supplies runtime.
 - .NET 10, AnyCPU.
 - Alpha.1 startup passed under 1.7.5028 rev893 on macOS Apple M3 with Waylith and Harmony 3.0.0.0-rc.7.
-- Alpha.2 through alpha.7 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
+- Alpha.2 through alpha.8 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
 
 Core package ID: phillipfrei.mskf.core. Core folder: MonsterSummonAndKiFramework.
 Optional test profiles: phillipfrei.mskf.testcreatures, folder MonsterSummonAndKiFrameworkTestCreatures.
@@ -17,3 +17,5 @@ Alpha.3 adds a spawnable mechanical test golem, rotation-aware point hit detecti
 Only original project code and distributable assets belong here. Do not commit proprietary game DLLs, decompiled third-party code or private reference archives.
 
 Alpha.7 prototype: explicit debug-only footprint-aware A* route, native movement per adjacent waypoint, bounded replanning and unchanged native Goto. See Documentation/TEST-0.0.1-alpha.7.md. Runtime unverified.
+
+Alpha.8: opt-in native melee hit-part routing via checked damage-info enumeration and ray/circle first contact, preserving native damage and explicit hit parts. Native reach and approach unchanged. See Documentation/TEST-0.0.1-alpha.8.md. Runtime unverified.

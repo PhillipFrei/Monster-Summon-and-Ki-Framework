@@ -45,6 +45,21 @@ namespace MSKF
             return best;
         }
 
+        public static HitZoneSpec ResolveApproach(CreatureProfileDef profile, float x, float z, out double contact)
+        {
+            contact = double.PositiveInfinity;
+            HitZoneSpec best = null;
+            if (profile?.hitZones == null) return null;
+            foreach (var zone in profile.hitZones)
+            {
+                if (zone == null || !HitRayMath.FirstContact(x, z, 0, 0,
+                    zone.offsetX, zone.offsetZ, zone.radius, out double t)) continue;
+                if (HitRayMath.Prefer(t, zone.id, contact, best?.id))
+                { best = zone; contact = t; }
+            }
+            return best;
+        }
+
         internal static void SelfTest()
         {
             var p = new CreatureProfileDef();
@@ -72,6 +87,14 @@ namespace MSKF
                         Resolve(p, local.x, local.y, out _) != zone)
                         throw new InvalidOperationException("overlay round trip " + zone.id + "/" + r);
                 }
+            for (int r = 0; r < 4; r++)
+            {
+                var approach = ToWorld(0, 2, r);
+                var local = ToLocal(approach.x, approach.y, r);
+                if (ResolveApproach(p, local.x, local.y, out _)?.id != "head")
+                    throw new InvalidOperationException("melee approach rotation " + r);
+            }
+            Log.Message("[MSKF] Melee approach rotation self-test PASS: four directions.");
             Log.Message("[MSKF] Overlay geometry self-test PASS: 16 zone/rotation round trips.");
             Log.Message("[MSKF] Geometry self-test PASS: four rotations, torso, left, right, miss.");
         }

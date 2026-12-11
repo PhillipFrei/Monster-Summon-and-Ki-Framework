@@ -21,8 +21,20 @@ jobs:
         run: dotnet restore Source/Core/MSKF.Core.csproj
       - name: Build
         run: dotnet build Source/Core/MSKF.Core.csproj --configuration Release --no-restore
-      - name: Footprint geometry and path tests
-        run: dotnet run --project Source/FootprintTests/FootprintTests.csproj --configuration Release
+      - name: Geometry, path and melee reference tests
+        shell: pwsh
+        run: |
+          $assets = Get-Content 'Source/Core/obj/project.assets.json' -Raw | ConvertFrom-Json
+          $refAsset = $assets.targets.'net10.0'.'Krafs.Rimworld.Ref/1.7.5028'.compile.PSObject.Properties.Name | Where-Object { $_ -like '*/Assembly-CSharp.dll' } | Select-Object -First 1
+          if (-not $refAsset) { throw 'Reference Assembly-CSharp compile asset not found' }
+          $refPath = $null
+          foreach ($root in $assets.packageFolders.PSObject.Properties.Name) {
+            $candidate = Join-Path $root "krafs.rimworld.ref/1.7.5028/$refAsset"
+            if (Test-Path $candidate) { $refPath = $candidate; break }
+          }
+          if (-not $refPath) { throw 'Reference Assembly-CSharp file not found' }
+          dotnet run --project Source/FootprintTests/FootprintTests.csproj --configuration Release -- "$refPath"
+          if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
       - name: Package
         shell: pwsh
         run: |
@@ -39,6 +51,7 @@ jobs:
           if ($jobs.Defs.JobDef.driverClass -ne 'MSKF.FootprintPathJob') { throw 'Missing footprint job' }
           [xml]$profiles = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/CreatureProfiles.xml' -Raw
           if ($profiles.Defs.'MSKF.CreatureProfileDef'.Count -ne 3) { throw 'Expected three creature profiles' }
+          if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalMeleeHitZones -ne 'true') { throw 'Missing test golem melee opt-in' }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
           if ($golem.Defs.PawnKindDef.defName -ne 'MSKF_TestGolem') { throw 'Missing test golem' }
           $textureRoot = 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Textures/MSKF/Creatures/Golem'
@@ -48,9 +61,9 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.7.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.8.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.7
-          path: dist/MSKF_0.0.1-alpha.7.zip
+          name: MSKF-0.0.1-alpha.8
+          path: dist/MSKF_0.0.1-alpha.8.zip
           if-no-files-found: error
