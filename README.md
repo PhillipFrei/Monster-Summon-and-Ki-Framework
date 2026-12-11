@@ -7,7 +7,7 @@ Experimental RimWorld creature framework. No playable release yet.
 - Harmony: Lib.Harmony.Ref 3.0.0-rc.7; installed Harmony supplies runtime.
 - .NET 10, AnyCPU.
 - Alpha.1 startup passed under 1.7.5028 rev893 on macOS Apple M3 with Waylith and Harmony 3.0.0.0-rc.7.
-- Alpha.2 through alpha.9 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
+- Alpha.2 through alpha.10 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
 
 Core package ID: phillipfrei.mskf.core. Core folder: MonsterSummonAndKiFramework.
 Optional test profiles: phillipfrei.mskf.testcreatures, folder MonsterSummonAndKiFrameworkTestCreatures.
@@ -23,3 +23,5 @@ Alpha.8: opt-in native melee hit-part routing via checked damage-info enumeratio
 Alpha.8.1: explicit debug footprint melee job, bounded multi-goal approach, reciprocal perimeter contact and scoped native melee reach hooks. Normal AI/target selection unchanged. See Documentation/TEST-0.0.1-alpha.8.1.md; runtime unverified.
 
 Alpha.9: opt-in native vanilla Bullet primary hit-part routing at actual impact, plus separately gated eligible empty terminal endpoint extension. No swept interception or outer-cell targeting, no explosive routing. See Documentation/TEST-0.0.1-alpha.9.md; runtime unverified.
+
+Alpha.10: opt-in native explosion affected-cell/rotated hit-zone overlap with per-explosion native-list and weak-key dedup. One native attempt per eligible creature, first qualifying cell, native body-part selection; no custom AoE/worker integration. See Documentation/TEST-0.0.1-alpha.10.md; runtime unverified.

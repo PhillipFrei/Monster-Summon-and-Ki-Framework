@@ -6,5 +6,6 @@ FootprintPathTests.Run();
 HitRayTests.Run();
 MeleeReachTests.Run();
 ProjectileHitTests.Run();
-if (args.Length != 1) throw new System.ArgumentException("Pass the RimWorld reference Assembly-CSharp.dll to verify the melee hook.");
+AreaHitTests.Run();
+if (args.Length != 1) throw new System.ArgumentException("Pass the RimWorld reference Assembly-CSharp.dll to verify the native hooks.");
 MeleeApiCheck.Run(args[0]);

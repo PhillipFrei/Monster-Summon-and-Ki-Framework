@@ -26,6 +26,7 @@ namespace MSKF
         public bool experimentalGroundCollision;
         public bool experimentalMeleeHitZones;
         public bool experimentalProjectileHitZones;
+        public bool experimentalExplosionHitZones;
         public bool allowGround = true;
         public bool allowLowFlight;
         public bool allowHighFlight;
@@ -49,6 +50,8 @@ namespace MSKF
                 yield return "experimental melee routing requires a race and mapped hit zones.";
             if (experimentalProjectileHitZones && (race == null || hitZones == null || hitZones.Count == 0))
                 yield return "experimental projectile routing requires a race and mapped hit zones.";
+            if (experimentalExplosionHitZones && (race == null || hitZones == null || hitZones.Count == 0))
+                yield return "experimental explosion routing requires a race and mapped hit zones.";
             if (!allowGround && !allowLowFlight && !allowHighFlight)
                 yield return "at least one movement mode must be enabled.";
             if (hitZones == null)
