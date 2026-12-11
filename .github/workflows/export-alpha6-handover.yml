@@ -1,0 +1,23 @@
+name: Export alpha6 source for handover
+on:
+  push:
+    branches: ['handover/alpha6-source']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '9cec0fc508d0cdde65bab364dc6ef019eb8ef6d2'
+      - name: Export pinned source
+        run: |
+          test "$(git rev-parse HEAD)" = "9cec0fc508d0cdde65bab364dc6ef019eb8ef6d2"
+          git archive --format=zip --prefix=MSKF_Source_alpha6/ -o "$RUNNER_TEMP/MSKF_Source_alpha6.zip" HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MSKF-Source-alpha6
+          path: ${{ runner.temp }}/MSKF_Source_alpha6.zip
+          if-no-files-found: error
