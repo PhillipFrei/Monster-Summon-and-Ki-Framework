@@ -49,7 +49,11 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
         CheckMethod(md,provider,"DamageInfo","get_Amount",false,"Single");
         CheckMethod(md,provider,"DamageInfo","get_ArmorPenetrationInt",false,"Single");
         CheckMethod(md,provider,"DamageInfo","get_IgnoreArmor",false,"Boolean");
-        Console.WriteLine("Melee, projectile, explosion and protection API reference signatures PASS: " + Path.GetFileName(file));
+        CheckMethod(md,provider,"Ability","Activate",false,"Boolean","Verse.LocalTargetInfo","Verse.LocalTargetInfo");
+        CheckMethod(md,provider,"Ability","GizmoDisabled",false,"Boolean","String&");
+        if(!md.TypeDefinitions.Select(md.GetTypeDefinition).Any(t=>md.GetString(t.Name)=="Psycast"&&md.GetString(t.Namespace)=="RimWorld"))
+            throw new Exception("Native Psycast type not found.");
+        Console.WriteLine("Melee, projectile, explosion, protection and suppression API reference signatures PASS: " + Path.GetFileName(file));
     }
     private static void CheckField(MetadataReader md,MeleeApiCheck provider,string type,string name,string expected)
     {

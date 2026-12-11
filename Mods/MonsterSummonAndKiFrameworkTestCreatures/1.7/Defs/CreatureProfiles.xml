@@ -11,6 +11,13 @@
     <experimentalProjectileHitZones>true</experimentalProjectileHitZones>
     <experimentalExplosionHitZones>true</experimentalExplosionHitZones>
     <requireDistinctBodyPartMappings>true</requireDistinctBodyPartMappings>
+    <suppressionAura>
+      <radius>30</radius>
+      <affectHostile>true</affectHostile><affectAllied>false</affectAllied>
+      <affectNeutral>false</affectNeutral><affectSelf>false</affectSelf>
+      <durationTicks>0</durationTicks><cooldownTicks>0</cooldownTicks>
+      <requiredPartAbility>suppressionAura</requiredPartAbility>
+    </suppressionAura>
     <damageResistances>
       <li><damageDef>Blunt</damageDef><multiplier>0.8</multiplier></li>
       <li><damageDef>Flame</damageDef><multiplier>0.5</multiplier></li>

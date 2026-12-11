@@ -7,7 +7,7 @@ Experimental RimWorld creature framework. No playable release yet.
 - Harmony: Lib.Harmony.Ref 3.0.0-rc.7; installed Harmony supplies runtime.
 - .NET 10, AnyCPU.
 - Alpha.1 startup passed under 1.7.5028 rev893 on macOS Apple M3 with Waylith and Harmony 3.0.0.0-rc.7.
-- Alpha.2 through alpha.13 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
+- Alpha.2 through alpha.14 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
 
 Core package ID: phillipfrei.mskf.core. Core folder: MonsterSummonAndKiFramework.
 Optional test profiles: phillipfrei.mskf.testcreatures, folder MonsterSummonAndKiFrameworkTestCreatures.
@@ -31,3 +31,5 @@ Alpha.11: Test Creatures uses original custom stone BodyDef/12 BodyPartDefs and 
 Alpha.12: configurable native part health/presence rules, opt-in enforcement for explicit framework movement/approach and native melee casts, future arm and aura ability queries. No global movement override or additional attacks. See Documentation/TEST-0.0.1-alpha.12.md; runtime unverified.
 
 Alpha.13: native stone armor ratings, opt-in exact DamageDef resistance/weakness and supplemental explicit body-part armor before native armor, immunity configuration and CI math/XML/API checks. Provisional values; random native body-part selection unchanged. See Documentation/TEST-0.0.1-alpha.13.md; runtime unverified.
+
+Alpha.14: opt-in 30-cell moving suppression aura, three modes, live union/filter/part requirements, native local Ability/Psycast activation and gizmo checks, explicit adapter API. No automatic third-party magic integration. See Documentation/TEST-0.0.1-alpha.14.md and Documentation/TEST-CUMULATIVE-alpha.14.md. Runtime unverified.

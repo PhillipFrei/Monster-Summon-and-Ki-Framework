@@ -21,7 +21,7 @@ jobs:
         run: dotnet restore Source/Core/MSKF.Core.csproj
       - name: Build
         run: dotnet build Source/Core/MSKF.Core.csproj --configuration Release --no-restore
-      - name: Geometry, combat reference, anatomy, ability and protection tests
+      - name: Geometry, combat reference, anatomy, ability, protection and suppression tests
         shell: pwsh
         run: |
           $assets = Get-Content 'Source/Core/obj/project.assets.json' -Raw | ConvertFrom-Json
@@ -55,6 +55,7 @@ jobs:
           if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalMeleeHitZones -ne 'true') { throw 'Missing test golem melee opt-in' }
           if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalProjectileHitZones -ne 'true') { throw 'Missing test golem projectile opt-in' }
           if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalExplosionHitZones -ne 'true') { throw 'Missing test golem explosion opt-in' }
+          if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].suppressionAura.radius -ne '30') { throw 'Missing 30-cell aura' }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
           if ($golem.Defs.PawnKindDef.defName -ne 'MSKF_TestGolem') { throw 'Missing test golem' }
           if ($golem.Defs.ThingDef.race.body -ne 'MSKF_GolemBody') { throw 'Incorrect golem body binding' }
@@ -69,9 +70,9 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.13.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.14.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.13
-          path: dist/MSKF_0.0.1-alpha.13.zip
+          name: MSKF-0.0.1-alpha.14
+          path: dist/MSKF_0.0.1-alpha.14.zip
           if-no-files-found: error

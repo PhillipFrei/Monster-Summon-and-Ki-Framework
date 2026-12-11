@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
+using RimWorld;
+using Verse;
+
+namespace MSKF
+{
+    // Local-target native Ability and Psycast only. Unknown custom overrides are not
+    // presumed compatible. No sensitivity stat modification or weapon/verb-wide patch.
+    internal static class SuppressionNativeHooks
+    {
+        private static bool installed;
+        private static Type psycastType;
+        private static readonly Type[] castArgs={typeof(LocalTargetInfo),typeof(LocalTargetInfo)};
+        private static readonly Type[] gizmoArgs={typeof(string).MakeByRefType()};
+
+        internal static void Ensure()
+        {
+            if(installed)return;
+            psycastType=typeof(Ability).Assembly.GetType("RimWorld.Psycast");
+            if(psycastType==null||!typeof(Ability).IsAssignableFrom(psycastType))
+                throw new NotSupportedException("Native Psycast type not found.");
+            var methods=new List<(MethodInfo method,bool gizmo)>();
+            Add(methods,typeof(Ability),"Activate",castArgs,false,true);
+            Add(methods,psycastType,"Activate",castArgs,false,false);
+            Add(methods,typeof(Ability),"GizmoDisabled",gizmoArgs,true,true);
+            Add(methods,psycastType,"GizmoDisabled",gizmoArgs,true,false);
+            var harmony=new Harmony(FrameworkMod.PackageId+".experimentalsuppression");
+            try
+            {
+                foreach(var pair in methods)
+                {
+                    var hook=new HarmonyMethod(typeof(SuppressionNativeHooks).GetMethod(
+                        pair.gizmo?nameof(AfterGizmo):nameof(BeforeActivate),BindingFlags.Static|BindingFlags.NonPublic));
+                    if(pair.gizmo)harmony.Patch(pair.method,postfix:hook);
+                    else harmony.Patch(pair.method,prefix:hook);
+                }
+                installed=true;
+                Log.Message("[MSKF] Native local ability suppression and gizmo hooks installed: "+methods.Count);
+            }
+            catch
+            {
+                foreach(var pair in methods)harmony.Unpatch(pair.method,HarmonyPatchType.All,harmony.Id);
+                throw;
+            }
+        }
+
+        private static void Add(List<(MethodInfo method,bool gizmo)> methods,Type type,string name,
+            Type[] args,bool gizmo,bool required)
+        {
+            var method=AccessTools.DeclaredMethod(type,name,args);
+            if(method==null&&!required)return;
+            if(method==null||method.IsStatic||method.IsAbstract||method.ReturnType!=typeof(bool))
+                throw new NotSupportedException("Unsupported native ability API "+type.FullName+"."+name);
+            methods.Add((method,gizmo));
+        }
+
+        private static bool Blocked(Ability ability,out string reason)
+        {
+            reason="";
+            if(!Prefs.DevMode||ability==null||ability.def==null||ability.pawn==null)return false;
+            // Do not infer a third-party system from class/def names. A foreign subclass
+            // may have separate execution, and must integrate an adapter explicitly.
+            if(ability.GetType()!=typeof(Ability)&&ability.GetType()!=psycastType)return false;
+            var extension=ability.def.GetModExtension<SuppressionAbilityExtension>();
+            if(extension?.immune==true)return false;
+            string category=ability.GetType()==psycastType?SuppressionMath.Psychic:
+                string.IsNullOrWhiteSpace(extension?.category)?SuppressionMath.NativeSpecial:extension.category;
+            return SuppressionAura.IsSuppressed(ability.pawn,category,ability.def,out reason);
+        }
+
+        private static bool BeforeActivate(Ability __instance,ref bool __result)
+        {
+            if(!Blocked(__instance,out string reason))return true;
+            __result=false;
+            Log.Message("[MSKF] Native ability activation BLOCK: "+__instance.def.defName+" "+reason);
+            return false;
+        }
+
+        private static void AfterGizmo(Ability __instance,ref string __0,ref bool __result)
+        {
+            // Preserve any native reason if the ability is already unavailable.
+            if(__result||!Blocked(__instance,out string reason))return;
+            __result=true;__0=reason;
+        }
+    }
+}

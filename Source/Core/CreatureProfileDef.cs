@@ -32,6 +32,8 @@ namespace MSKF
         public bool allowLowFlight;
         public bool allowHighFlight;
         public bool allowJump;
+        public SuppressionAuraSpec suppressionAura;
+        public List<string> suppressionImmuneCategories = new List<string>();
         public List<DamageResistanceSpec> damageResistances = new List<DamageResistanceSpec>();
         public List<PartProtectionSpec> partProtectionRules = new List<PartProtectionSpec>();
         public List<PartAbilityRule> partAbilityRules = new List<PartAbilityRule>();
@@ -60,6 +62,7 @@ namespace MSKF
                 yield return "at least one movement mode must be enabled.";
             foreach (var error in PartAbilityRules.ConfigErrors(this)) yield return error;
             foreach (var error in ProtectionRules.ConfigErrors(this)) yield return error;
+            foreach (var error in SuppressionConfig.Errors(this)) yield return error;
             if (hitZones == null)
             {
                 yield return "hitZones must not be null.";
