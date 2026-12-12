@@ -28,6 +28,21 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
         if (valid != 1) throw new Exception("Expected exactly one supported melee hook; found " +
             valid + ". Candidates: " + string.Join("; ", matches.Select(s =>
                 s.ReturnType + "(" + string.Join(",",s.ParameterTypes) + ")")));
+        var ordered = md.TypeDefinitions.Select(md.GetTypeDefinition)
+            .Where(t => md.GetString(t.Name) == "Pawn_JobTracker" && md.GetString(t.Namespace) == "Verse.AI")
+            .SelectMany(t => t.GetMethods().Select(md.GetMethodDefinition))
+            .Where(m => md.GetString(m.Name) == "TryTakeOrderedJob" &&
+                (m.Attributes & (MethodAttributes.Static | MethodAttributes.Abstract)) == 0)
+            .Select(m => m.DecodeSignature(provider,null))
+            .Count(s => s.ReturnType == "Boolean" && s.ParameterTypes.Length > 0 &&
+                s.ParameterTypes[0] == "Verse.AI.Job");
+        if (ordered != 1) throw new Exception("Unsupported native ordered job API: " + ordered);
+        CheckField(md,provider,"Pawn_JobTracker","pawn","Verse.Pawn");
+        CheckField(md,provider,"Job","playerForced","Boolean");
+        CheckMethod(md,provider,"Pawn_PathFollower","TryEnterNextPathCell",false,"Void");
+        CheckField(md,provider,"Pawn_PathFollower","pawn","Verse.Pawn");
+        CheckField(md,provider,"Pawn_PathFollower","nextCell","Verse.IntVec3");
+        Console.WriteLine("Player ordered job and footprint step API reference signatures PASS.");
         CheckMethod(md,provider,"ReachabilityImmediate","CanReachImmediate",true,
             "Boolean","Verse.IntVec3","Verse.LocalTargetInfo","Verse.Map","Verse.AI.PathEndMode","Verse.Pawn");
         CheckMethod(md,provider,"Verb","TryFindShootLineFromTo",false,
