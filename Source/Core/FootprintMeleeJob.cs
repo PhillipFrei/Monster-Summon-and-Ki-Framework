@@ -7,12 +7,12 @@ using Verse.AI;
 
 namespace MSKF
 {
-    // Explicit one-strike debug job. A bounded multi-goal search approaches a legal contact ring.
+    // Debug orders remain one-strike; drafted player orders repeat native attacks until the target is downed or the job ends.
     public sealed class FootprintMeleeJob : JobDriver
     {
         private List<int> route;
         private IntVec3 targetAt, expected;
-        private int index, failures, retryAt, deadline, startedAt;
+        private int index, failures, retryAt, deadline, startedAt, nextAttackAt;
         private bool travelling, submitted, started;
         private const int Budget = 12000;
         private Pawn Victim => job.targetA.Thing as Pawn;
@@ -26,7 +26,7 @@ namespace MSKF
             var map = Find.CurrentMap;
             var gate = map?.GetComponent<FootprintCollision>();
             if (actor == null || !actor.Spawned || actor.Map != map || actor.Dead || actor.Downed ||
-                gate == null || !gate.Active)
+                gate == null || !gate.DebugActive)
             { Log.Warning("[MSKF] Enable footprint collision and select a standing attacker."); return; }
             if (!PartAbilityGate.Allows(actor,"melee")) return;
             var pnt = UI.MouseMapPosition();
@@ -69,10 +69,11 @@ namespace MSKF
         internal bool Matches(Pawn target)
         {
             var gate = Gate;
-            return Prefs.DevMode && gate != null && gate.Active && pawn.Spawned &&
+            return gate != null && gate.Active && PlayerFootprintOrders.AllowsJob(pawn, job, gate) && pawn.Spawned &&
                 !pawn.Dead && !pawn.Downed && target != null && target == Victim &&
                 target != pawn && target.Spawned && !target.Dead && !target.Downed &&
-                target.Map == pawn.Map && (gate.RadiusFor(pawn) > 0 || gate.RadiusFor(target) > 0);
+                target.Map == pawn.Map && (!job.playerForced || pawn.HostileTo(target)) &&
+                (gate.RadiusFor(pawn) > 0 || gate.RadiusFor(target) > 0);
         }
 
         internal bool Contact(IntVec3 center, out IntVec3 from, out IntVec3 to)
@@ -108,20 +109,26 @@ namespace MSKF
             {
                 var target = Victim;
                 if (!Matches(target))
-                { EndJobWith(JobCondition.InterruptForced); return; }
-                if (!PartAbilityGate.Allows(pawn,"melee"))
+                {
+                    pawn.pather.StopDead();
+                    EndJobWith(target != null && (target.Dead || target.Downed) ? JobCondition.Succeeded : JobCondition.InterruptForced);
+                    return;
+                }
+                if (!PlayerFootprintOrders.AllowsPart(pawn,job,"melee"))
                 { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 int now = Find.TickManager.TicksGame;
                 if (!started) { started = true; startedAt = now; }
                 if (failures >= 3 || now - startedAt > 7200)
                 { Log.Message("[MSKF] Footprint melee stopped: retry/time limit."); EndJobWith(JobCondition.Incompletable); return; }
-                // A successful submission is not proof of damage. Do not start a second attack.
+                // Respect the native stance and verb cooldown; repeat only explicit player attacks.
                 if (submitted)
                 {
-                    if (!pawn.stances.FullBodyBusy) EndJobWith(JobCondition.Succeeded);
-                    return;
+                    if (pawn.stances.FullBodyBusy || now < nextAttackAt) return;
+                    if (!job.playerForced) { EndJobWith(JobCondition.Succeeded); return; }
+                    submitted = false;
+                    route = null;
                 }
-                if (!PartAbilityGate.Allows(pawn,"groundMove") && (travelling || !Contact(pawn.Position,out _,out _)))
+                if (!PlayerFootprintOrders.AllowsPart(pawn,job,"groundMove") && (travelling || !Contact(pawn.Position,out _,out _)))
                 { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 if (now < retryAt) return;
                 if (travelling)
@@ -136,13 +143,17 @@ namespace MSKF
                 }
                 if (Contact(pawn.Position, out var from, out var to))
                 {
-                    if (pawn.stances.FullBodyBusy) return;
+                    if (pawn.stances.FullBodyBusy || now < nextAttackAt) return;
                     pawn.pather.StopDead();
                     if (pawn.meleeVerbs.TryMeleeAttack(target))
                     {
                         submitted = true;
+                        nextAttackAt = now + 30;
+                        failures = 0;
+                        startedAt = now;
                         Log.Message("[MSKF] Native melee submitted at footprint contact " + from + " -> " + to);
                     }
+                    else if (job.playerForced) nextAttackAt = now + 30;
                     else Replan("native melee refused");
                     return;
                 }

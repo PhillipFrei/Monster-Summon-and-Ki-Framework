@@ -10,7 +10,7 @@ namespace MSKF
     public sealed class FrameworkMod : Mod
     {
         public const string PackageId = "phillipfrei.mskf.core";
-        public const string Version = "0.0.1-alpha.14.1";
+        public const string Version = "0.0.1-alpha.14.2";
 
         public FrameworkMod(ModContentPack content) : base(content)
         {
@@ -44,7 +44,7 @@ namespace MSKF
                 RunPatchProbe();
                 IndependentPlayerControl.Install(profiles);
                 PlayerFootprintOrders.Install(profiles);
-                Log.Message("[MSKF] Core startup callback reached. Experimental combat and aura remain opt-in.");
+                Log.Message("[MSKF] Core startup callback reached. Player footprint orders use profile opt-in; other experimental combat and aura remain opt-in.");
             }
             catch (Exception ex)
             {

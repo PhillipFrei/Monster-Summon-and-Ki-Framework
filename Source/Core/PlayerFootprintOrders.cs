@@ -42,6 +42,10 @@ namespace MSKF
                 FootprintCollision.EnsurePatch();
                 if (DefDatabase<JobDef>.GetNamedSilentFail("MSKF_FootprintMove") == null)
                     throw new NotSupportedException("Missing footprint movement job.");
+                if (DefDatabase<JobDef>.GetNamedSilentFail("MSKF_FootprintMelee") == null)
+                    throw new NotSupportedException("Missing footprint melee job.");
+                MeleeReachHooks.Ensure();
+                MeleeHitRouting.EnsurePatch();
                 harmony.Patch(target, prefix: new HarmonyMethod(typeof(PlayerFootprintOrders).GetMethod(nameof(BeforeOrder),
                     BindingFlags.Static | BindingFlags.NonPublic)));
                 IsReady = true;
@@ -58,6 +62,12 @@ namespace MSKF
 
         internal static int RadiusFor(ThingDef race) =>
             IsReady && race != null && profiles.TryGetValue(race, out var profile) ? FootprintCollision.RadiusFor(profile) : 0;
+
+        internal static bool TryProfile(ThingDef race, out CreatureProfileDef profile)
+        {
+            profile = null;
+            return IsReady && race != null && profiles.TryGetValue(race, out profile);
+        }
 
         internal static bool IsPlayerActor(Pawn pawn) =>
             IsReady && pawn != null && IndependentPlayerControl.CanIssueOrders(pawn) && pawn.Drafted && RadiusFor(pawn.def) > 0;
@@ -78,11 +88,18 @@ namespace MSKF
         private static void BeforeOrder(Pawn ___pawn, Job __0)
         {
             if (!IsPlayerActor(___pawn) || __0 == null) return;
-            if (__0.def != JobDefOf.Goto || __0.targetA.HasThing || !__0.targetA.Cell.InBounds(___pawn.Map)) return;
-            var def = DefDatabase<JobDef>.GetNamedSilentFail("MSKF_FootprintMove");
+            string replacement;
+            if (__0.def == JobDefOf.Goto && !__0.targetA.HasThing && __0.targetA.Cell.InBounds(___pawn.Map))
+                replacement = "MSKF_FootprintMove";
+            else if (__0.def == JobDefOf.AttackMelee && __0.targetA.Thing is Pawn victim &&
+                victim != ___pawn && victim.Spawned && !victim.Dead && !victim.Downed &&
+                victim.Map == ___pawn.Map && ___pawn.HostileTo(victim))
+                replacement = "MSKF_FootprintMelee";
+            else return;
+            var def = DefDatabase<JobDef>.GetNamedSilentFail(replacement);
             if (def == null) return;
             __0.def = def;
-            Log.Message("[MSKF] Player footprint move ordered: " + ___pawn.ThingID + " -> " + __0.targetA.Cell);
+            Log.Message("[MSKF] Player footprint order: " + ___pawn.ThingID + " " + replacement + " -> " + __0.targetA);
         }
     }
 }

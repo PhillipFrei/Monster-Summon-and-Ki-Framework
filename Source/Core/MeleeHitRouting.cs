@@ -54,7 +54,7 @@ namespace MSKF
             }
         }
 
-        private static void EnsurePatch()
+        internal static void EnsurePatch()
         {
             if (patchInstalled) return;
             var target = AccessTools.DeclaredMethod(typeof(Verb_MeleeAttackDamage),
@@ -73,12 +73,17 @@ namespace MSKF
         private static void AfterDamageInfos(Verb_MeleeAttackDamage __instance,
             LocalTargetInfo __0, ref IEnumerable<DamageInfo> __result)
         {
-            if (!Prefs.DevMode || __result == null) return;
+            if (__result == null) return;
             var victim = __0.Thing as Pawn;
             if (victim == null || !victim.Spawned || victim.Dead) return;
             var state = victim.Map?.GetComponent<MeleeHitRouting>();
-            if (state == null || !state.active ||
-                !state.profiles.TryGetValue(victim.def, out var profile)) return;
+            if (state == null) return;
+            var actor = __instance.CasterPawn;
+            CreatureProfileDef profile;
+            bool explicitPlayer = actor != null && actor.jobs?.curDriver is FootprintMeleeJob driver &&
+                PlayerFootprintOrders.IsPlayerActor(actor) && driver.Matches(victim);
+            if (explicitPlayer && PlayerFootprintOrders.TryProfile(victim.def, out profile) && profile.experimentalMeleeHitZones) { }
+            else if (!Prefs.DevMode || !state.active || !state.profiles.TryGetValue(victim.def, out profile)) return;
             try
             {
                 var attacker = __instance.CasterPawn;
