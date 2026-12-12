@@ -31,7 +31,12 @@ namespace MSKF
                 if (profiles.Length != 1 || profiles[0].ConfigErrors().Any())
                 { Log.Warning("[MSKF] Test golem needs one valid profile."); return; }
                 if (relation == 0 && (!ModsConfig.BiotechActive || !IndependentPlayerControl.IsReady))
-                { Log.Warning("[MSKF] Player test spawn requires active Biotech and the independent-control hooks."); return; }
+                {
+                    string reason = !ModsConfig.BiotechActive ? "Biotech inactive" : "independent-control hooks unavailable (see startup log)";
+                    Log.Warning("[MSKF] Player test spawn refused: " + reason);
+                    Messages.Message("MSKF: " + reason, MessageTypeDefOf.RejectInput, false);
+                    return;
+                }
                 var player = Faction.OfPlayer;
                 if (player == null) return;
                 Faction faction = relation == 0 ? player :

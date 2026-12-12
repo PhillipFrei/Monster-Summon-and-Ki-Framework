@@ -44,7 +44,7 @@ namespace MSKF
                 Add(harmony, patched, pawn, "get_IsColonyMechPlayerControlled", Type.EmptyTypes, typeof(bool), false, nameof(AfterPlayerControlled));
                 Add(harmony, patched, mech, "IsColonyMechRequiringMechanitor", new[] { pawn }, typeof(bool), true, nameof(AfterRequiresMechanitor));
                 Add(harmony, patched, mech, "CanDraftMech", new[] { pawn }, typeof(AcceptanceReport), true, nameof(AfterCanDraft));
-                Add(harmony, patched, mech, "InMechanitorCommandRange", new[] { pawn, typeof(IntVec3) }, typeof(bool), true, nameof(AfterCommandRange));
+                Add(harmony, patched, mech, "InMechanitorCommandRange", new[] { pawn, typeof(LocalTargetInfo) }, typeof(bool), true, nameof(AfterCommandRange));
                 Add(harmony, patched, draft, "get_ShowDraftGizmo", Type.EmptyTypes, typeof(bool), false, nameof(AfterShowDraft));
                 Add(harmony, patched, mech, "CanControlMech", new[] { pawn, pawn }, typeof(AcceptanceReport), true, nameof(AfterCanLink));
                 installed = true;
@@ -104,9 +104,10 @@ namespace MSKF
             if (CanIssueOrders(__0)) __result = true;
         }
 
-        private static void AfterCommandRange(Pawn __0, IntVec3 __1, ref bool __result)
+        private static void AfterCommandRange(Pawn __0, LocalTargetInfo __1, ref bool __result)
         {
-            if (CanIssueOrders(__0) && __1.InBounds(__0.Map)) __result = true;
+            if (CanIssueOrders(__0) && __1.IsValid && __1.Cell.InBounds(__0.Map) &&
+                (!__1.HasThing || (__1.Thing.Spawned && __1.Thing.Map == __0.Map))) __result = true;
         }
 
         private static void AfterShowDraft(Pawn ___pawn, ref bool __result)

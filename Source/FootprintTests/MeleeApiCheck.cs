@@ -64,6 +64,14 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
         CheckMethod(md,provider,"DamageInfo","get_Amount",false,"Single");
         CheckMethod(md,provider,"DamageInfo","get_ArmorPenetrationInt",false,"Single");
         CheckMethod(md,provider,"DamageInfo","get_IgnoreArmor",false,"Boolean");
+        CheckMethod(md,provider,"Pawn","get_IsColonyMechPlayerControlled",false,"Boolean");
+        CheckMethod(md,provider,"MechanitorUtility","IsColonyMechRequiringMechanitor",true,"Boolean","Verse.Pawn");
+        CheckMethod(md,provider,"MechanitorUtility","CanDraftMech",true,"Verse.AcceptanceReport","Verse.Pawn");
+        CheckMethod(md,provider,"MechanitorUtility","InMechanitorCommandRange",true,"Boolean","Verse.Pawn","Verse.LocalTargetInfo");
+        CheckMethod(md,provider,"Pawn_DraftController","get_ShowDraftGizmo",false,"Boolean");
+        CheckField(md,provider,"Pawn_DraftController","pawn","Verse.Pawn");
+        CheckMethod(md,provider,"MechanitorUtility","CanControlMech",true,"Verse.AcceptanceReport","Verse.Pawn","Verse.Pawn");
+        Console.WriteLine("Independent player control: all six native signatures and draft field PASS.");
         CheckMethod(md,provider,"Pawn","GetGizmos",false,"System.Collections.Generic.IEnumerable\u00601<Verse.Gizmo>");
         CheckMethod(md,provider,"Ability","Activate",false,"Boolean","Verse.LocalTargetInfo","Verse.LocalTargetInfo");
         CheckMethod(md,provider,"Ability","GizmoDisabled",false,"Boolean","String&");
