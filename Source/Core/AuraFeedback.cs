@@ -60,6 +60,7 @@ namespace MSKF
         {
             base.MapComponentUpdate();
             if(Find.CurrentMap!=map)return;
+            AuraFieldDrawing.Draw(map);
             var pawn=Find.Selector.SingleSelectedThing as Pawn;
             if(pawn==null||pawn.Map!=map||
                 (!PlayerAuraState.IsFunctioning(pawn,out var profile,out var mode)&&

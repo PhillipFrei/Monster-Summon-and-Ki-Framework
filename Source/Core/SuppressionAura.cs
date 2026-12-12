@@ -88,6 +88,16 @@ namespace MSKF
             profile=entry.profile;mode=entry.mode;return true;
         }
 
+        internal static IEnumerable<(Pawn pawn,CreatureProfileDef profile,SuppressionMode mode)> DebugActiveOn(Map map)
+        {
+            if(!Prefs.DevMode||map==null||!SuppressionNativeHooks.IsReady)yield break;
+            var state=map.GetComponent<SuppressionAura>();
+            if(state==null)yield break;
+            foreach(var pair in state.sources)
+                if(TryDebugSource(pair.Key,out var profile,out var mode))
+                    yield return (pair.Key,profile,mode);
+        }
+
         internal static bool Usable(Pawn pawn,CreatureProfileDef profile,Map map)
         {
             if(pawn==null||!pawn.Spawned||pawn.Map!=map||pawn.Dead||pawn.Downed)return false;

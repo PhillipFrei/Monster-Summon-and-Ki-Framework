@@ -78,9 +78,9 @@ jobs:
               if (-not $strings.LanguageData.$key) { throw "Missing gizmo translation $language / $key" }
             }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.14.4.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.14.4.1.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.14.4
-          path: dist/MSKF_0.0.1-alpha.14.4.zip
+          name: MSKF-0.0.1-alpha.14.4.1
+          path: dist/MSKF_0.0.1-alpha.14.4.1.zip
           if-no-files-found: error
