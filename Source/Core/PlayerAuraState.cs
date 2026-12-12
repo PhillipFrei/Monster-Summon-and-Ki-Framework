@@ -101,6 +101,7 @@ namespace MSKF
             record.mode=requested;
             record.cooldownUntil=0;
             Log.Message("[MSKF] Player aura "+requested+" source="+pawn.ThingID+" radius="+profile.suppressionAura.radius);
+            AuraDiagnostics.ReportSource(pawn);
         }
 
         internal static IEnumerable<(Pawn pawn,CreatureProfileDef profile,SuppressionMode mode)> ActiveOn(Map map)

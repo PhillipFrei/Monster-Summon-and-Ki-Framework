@@ -58,14 +58,19 @@ namespace MSKF
             methods.Add((method,gizmo));
         }
 
-        internal static string Category(Ability ability)
+        internal static string Category(Ability ability) => Category(ability,out _);
+
+        internal static string Category(Ability ability,out string rejection)
         {
-            if(!installed||ability==null||ability.def==null||ability.pawn==null)return null;
+            rejection=null;
+            if(!installed){rejection="native hooks unavailable";return null;}
+            if(ability==null||ability.def==null||ability.pawn==null){rejection="missing ability/def/caster";return null;}
             // Do not infer a third-party system from class/def names. A foreign subclass
             // may have separate execution, and must integrate an adapter explicitly.
-            if(ability.GetType()!=typeof(Ability)&&ability.GetType()!=psycastType)return null;
+            if(ability.GetType()!=typeof(Ability)&&ability.GetType()!=psycastType)
+            {rejection="unsupported ability runtime type; explicit adapter required";return null;}
             var extension=ability.def.GetModExtension<SuppressionAbilityExtension>();
-            if(extension?.immune==true)return null;
+            if(extension?.immune==true){rejection="ability extension immune";return null;}
             return ability.GetType()==psycastType?SuppressionMath.Psychic:
                 string.IsNullOrWhiteSpace(extension?.category)?SuppressionMath.NativeSpecial:extension.category;
         }
@@ -81,7 +86,8 @@ namespace MSKF
         {
             if(!Blocked(__instance,out string reason))return true;
             __result=false;
-            Log.Message("[MSKF] Native ability activation BLOCK: "+__instance.def.defName+" "+reason);
+            Log.Message("[MSKF] Native ability activation BLOCK: "+__instance.def.defName+" caster="+__instance.pawn.ThingID+
+                " type="+__instance.GetType().FullName+" category="+Category(__instance)+" "+reason);
             return false;
         }
 
@@ -90,6 +96,7 @@ namespace MSKF
             // Preserve any native reason if the ability is already unavailable.
             if(__result||!Blocked(__instance,out string reason))return;
             __result=true;__0=reason;
+            AuraDiagnostics.ReportGizmoBlock(__instance,reason);
         }
     }
 }

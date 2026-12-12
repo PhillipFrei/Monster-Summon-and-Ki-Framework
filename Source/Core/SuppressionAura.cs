@@ -44,6 +44,7 @@ namespace MSKF
             if(state!=null&&state.sources.TryGetValue(pawn,out var entry))
                 Log.Message("[MSKF] Aura source "+entry.mode+" radius="+entry.profile.suppressionAura.radius+
                     " functioning="+Usable(pawn,entry.profile,pawn.Map));
+            AuraDiagnostics.ReportTarget(pawn);
             foreach(string category in new[]{SuppressionMath.Psychic,SuppressionMath.Magic,SuppressionMath.NativeSpecial,
                 "Technology","Biological","Summoning","Movement",SuppressionMath.NormalWeapon,SuppressionMath.NormalMovement})
             {
@@ -73,6 +74,7 @@ namespace MSKF
                 {Log.Warning("[MSKF] No valid functioning aura profile on selected pawn.");return;}
                 SuppressionNativeHooks.Ensure();
                 state.Set(pawn,profiles[0],mode,Find.TickManager.TicksGame);
+                AuraDiagnostics.ReportSource(pawn);
             }
             catch(Exception ex){Log.Error("[MSKF] Aura activation refused: "+ex);}
         }
@@ -177,13 +179,26 @@ namespace MSKF
         internal static bool Matches(Pawn source,CreatureProfileDef profile,SuppressionMode mode,
             Pawn caster,string category,AbilityDef ability)
         {
-            if(caster==null||!caster.Spawned||caster.Dead||profile?.suppressionAura==null||
-                !SuppressionMath.Blocks(mode,category)||!Usable(source,profile,caster.Map))return false;
+            return MatchRejection(source,profile,mode,caster,category,ability)==null;
+        }
+
+        // Null means the SAME live policy matches. The diagnostic does not invent a
+        // second interpretation of range, faction, immunity or mode.
+        internal static string MatchRejection(Pawn source,CreatureProfileDef profile,SuppressionMode mode,
+            Pawn caster,string category,AbilityDef ability)
+        {
+            if(caster==null||!caster.Spawned||caster.Dead)return "target unavailable";
+            if(profile?.suppressionAura==null)return "no aura profile";
+            if(!SuppressionMath.Blocks(mode,category))return "category not covered by mode";
+            if(!Usable(source,profile,caster.Map))return "source not functioning on target map";
             var aura=profile.suppressionAura;
-            return SuppressionMath.InRange(source.Position.x,source.Position.z,caster.Position.x,caster.Position.z,aura.radius)&&
-                !aura.excludedCategories.Contains(category)&&(ability==null||!aura.excludedAbilities.Contains(ability))&&
-                SuppressionMath.MatchesRelation(Relation(source,caster),aura.affectSelf,aura.affectHostile,
-                    aura.affectAllied,aura.affectNeutral)&&!Immune(caster,category);
+            if(!SuppressionMath.InRange(source.Position.x,source.Position.z,caster.Position.x,caster.Position.z,aura.radius))return "outside radius";
+            if(aura.excludedCategories.Contains(category))return "excluded category";
+            if(ability!=null&&aura.excludedAbilities.Contains(ability))return "excluded ability";
+            if(!SuppressionMath.MatchesRelation(Relation(source,caster),aura.affectSelf,aura.affectHostile,
+                aura.affectAllied,aura.affectNeutral))return "faction/relation excluded";
+            if(Immune(caster,category))return "target profile immune";
+            return null;
         }
 
         internal static bool IsSuppressed(Pawn caster,string category,AbilityDef ability,out string reason)
