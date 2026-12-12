@@ -44,6 +44,7 @@ namespace MSKF
                 RunPatchProbe();
                 IndependentPlayerControl.Install(profiles);
                 PlayerFootprintOrders.Install(profiles);
+                CreatureGizmos.Install(profiles);
                 Log.Message("[MSKF] Core startup callback reached. Player footprint orders use profile opt-in; other experimental combat and aura remain opt-in.");
             }
             catch (Exception ex)
