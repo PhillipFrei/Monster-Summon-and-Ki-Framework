@@ -13,6 +13,7 @@ namespace MSKF
     {
         private static bool installed;
         internal static bool IsReady => installed;
+        internal static bool VerbGatesReady { get; private set; }
         private static Type psycastType;
         private static readonly Type[] castArgs={typeof(LocalTargetInfo),typeof(LocalTargetInfo)};
         private static readonly Type[] gizmoArgs={typeof(string).MakeByRefType()};
@@ -40,6 +41,7 @@ namespace MSKF
                 }
                 installed=true;
                 Log.Message("[MSKF] Native local ability suppression and gizmo hooks installed: "+methods.Count);
+                InstallVerbGates();
             }
             catch
             {
@@ -47,6 +49,59 @@ namespace MSKF
                 throw;
             }
         }
+
+        // Separate optional installation: a failed early gate must not remove the
+        // existing validated activation and gizmo hooks.
+        private static void InstallVerbGates()
+        {
+            var harmony=new Harmony(FrameworkMod.PackageId+".suppressionverb");
+            var patched=new List<MethodInfo>();
+            try
+            {
+                var type=typeof(Verb_CastAbility);
+                var start=AccessTools.DeclaredMethod(type,"TryStartCastOn",new[]{typeof(LocalTargetInfo),
+                    typeof(LocalTargetInfo),typeof(bool),typeof(bool),typeof(bool),typeof(bool)});
+                var shot=AccessTools.DeclaredMethod(type,"TryCastShot",Type.EmptyTypes);
+                var getter=AccessTools.DeclaredMethod(type,"get_Ability",Type.EmptyTypes);
+                if(start==null||shot==null||getter==null||start.IsStatic||shot.IsStatic||getter.IsStatic||
+                    start.IsAbstract||shot.IsAbstract||start.ReturnType!=typeof(bool)||shot.ReturnType!=typeof(bool)||
+                    getter.ReturnType!=typeof(Ability))
+                    throw new NotSupportedException("Unsupported native Verb_CastAbility API.");
+                patched.Add(start);
+                harmony.Patch(start,prefix:new HarmonyMethod(typeof(SuppressionNativeHooks).GetMethod(
+                    nameof(BeforeVerbStart),BindingFlags.Static|BindingFlags.NonPublic)));
+                patched.Add(shot);
+                harmony.Patch(shot,prefix:new HarmonyMethod(typeof(SuppressionNativeHooks).GetMethod(
+                    nameof(BeforeVerbShot),BindingFlags.Static|BindingFlags.NonPublic)));
+                VerbGatesReady=true;
+                Log.Message("[MSKF] Native local ability start and shot suppression gates installed: 2.");
+            }
+            catch(Exception ex)
+            {
+                foreach(var method in patched)
+                    try{harmony.Unpatch(method,HarmonyPatchType.All,harmony.Id);}catch(Exception rollback)
+                    {Log.Error("[MSKF] Aura verb gate rollback failed: "+rollback);}
+                VerbGatesReady=false;
+                Log.Error("[MSKF] Additional aura verb gates unavailable; original activation hooks retained: "+ex);
+            }
+        }
+
+        private static bool GateVerb(Verb_CastAbility verb,string stage,ref bool result)
+        {
+            // Only the same exact native ability types/categories already covered by
+            // the activation gate. Never use a generic weapon or movement hook.
+            if(!VerbGatesReady||verb==null||!Blocked(verb.Ability,out string reason))return true;
+            result=false;
+            var ability=verb.Ability;
+            Log.Message("[MSKF] AURA CAST "+stage+" BLOCK: caster="+ability.pawn.ThingID+
+                " ability="+ability.def.defName+" type="+ability.GetType().FullName+
+                " category="+Category(ability)+" "+reason);
+            return false;
+        }
+        private static bool BeforeVerbStart(Verb_CastAbility __instance,ref bool __result) =>
+            GateVerb(__instance,"START",ref __result);
+        private static bool BeforeVerbShot(Verb_CastAbility __instance,ref bool __result) =>
+            GateVerb(__instance,"SHOT",ref __result);
 
         private static void Add(List<(MethodInfo method,bool gizmo)> methods,Type type,string name,
             Type[] args,bool gizmo,bool required)

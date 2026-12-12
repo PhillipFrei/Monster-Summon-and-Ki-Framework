@@ -75,6 +75,17 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
         CheckMethod(md,provider,"Pawn","GetGizmos",false,"System.Collections.Generic.IEnumerable\u00601<Verse.Gizmo>");
         CheckMethod(md,provider,"Ability","Activate",false,"Boolean","Verse.LocalTargetInfo","Verse.LocalTargetInfo");
         CheckMethod(md,provider,"Ability","GizmoDisabled",false,"Boolean","String&");
+        CheckMethod(md,provider,"Verb_CastAbility","get_Ability",false,"RimWorld.Ability");
+        CheckMethod(md,provider,"Verb_CastAbility","TryStartCastOn",false,"Boolean",
+            "Verse.LocalTargetInfo","Verse.LocalTargetInfo","Boolean","Boolean","Boolean","Boolean");
+        CheckMethod(md,provider,"Verb_CastAbility","TryCastShot",false,"Boolean");
+        CheckMethod(md,provider,"PawnUtility","GetPsylinkLevel",true,"Int32","Verse.Pawn");
+        CheckMethod(md,provider,"PawnUtility","ChangePsylinkLevel",true,"Void","Verse.Pawn","Int32","Boolean");
+        CheckMethod(md,provider,"Pawn_AbilityTracker","GainAbility",false,"Void","RimWorld.AbilityDef");
+        CheckMethod(md,provider,"Pawn_AbilityTracker","GetAbility",false,"RimWorld.Ability","RimWorld.AbilityDef","Boolean");
+        CheckMethod(md,provider,"Pawn_PsychicEntropyTracker","OffsetPsyfocusDirectly",false,"Void","Single");
+        CheckMethod(md,provider,"Pawn_PsychicEntropyTracker","RemoveAllEntropy",false,"Void");
+        Console.WriteLine("Local ability verb gates and Royalty test setup API signatures PASS.");
         if(!md.TypeDefinitions.Select(md.GetTypeDefinition).Any(t=>md.GetString(t.Name)=="Psycast"&&md.GetString(t.Namespace)=="RimWorld"))
             throw new Exception("Native Psycast type not found.");
         Console.WriteLine("Melee, projectile, explosion, protection and suppression API reference signatures PASS: " + Path.GetFileName(file));
