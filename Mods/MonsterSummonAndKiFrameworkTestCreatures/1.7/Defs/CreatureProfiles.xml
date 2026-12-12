@@ -6,6 +6,7 @@
     <race>MSKF_TestGolem</race>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>3</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl>
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalMeleeHitZones>true</experimentalMeleeHitZones>
     <experimentalProjectileHitZones>true</experimentalProjectileHitZones>

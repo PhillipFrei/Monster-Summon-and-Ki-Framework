@@ -52,6 +52,8 @@ jobs:
           if ($jobs.Defs.JobDef.driverClass -notcontains 'MSKF.FootprintMeleeJob') { throw 'Missing melee approach job' }
           [xml]$profiles = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/CreatureProfiles.xml' -Raw
           if ($profiles.Defs.'MSKF.CreatureProfileDef'.Count -ne 3) { throw 'Expected three creature profiles' }
+          if ($jobs.Defs.JobDef | Where-Object { $_.checkOverrideOnExpire -ne $null }) { throw 'Unsupported JobDef field' }
+          if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].independentPlayerControl -ne 'true') { throw 'Missing test golem independent control opt-in' }
           if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalMeleeHitZones -ne 'true') { throw 'Missing test golem melee opt-in' }
           if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalProjectileHitZones -ne 'true') { throw 'Missing test golem projectile opt-in' }
           if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalExplosionHitZones -ne 'true') { throw 'Missing test golem explosion opt-in' }
@@ -70,9 +72,9 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.14.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.14.1.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.14
-          path: dist/MSKF_0.0.1-alpha.14.zip
+          name: MSKF-0.0.1-alpha.14.1
+          path: dist/MSKF_0.0.1-alpha.14.1.zip
           if-no-files-found: error

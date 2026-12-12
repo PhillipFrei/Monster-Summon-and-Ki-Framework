@@ -23,6 +23,7 @@ namespace MSKF
         public float drawHeight = 1f;
         public int collisionWidth = 1;
         public int collisionLength = 1;
+        public bool independentPlayerControl;
         public bool experimentalGroundCollision;
         public bool experimentalMeleeHitZones;
         public bool experimentalProjectileHitZones;
@@ -60,6 +61,8 @@ namespace MSKF
                 yield return "experimental explosion routing requires a race and mapped hit zones.";
             if (!allowGround && !allowLowFlight && !allowHighFlight)
                 yield return "at least one movement mode must be enabled.";
+            if (independentPlayerControl && (race == null || race.race == null || !race.race.IsMechanoid))
+                yield return "independent player control requires a bound mechanical race in this prototype.";
             foreach (var error in PartAbilityRules.ConfigErrors(this)) yield return error;
             foreach (var error in ProtectionRules.ConfigErrors(this)) yield return error;
             foreach (var error in SuppressionConfig.Errors(this)) yield return error;

@@ -10,7 +10,7 @@ namespace MSKF
     public sealed class FrameworkMod : Mod
     {
         public const string PackageId = "phillipfrei.mskf.core";
-        public const string Version = "0.0.1-alpha.14";
+        public const string Version = "0.0.1-alpha.14.1";
 
         public FrameworkMod(ModContentPack content) : base(content)
         {
@@ -42,7 +42,8 @@ namespace MSKF
                 FootprintMath.SelfTest();
                 Log.Message("[MSKF] Footprint geometry self-test PASS: 16 checks.");
                 RunPatchProbe();
-                Log.Message("[MSKF] Core startup callback reached. No game methods patched.");
+                IndependentPlayerControl.Install(profiles);
+                Log.Message("[MSKF] Core startup callback reached. Experimental combat and aura remain opt-in.");
             }
             catch (Exception ex)
             {
