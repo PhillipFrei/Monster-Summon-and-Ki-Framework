@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MSKF_AuraUnavailable>This unit cannot use its aura.</MSKF_AuraUnavailable>
+  <MSKF_AuraHooksUnavailable>Suppression API unavailable. See log.</MSKF_AuraHooksUnavailable>
+  <MSKF_AuraCoreUnavailable>Required body parts or rune core are not functional; unit must not be downed.</MSKF_AuraCoreUnavailable>
+  <MSKF_AuraCooldown>Aura is on cooldown.</MSKF_AuraCooldown>
+  <MSKF_AuraOff>Aura off</MSKF_AuraOff>
+  <MSKF_AuraOffDesc>Deactivate this creature's suppression aura.</MSKF_AuraOffDesc>
+  <MSKF_AuraAlreadyOff>Aura is already off.</MSKF_AuraAlreadyOff>
+  <MSKF_AuraPsychic>Psycast suppression</MSKF_AuraPsychic>
+  <MSKF_AuraMagic>Magic suppression</MSKF_AuraMagic>
+  <MSKF_AuraAll>Special suppression</MSKF_AuraAll>
+  <MSKF_AuraPsychicDesc>Block supported hostile psycasts within {0} cells. Normal attacks and movement remain available.</MSKF_AuraPsychicDesc>
+  <MSKF_AuraMagicDesc>Block supported psycasts and explicitly classified magic within {0} cells.</MSKF_AuraMagicDesc>
+  <MSKF_AuraAllDesc>Block all supported special abilities within {0} cells. Normal attacks and movement remain available.</MSKF_AuraAllDesc>
+</LanguageData>

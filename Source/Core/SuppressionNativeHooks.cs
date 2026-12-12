@@ -12,6 +12,7 @@ namespace MSKF
     internal static class SuppressionNativeHooks
     {
         private static bool installed;
+        internal static bool IsReady => installed;
         private static Type psycastType;
         private static readonly Type[] castArgs={typeof(LocalTargetInfo),typeof(LocalTargetInfo)};
         private static readonly Type[] gizmoArgs={typeof(string).MakeByRefType()};
@@ -57,18 +58,23 @@ namespace MSKF
             methods.Add((method,gizmo));
         }
 
+        internal static string Category(Ability ability)
+        {
+            if(!installed||ability==null||ability.def==null||ability.pawn==null)return null;
+            // Do not infer a third-party system from class/def names. A foreign subclass
+            // may have separate execution, and must integrate an adapter explicitly.
+            if(ability.GetType()!=typeof(Ability)&&ability.GetType()!=psycastType)return null;
+            var extension=ability.def.GetModExtension<SuppressionAbilityExtension>();
+            if(extension?.immune==true)return null;
+            return ability.GetType()==psycastType?SuppressionMath.Psychic:
+                string.IsNullOrWhiteSpace(extension?.category)?SuppressionMath.NativeSpecial:extension.category;
+        }
+
         private static bool Blocked(Ability ability,out string reason)
         {
             reason="";
-            if(!Prefs.DevMode||ability==null||ability.def==null||ability.pawn==null)return false;
-            // Do not infer a third-party system from class/def names. A foreign subclass
-            // may have separate execution, and must integrate an adapter explicitly.
-            if(ability.GetType()!=typeof(Ability)&&ability.GetType()!=psycastType)return false;
-            var extension=ability.def.GetModExtension<SuppressionAbilityExtension>();
-            if(extension?.immune==true)return false;
-            string category=ability.GetType()==psycastType?SuppressionMath.Psychic:
-                string.IsNullOrWhiteSpace(extension?.category)?SuppressionMath.NativeSpecial:extension.category;
-            return SuppressionAura.IsSuppressed(ability.pawn,category,ability.def,out reason);
+            string category=Category(ability);
+            return category!=null&&SuppressionAura.IsSuppressed(ability.pawn,category,ability.def,out reason);
         }
 
         private static bool BeforeActivate(Ability __instance,ref bool __result)

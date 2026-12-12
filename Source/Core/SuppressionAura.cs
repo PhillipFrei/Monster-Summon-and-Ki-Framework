@@ -54,6 +54,11 @@ namespace MSKF
             var map=Find.CurrentMap;
             var state=map?.GetComponent<SuppressionAura>();
             if(!Prefs.DevMode||state==null||pawn==null||pawn.Map!=map||!pawn.Spawned)return;
+            if(CreatureGizmos.TryProfile(pawn,out var owned)&&owned.suppressionAura!=null)
+            {
+                state.sources.Remove(pawn); state.cooldowns.Remove(pawn);
+                PlayerAuraState.Request(pawn,mode); return;
+            }
             try
             {
                 if(mode==SuppressionMode.Off)
@@ -68,7 +73,7 @@ namespace MSKF
             catch(Exception ex){Log.Error("[MSKF] Aura activation refused: "+ex);}
         }
 
-        private static bool Usable(Pawn pawn,CreatureProfileDef profile,Map map)
+        internal static bool Usable(Pawn pawn,CreatureProfileDef profile,Map map)
         {
             if(pawn==null||!pawn.Spawned||pawn.Map!=map||pawn.Dead||pawn.Downed)return false;
             string requirement=profile.suppressionAura.requiredPartAbility;
@@ -120,7 +125,7 @@ namespace MSKF
                     cooldowns.Remove(pair.Key);
         }
 
-        private static SuppressionRelation Relation(Pawn source,Pawn caster)
+        internal static SuppressionRelation Relation(Pawn source,Pawn caster)
         {
             if(source==caster)return SuppressionRelation.Self;
             if(source.HostileTo(caster))return SuppressionRelation.Hostile;
@@ -135,38 +140,55 @@ namespace MSKF
         public static bool IsSuppressed(Pawn caster,string category,out string reason)
             => IsSuppressed(caster,category,null,out reason);
 
+        internal static bool Immune(Pawn caster, string category)
+        {
+            var profiles=DefDatabase<CreatureProfileDef>.AllDefsListForReading
+                .Where(p=>p.race==caster.def).Take(2).ToArray();
+            return profiles.Length==1&&profiles[0].suppressionImmuneCategories!=null&&
+                profiles[0].suppressionImmuneCategories.Contains(category);
+        }
+
+        // Shared by native execution, adapter API and selected-source diagnostics.
+        internal static bool Matches(Pawn source,CreatureProfileDef profile,SuppressionMode mode,
+            Pawn caster,string category,AbilityDef ability)
+        {
+            if(caster==null||!caster.Spawned||caster.Dead||profile?.suppressionAura==null||
+                !SuppressionMath.Blocks(mode,category)||!Usable(source,profile,caster.Map))return false;
+            var aura=profile.suppressionAura;
+            return SuppressionMath.InRange(source.Position.x,source.Position.z,caster.Position.x,caster.Position.z,aura.radius)&&
+                !aura.excludedCategories.Contains(category)&&(ability==null||!aura.excludedAbilities.Contains(ability))&&
+                SuppressionMath.MatchesRelation(Relation(source,caster),aura.affectSelf,aura.affectHostile,
+                    aura.affectAllied,aura.affectNeutral)&&!Immune(caster,category);
+        }
+
         internal static bool IsSuppressed(Pawn caster,string category,AbilityDef ability,out string reason)
         {
             reason="";
-            if(!Prefs.DevMode||caster==null||!caster.Spawned||caster.Dead||
+            if(caster==null||!caster.Spawned||caster.Dead||
                 !SuppressionMath.Blocks(SuppressionMode.AllSupported,category))return false;
-            var state=caster.Map?.GetComponent<SuppressionAura>();
-            if(state==null||state.sources.Count==0)return false;
-            long now=Find.TickManager.TicksGame;
             try
             {
-                // A race may explicitly be immune to a category. Ambiguous profiles do not grant immunity.
-                var targetProfiles=DefDatabase<CreatureProfileDef>.AllDefsListForReading
-                    .Where(p=>p.race==caster.def).Take(2).ToArray();
-                if(targetProfiles.Length==1&&targetProfiles[0].suppressionImmuneCategories!=null&&
-                    targetProfiles[0].suppressionImmuneCategories.Contains(category))return false;
+                foreach(var source in PlayerAuraState.ActiveOn(caster.Map))
+                {
+                    if(!Matches(source.pawn,source.profile,source.mode,caster,category,ability))continue;
+                    reason="MSKF suppression aura ("+source.mode+", "+category+")";
+                    return true;
+                }
+                var state=caster.Map?.GetComponent<SuppressionAura>();
+                if(!Prefs.DevMode||state==null||state.sources.Count==0)return false;
+                long now=Find.TickManager.TicksGame;
                 foreach(var pair in state.sources)
                 {
-                    var source=pair.Key;var entry=pair.Value;var aura=entry.profile.suppressionAura;
-                    if(!SuppressionMath.IsLive(now,entry.expiry)||!SuppressionMath.Blocks(entry.mode,category)||
-                        source==null||!source.Spawned||source.Map!=caster.Map||source.Dead||
-                        !SuppressionMath.InRange(source.Position.x,source.Position.z,caster.Position.x,caster.Position.z,aura.radius)||
-                        aura.excludedCategories.Contains(category)||(ability!=null&&aura.excludedAbilities.Contains(ability))||
-                        !SuppressionMath.MatchesRelation(Relation(source,caster),aura.affectSelf,aura.affectHostile,
-                            aura.affectAllied,aura.affectNeutral)||!Usable(source,entry.profile,caster.Map))continue;
+                    var entry=pair.Value;
+                    if(!SuppressionMath.IsLive(now,entry.expiry)||CreatureGizmos.TryProfile(pair.Key,out _)||
+                        !Matches(pair.Key,entry.profile,entry.mode,caster,category,ability))continue;
                     reason="MSKF suppression aura ("+entry.mode+", "+category+")";
-                    return true; // union of live matching sources, no stacking or target state
+                    return true;
                 }
             }
             catch(Exception ex)
             {
-                state.sources.Clear();
-                Log.Error("[MSKF] Aura evaluation failed; active sources cleared for this map: "+ex);
+                Log.ErrorOnce("[MSKF] Aura evaluation failed: "+ex, 1846419031);
             }
             return false;
         }

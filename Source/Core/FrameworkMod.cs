@@ -45,6 +45,12 @@ namespace MSKF
                 IndependentPlayerControl.Install(profiles);
                 PlayerFootprintOrders.Install(profiles);
                 CreatureGizmos.Install(profiles);
+                CreatureGizmos.Register(PlayerAuraGizmos.Build);
+                if(profiles.Any(p=>p.independentPlayerControl&&p.suppressionAura!=null&&!p.ConfigErrors().Any()))
+                {
+                    try { SuppressionNativeHooks.Ensure(); }
+                    catch(Exception ex) { Log.Error("[MSKF] Aura hooks unavailable: "+ex); }
+                }
                 Log.Message("[MSKF] Core startup callback reached. Player footprint orders use profile opt-in; other experimental combat and aura remain opt-in.");
             }
             catch (Exception ex)

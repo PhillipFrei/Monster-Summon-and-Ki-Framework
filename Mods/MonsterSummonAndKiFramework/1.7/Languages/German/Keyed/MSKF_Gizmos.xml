@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MSKF_AuraUnavailable>Diese Einheit kann die Aura nicht benutzen.</MSKF_AuraUnavailable>
+  <MSKF_AuraHooksUnavailable>Unterdrückungs-Schnittstelle nicht verfügbar. Siehe Log.</MSKF_AuraHooksUnavailable>
+  <MSKF_AuraCoreUnavailable>Runenkern oder erforderliche Körperteile nicht funktionsfähig; Einheit darf nicht kampfunfähig sein.</MSKF_AuraCoreUnavailable>
+  <MSKF_AuraCooldown>Aura lädt sich noch auf.</MSKF_AuraCooldown>
+  <MSKF_AuraOff>Aura aus</MSKF_AuraOff>
+  <MSKF_AuraOffDesc>Deaktiviert die Unterdrückungsaura dieser Kreatur.</MSKF_AuraOffDesc>
+  <MSKF_AuraAlreadyOff>Aura ist bereits aus.</MSKF_AuraAlreadyOff>
+  <MSKF_AuraPsychic>Psycast-Sperre</MSKF_AuraPsychic>
+  <MSKF_AuraMagic>Magiesperre</MSKF_AuraMagic>
+  <MSKF_AuraAll>Totale Sperre</MSKF_AuraAll>
+  <MSKF_AuraPsychicDesc>Sperrt unterstützte Psycasts feindlicher Einheiten in {0} Feldern. Normale Angriffe und Bewegung bleiben verfügbar.</MSKF_AuraPsychicDesc>
+  <MSKF_AuraMagicDesc>Sperrt unterstützte Psycasts und ausdrücklich klassifizierte Magie in {0} Feldern.</MSKF_AuraMagicDesc>
+  <MSKF_AuraAllDesc>Sperrt alle unterstützten Spezialfähigkeiten in {0} Feldern. Normale Angriffe und Bewegung bleiben verfügbar.</MSKF_AuraAllDesc>
+</LanguageData>
