@@ -13,4 +13,10 @@
   <MSKF_AuraPsychicDesc>Sperrt unterstützte Psycasts feindlicher Einheiten in {0} Feldern. Normale Angriffe und Bewegung bleiben verfügbar.</MSKF_AuraPsychicDesc>
   <MSKF_AuraMagicDesc>Sperrt unterstützte Psycasts und ausdrücklich klassifizierte Magie in {0} Feldern.</MSKF_AuraMagicDesc>
   <MSKF_AuraAllDesc>Sperrt alle unterstützten Spezialfähigkeiten in {0} Feldern. Normale Angriffe und Bewegung bleiben verfügbar.</MSKF_AuraAllDesc>
+  <MSKF_AuraSuspended>Gewählter Modus vorübergehend unwirksam (Körperzustand oder Schnittstelle). Er kann ausgeschaltet werden.</MSKF_AuraSuspended>
+  <MSKF_AuraActive>Aura aktiv.</MSKF_AuraActive>
+  <MSKF_AuraAffected>Sichtbare betroffene Einheiten: {0}; erfasste native Fähigkeiten: {1}. Noch kein Nachweis tatsächlich verhinderter Aktivierungen.</MSKF_AuraAffected>
+  <MSKF_AuraBlocked>MSKF: Unterdrückungsaura – {0} ({1})</MSKF_AuraBlocked>
+  <MSKF_HitZones>Trefferzonen</MSKF_HitZones>
+  <MSKF_HitZonesDesc>Zeigt Trefferzonen, Kollisionsfläche und Blickrichtung der ausgewählten eigenen Kreatur. Nur Anzeige; verändert keine Treffer.</MSKF_HitZonesDesc>
 </LanguageData>

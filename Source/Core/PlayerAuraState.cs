@@ -31,8 +31,7 @@ namespace MSKF
         private static PlayerAuraState CurrentState => Current.Game?.GetComponent<PlayerAuraState>();
         private static long Now => Find.TickManager?.TicksGame ?? 0;
         private static bool IsOn(PlayerAuraRecord record,long now) =>
-            record!=null&&record.mode>=SuppressionMode.PsychicOnly&&record.mode<=SuppressionMode.AllSupported&&
-            SuppressionMath.IsLive(now,record.expiry);
+            record!=null&&SuppressionMath.IsActive(record.mode,now,record.expiry);
 
         public override void ExposeData()
         {
@@ -48,7 +47,7 @@ namespace MSKF
         internal static SuppressionMode ModeFor(Pawn pawn)
         {
             var state=CurrentState;
-            if(state==null||!Profile(pawn,out _)||!state.records.TryGetValue(pawn,out var record)||!IsOn(record,Now))
+            if(state==null||state.records==null||!Profile(pawn,out _)||!state.records.TryGetValue(pawn,out var record)||!IsOn(record,Now))
                 return SuppressionMode.Off;
             return record.mode;
         }
@@ -56,7 +55,7 @@ namespace MSKF
         internal static string Unavailable(Pawn pawn)
         {
             if(!Profile(pawn,out var profile)||!pawn.Spawned) return "MSKF_AuraUnavailable".Translate();
-            if(CurrentState==null||!SuppressionNativeHooks.IsReady)return "MSKF_AuraHooksUnavailable".Translate();
+            if(CurrentState?.records==null||!SuppressionNativeHooks.IsReady)return "MSKF_AuraHooksUnavailable".Translate();
             if(!SuppressionAura.Usable(pawn,profile,pawn.Map))return "MSKF_AuraCoreUnavailable".Translate();
             var state=CurrentState;
             if(state.records.TryGetValue(pawn,out var record)&&record!=null)
@@ -80,7 +79,7 @@ namespace MSKF
         internal static void Request(Pawn pawn,SuppressionMode requested)
         {
             var state=CurrentState;
-            if(state==null||!Profile(pawn,out var profile)||!pawn.Spawned||
+            if(state==null||state.records==null||!Profile(pawn,out var profile)||!pawn.Spawned||
                 requested<SuppressionMode.Off||requested>SuppressionMode.AllSupported)return;
             long now=Now;
             state.records.TryGetValue(pawn,out var record);
@@ -107,7 +106,7 @@ namespace MSKF
         internal static IEnumerable<(Pawn pawn,CreatureProfileDef profile,SuppressionMode mode)> ActiveOn(Map map)
         {
             var state=CurrentState;
-            if(state==null||map==null||!SuppressionNativeHooks.IsReady)yield break;
+            if(state==null||state.records==null||map==null||!SuppressionNativeHooks.IsReady)yield break;
             long now=Now;
             foreach(var pair in state.records)
             {
@@ -120,14 +119,14 @@ namespace MSKF
 
         public override void GameComponentTick()
         {
-            if(records.Count==0||Now%60!=0)return;
+            if(records==null||records.Count==0||Now%60!=0)return;
             long now=Now;
             foreach(var pair in records.ToArray())
             {
                 var pawn=pair.Key;var record=pair.Value;
                 if(pawn==null||pawn.Dead||pawn.Destroyed||pawn.Faction!=Faction.OfPlayer||record==null)
                 {records.Remove(pawn);continue;}
-                if(!Profile(pawn,out var profile))continue;
+                if(!Profile(pawn,out var profile)){records.Remove(pawn);continue;}
                 if(record.mode!=SuppressionMode.Off&&!IsOn(record,now))
                 {
                     record.cooldownUntil=record.expiry+profile.suppressionAura.cooldownTicks;

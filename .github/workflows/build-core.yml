@@ -72,9 +72,15 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.14.2.zip'
+          foreach ($language in @('English','German')) {
+            [xml]$strings = Get-Content "$core/1.7/Languages/$language/Keyed/MSKF_Gizmos.xml" -Raw
+            foreach ($key in @('MSKF_AuraOff','MSKF_AuraPsychic','MSKF_AuraMagic','MSKF_AuraAll','MSKF_HitZones','MSKF_AuraAffected','MSKF_AuraBlocked')) {
+              if (-not $strings.LanguageData.$key) { throw "Missing gizmo translation $language / $key" }
+            }
+          }
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.14.3.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.14.2
-          path: dist/MSKF_0.0.1-alpha.14.2.zip
+          name: MSKF-0.0.1-alpha.14.3
+          path: dist/MSKF_0.0.1-alpha.14.3.zip
           if-no-files-found: error

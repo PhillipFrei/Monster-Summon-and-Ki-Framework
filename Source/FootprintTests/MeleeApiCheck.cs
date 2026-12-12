@@ -64,6 +64,7 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
         CheckMethod(md,provider,"DamageInfo","get_Amount",false,"Single");
         CheckMethod(md,provider,"DamageInfo","get_ArmorPenetrationInt",false,"Single");
         CheckMethod(md,provider,"DamageInfo","get_IgnoreArmor",false,"Boolean");
+        CheckMethod(md,provider,"Pawn","GetGizmos",false,"System.Collections.Generic.IEnumerable\u00601<Verse.Gizmo>");
         CheckMethod(md,provider,"Ability","Activate",false,"Boolean","Verse.LocalTargetInfo","Verse.LocalTargetInfo");
         CheckMethod(md,provider,"Ability","GizmoDisabled",false,"Boolean","String&");
         if(!md.TypeDefinitions.Select(md.GetTypeDefinition).Any(t=>md.GetString(t.Name)=="Psycast"&&md.GetString(t.Namespace)=="RimWorld"))

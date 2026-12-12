@@ -44,6 +44,11 @@ internal static class SuppressionTests
         Check(!SuppressionMath.IsLive(130,SuppressionMath.Expiry(100,30)));
         Check(SuppressionMath.Expiry(100,0)==long.MaxValue);
         Check(SuppressionMath.Expiry(int.MaxValue,30)==(long)int.MaxValue+30);
+        Check(SuppressionMath.IsActive(SuppressionMode.PsychicOnly,100,long.MaxValue));
+        Check(SuppressionMath.IsActive(SuppressionMode.PsychicAndMagic,129,130));
+        Check(!SuppressionMath.IsActive(SuppressionMode.PsychicAndMagic,130,130));
+        Check(!SuppressionMath.IsActive(SuppressionMode.Off,100,long.MaxValue));
+        Check(!SuppressionMath.IsActive((SuppressionMode)999,100,long.MaxValue));
         // Query union: one eligible source is sufficient, loss of one must not clear the other.
         var states=new[]{true,true};Check(states.Any(v=>v));
         states[0]=false;Check(states.Any(v=>v));

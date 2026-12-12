@@ -37,6 +37,10 @@ namespace MSKF
             var pawn=Find.Selector.SingleSelectedThing as Pawn;
             if(pawn==null)return;
             var state=pawn.Map?.GetComponent<SuppressionAura>();
+            var playerMode=PlayerAuraState.ModeFor(pawn);
+            if(playerMode!=SuppressionMode.Off)
+                Log.Message("[MSKF] Persistent player aura source "+playerMode+" functioning="+
+                    PlayerAuraState.IsFunctioning(pawn,out _,out _));
             if(state!=null&&state.sources.TryGetValue(pawn,out var entry))
                 Log.Message("[MSKF] Aura source "+entry.mode+" radius="+entry.profile.suppressionAura.radius+
                     " functioning="+Usable(pawn,entry.profile,pawn.Map));
@@ -71,6 +75,17 @@ namespace MSKF
                 state.Set(pawn,profiles[0],mode,Find.TickManager.TicksGame);
             }
             catch(Exception ex){Log.Error("[MSKF] Aura activation refused: "+ex);}
+        }
+
+        internal static bool TryDebugSource(Pawn pawn,out CreatureProfileDef profile,out SuppressionMode mode)
+        {
+            profile=null; mode=SuppressionMode.Off;
+            if(!Prefs.DevMode||pawn==null||!pawn.Spawned||CreatureGizmos.TryProfile(pawn,out _))return false;
+            var state=pawn.Map.GetComponent<SuppressionAura>();
+            if(state==null||!state.sources.TryGetValue(pawn,out var entry)||
+                !SuppressionMath.IsActive(entry.mode,Find.TickManager.TicksGame,entry.expiry)||
+                !Usable(pawn,entry.profile,pawn.Map))return false;
+            profile=entry.profile;mode=entry.mode;return true;
         }
 
         internal static bool Usable(Pawn pawn,CreatureProfileDef profile,Map map)
@@ -171,7 +186,7 @@ namespace MSKF
                 foreach(var source in PlayerAuraState.ActiveOn(caster.Map))
                 {
                     if(!Matches(source.pawn,source.profile,source.mode,caster,category,ability))continue;
-                    reason="MSKF suppression aura ("+source.mode+", "+category+")";
+                    reason="MSKF_AuraBlocked".Translate(PlayerAuraGizmos.LabelFor(source.mode),category).ToString();
                     return true;
                 }
                 var state=caster.Map?.GetComponent<SuppressionAura>();
@@ -182,7 +197,7 @@ namespace MSKF
                     var entry=pair.Value;
                     if(!SuppressionMath.IsLive(now,entry.expiry)||CreatureGizmos.TryProfile(pair.Key,out _)||
                         !Matches(pair.Key,entry.profile,entry.mode,caster,category,ability))continue;
-                    reason="MSKF suppression aura ("+entry.mode+", "+category+")";
+                    reason="MSKF_AuraBlocked".Translate(PlayerAuraGizmos.LabelFor(entry.mode),category).ToString();
                     return true;
                 }
             }

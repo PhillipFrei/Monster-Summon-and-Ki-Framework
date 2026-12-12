@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using LudeonTK;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace MSKF
     public sealed class HitZoneOverlay : MapComponent
     {
         private static bool enabled;
+        private bool playerEnabled;
         private Pawn tracked;
         private Vector3 previous;
         private Vector3 movement;
@@ -24,10 +26,19 @@ namespace MSKF
             Log.Message("[MSKF] Hit-zone overlay " + (enabled ? "ON" : "OFF") + ". Select a registered pawn.");
         }
 
+        internal static IEnumerable<Gizmo> BuildGizmos(Pawn pawn,CreatureProfileDef profile)
+        {
+            if(profile.hitZones==null||profile.hitZones.Count==0||pawn.Map==null)yield break;
+            var overlay=pawn.Map.GetComponent<HitZoneOverlay>();
+            if(overlay==null)yield break;
+            yield return CreatureGizmos.Toggle("MSKF_HitZones".Translate(),"MSKF_HitZonesDesc".Translate(),
+                "UI/Commands/ViewRange",()=>overlay.playerEnabled,()=>overlay.playerEnabled=!overlay.playerEnabled);
+        }
+
         public override void MapComponentUpdate()
         {
             base.MapComponentUpdate();
-            if (!enabled || !Prefs.DevMode || Find.CurrentMap != map)
+            if (Find.CurrentMap != map || (!(enabled && Prefs.DevMode) && !playerEnabled))
             {
                 tracked = null;
                 return;
@@ -38,6 +49,8 @@ namespace MSKF
                 tracked = null;
                 return;
             }
+            if (!(enabled && Prefs.DevMode) && !CreatureGizmos.TryProfile(pawn,out _))
+            { tracked=null; return; }
             var profile = DefDatabase<CreatureProfileDef>.AllDefsListForReading.FirstOrDefault(p => p.race == pawn.def);
             if (profile == null || profile.hitZones == null) { tracked = null; return; }
             var pos = pawn.DrawPos;

@@ -10,7 +10,7 @@ namespace MSKF
     public sealed class FrameworkMod : Mod
     {
         public const string PackageId = "phillipfrei.mskf.core";
-        public const string Version = "0.0.1-alpha.14.2";
+        public const string Version = "0.0.1-alpha.14.3";
 
         public FrameworkMod(ModContentPack content) : base(content)
         {
@@ -46,12 +46,13 @@ namespace MSKF
                 PlayerFootprintOrders.Install(profiles);
                 CreatureGizmos.Install(profiles);
                 CreatureGizmos.Register(PlayerAuraGizmos.Build);
+                CreatureGizmos.Register(HitZoneOverlay.BuildGizmos);
                 if(profiles.Any(p=>p.independentPlayerControl&&p.suppressionAura!=null&&!p.ConfigErrors().Any()))
                 {
                     try { SuppressionNativeHooks.Ensure(); }
                     catch(Exception ex) { Log.Error("[MSKF] Aura hooks unavailable: "+ex); }
                 }
-                Log.Message("[MSKF] Core startup callback reached. Player footprint orders use profile opt-in; other experimental combat and aura remain opt-in.");
+                Log.Message("[MSKF] Core startup callback reached. Player footprint orders use profile opt-in; player aura gizmos are available on opted-in creatures; other experimental combat remains opt-in.");
             }
             catch (Exception ex)
             {
