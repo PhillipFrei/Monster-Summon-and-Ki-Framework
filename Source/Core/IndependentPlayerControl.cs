@@ -83,7 +83,7 @@ namespace MSKF
             return Eligible(pawn) && MechanitorUtility.GetOverseer(pawn) == null;
         }
 
-        private static bool CanIssueOrders(Pawn pawn)
+        internal static bool CanIssueOrders(Pawn pawn)
         {
             return Independent(pawn) && pawn.Spawned && !pawn.Downed &&
                 pawn.needs?.energy?.IsLowEnergySelfShutdown != true;

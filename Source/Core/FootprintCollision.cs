@@ -24,7 +24,8 @@ namespace MSKF
 
         public FootprintCollision(Map map) : base(map) { }
 
-        internal bool Active => active && Prefs.DevMode;
+        internal bool DebugActive => active && Prefs.DevMode;
+        internal bool Active => DebugActive || PlayerFootprintOrders.IsReady;
 
         internal static int RadiusFor(CreatureProfileDef profile)
         {
@@ -37,7 +38,8 @@ namespace MSKF
         internal int RadiusFor(Pawn pawn)
         {
             if (pawn == null || pawn.Dead || pawn.Downed || !pawn.Spawned || pawn.Map != map) return 0;
-            return radii.TryGetValue(pawn.def, out int r) ? r : 0;
+            if (DebugActive && radii.TryGetValue(pawn.def, out int r)) return r;
+            return PlayerFootprintOrders.RadiusFor(pawn.def);
         }
 
         [DebugAction("MSKF", "Toggle experimental footprint collision", allowedGameStates = AllowedGameStates.PlayingOnMap)]
@@ -50,7 +52,8 @@ namespace MSKF
                 state.active = false;
                 state.registered.Clear();
                 state.lastLog.Clear();
-                Log.Message("[MSKF] Footprint collision OFF for this map.");
+                state.cachedTick = int.MinValue;
+                Log.Message("[MSKF] Map-wide debug footprint collision OFF; automatic player orders unchanged.");
                 return;
             }
             try
@@ -97,7 +100,7 @@ namespace MSKF
             catch (Exception ex) { Log.Error("[MSKF] Test move failed: " + ex); }
         }
 
-        private static void EnsurePatch()
+        internal static void EnsurePatch()
         {
             if (patchInstalled) return;
             var type = typeof(Pawn_PathFollower);
@@ -117,9 +120,12 @@ namespace MSKF
 
         private static bool BeforeEnter(Pawn_PathFollower __instance, Pawn ___pawn, IntVec3 ___nextCell)
         {
-            if (!Prefs.DevMode || ___pawn == null || !___pawn.Spawned || ___pawn.Dead || ___pawn.Downed) return true;
+            if (___pawn == null || !___pawn.Spawned || ___pawn.Dead || ___pawn.Downed) return true;
             var state = ___pawn.Map?.GetComponent<FootprintCollision>();
             if (state == null || !state.Active || ___nextCell == ___pawn.Position) return true;
+            // Automatic prototype does not replace ordinary AI pathing. Debug mode retains original map-wide scope.
+            if (!state.DebugActive && !(___pawn.jobs?.curDriver is FootprintPathJob) &&
+                !(___pawn.jobs?.curDriver is FootprintMeleeJob)) return true;
             string reason;
             try
             {
@@ -132,8 +138,9 @@ namespace MSKF
             catch (Exception ex)
             {
                 state.active = false;
-                Log.Error("[MSKF] Footprint collision disabled after exception: " + ex);
-                return true;
+                Log.Error("[MSKF] Footprint cell-entry check failed: " + ex);
+                if (!(___pawn.jobs?.curDriver is FootprintPathJob) && !(___pawn.jobs?.curDriver is FootprintMeleeJob)) return true;
+                reason = "footprint check exception";
             }
             // Cancel this path instead of pretending the pawn entered the cell.
             __instance.StopDead();

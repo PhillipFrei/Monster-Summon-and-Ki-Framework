@@ -26,7 +26,7 @@ namespace MSKF
         {
             var pawn = Find.Selector.SingleSelectedThing as Pawn;
             var state = Find.CurrentMap?.GetComponent<FootprintCollision>();
-            if (pawn == null || state == null || !state.Active || pawn.Map != Find.CurrentMap ||
+            if (pawn == null || state == null || !state.DebugActive || pawn.Map != Find.CurrentMap ||
                 state.RadiusFor(pawn) == 0 || pawn.jobs == null)
             {
                 Log.Warning("[MSKF] Enable footprint collision and select an eligible standing creature.");
@@ -76,8 +76,8 @@ namespace MSKF
                 var map = pawn.Map;
                 var state = map?.GetComponent<FootprintCollision>();
                 if (state == null || !state.Active || state.RadiusFor(pawn) == 0)
-                { EndJobWith(JobCondition.InterruptForced); return; }
-                if (!PartAbilityGate.Allows(pawn,"groundMove"))
+                { pawn.pather.StopDead(); EndJobWith(JobCondition.InterruptForced); return; }
+                if (!PlayerFootprintOrders.AllowsJob(pawn, job, state) || !PlayerFootprintOrders.AllowsPart(pawn, job, "groundMove"))
                 { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 int now = Find.TickManager.TicksGame;
                 if (failures >= MaxFailures)

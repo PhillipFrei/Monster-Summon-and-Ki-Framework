@@ -43,6 +43,7 @@ namespace MSKF
                 Log.Message("[MSKF] Footprint geometry self-test PASS: 16 checks.");
                 RunPatchProbe();
                 IndependentPlayerControl.Install(profiles);
+                PlayerFootprintOrders.Install(profiles);
                 Log.Message("[MSKF] Core startup callback reached. Experimental combat and aura remain opt-in.");
             }
             catch (Exception ex)
