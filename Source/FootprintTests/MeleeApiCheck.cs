@@ -9,6 +9,22 @@ using System.Reflection.PortableExecutable;
 // Metadata only: do not execute or load reference game assemblies.
 internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
 {
+    public static void CheckVef(string file)
+    {
+        using var stream=File.OpenRead(file);
+        using var pe=new PEReader(stream);
+        var md=pe.GetMetadataReader();
+        var provider=new MeleeApiCheck();
+        CheckField(md,provider,"Ability","pawn","Verse.Pawn");
+        CheckField(md,provider,"Ability","def","VEF.Abilities.AbilityDef");
+        foreach(string stage in new[]{"CreateCastJob","StartAbilityJob","Cast"})
+        {
+            CheckMethod(md,provider,"Ability",stage,false,"Void","RimWorld.Planet.GlobalTargetInfo[]");
+            CheckMethod(md,provider,"Ability",stage,false,"Void","Verse.LocalTargetInfo");
+        }
+        Console.WriteLine("VEF 1.7 optional API PASS");
+    }
+
     public static void Run(string file)
     {
         using var stream = File.OpenRead(file);
@@ -42,6 +58,8 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
         CheckMethod(md,provider,"Hediff_Injury","Heal",false,"Void","Single");
         CheckMethod(md,provider,"Thing","SplitOff",false,"Verse.Thing","Int32");
         CheckMethod(md,provider,"ReservationManager","ReservedBy",false,"Boolean","Verse.LocalTargetInfo","Verse.Pawn","Verse.AI.Job");
+        CheckMethod(md,provider,"Ability","Activate",false,"Boolean","RimWorld.Planet.GlobalTargetInfo");
+        CheckMethod(md,provider,"Psycast","Activate",false,"Boolean","RimWorld.Planet.GlobalTargetInfo");
         CheckMethod(md,provider,"Projectile","Impact",false,"Void","Verse.Thing","Boolean");
         CheckMethod(md,provider,"StunHandler","Notify_DamageApplied",false,"Void","Verse.DamageInfo");
         CheckMethod(md,provider,"Pawn","Notify_Teleported",false,"Void","Boolean","Boolean");

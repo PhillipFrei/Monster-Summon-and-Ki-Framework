@@ -131,7 +131,7 @@ namespace MSKF
             // override the metadata fallback. The game itself marks psychic effects.
             bool psychicEffect=ability.def.comps!=null&&ability.def.comps
                 .OfType<CompProperties_AbilityEffect>().Any(c=>c.psychic);
-            return SuppressionMath.NativeCategory(ability.GetType()==psycastType,extension?.category,psychicEffect);
+            return SuppressionMath.NativeCategory(ability.GetType()==psycastType,extension?.category??AbilityBindings.Lookup(ability.def.modContentPack?.PackageIdPlayerFacing,ability.def.defName),psychicEffect);
         }
 
         private static bool Blocked(Ability ability,out string reason)

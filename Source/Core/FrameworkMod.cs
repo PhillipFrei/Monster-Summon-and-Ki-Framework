@@ -51,7 +51,7 @@ namespace MSKF
                 CreatureGizmos.Register(HitZoneOverlay.BuildGizmos);
                 if(profiles.Any(p=>p.independentPlayerControl&&p.suppressionAura!=null&&!p.ConfigErrors().Any()))
                 {
-                    try { SuppressionNativeHooks.Ensure(); }
+                    try { SuppressionNativeHooks.Ensure(); AbilityAdapters.Ensure(); }
                     catch(Exception ex) { Log.Error("[MSKF] Aura hooks unavailable: "+ex); }
                 }
                 Log.Message("[MSKF] Core startup callback reached. Player footprint orders use profile opt-in; player aura gizmos are available on opted-in creatures; other experimental combat remains opt-in.");
