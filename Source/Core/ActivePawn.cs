@@ -62,6 +62,8 @@ namespace MSKF
             base.DeSpawn(mode);
         }
 
+        private PartVisuals visuals;
+        private bool checkedVisuals;
         private static Material sphere;
         private static Material Sphere()
         {
@@ -94,7 +96,20 @@ namespace MSKF
         public override void DynamicDrawPhaseAt(DrawPhase phase,Vector3 drawLoc,bool flip=false)
         {
             if(!(jobs?.curDriver is ActiveJob driver)||!driver.rolling||Dead||Downed)
-            { base.DynamicDrawPhaseAt(phase,drawLoc,flip);return; }
+            {
+                base.DynamicDrawPhaseAt(phase,drawLoc,flip);
+                if(phase==DrawPhase.Draw&&Spawned)
+                {
+                    if(!checkedVisuals)
+                    {
+                        checkedVisuals=true;
+                        if(PlayerFootprintOrders.TryProfile(def,out var profile)&&profile.partVisuals)
+                            visuals=new PartVisuals(this,profile);
+                    }
+                    visuals?.Draw(this,drawLoc);
+                }
+                return;
+            }
             if(phase==DrawPhase.Draw)
                 Graphics.DrawMesh(MeshPool.plane10,Matrix4x4.TRS(drawLoc,Quaternion.AngleAxis(driver.angle,Vector3.up),
                     new Vector3(3,1,3)),Sphere(),0);

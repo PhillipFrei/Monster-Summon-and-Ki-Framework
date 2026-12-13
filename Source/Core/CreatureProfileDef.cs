@@ -7,6 +7,7 @@ namespace MSKF
     // Geometry is expressed in cells, relative to the creature's origin.
     public sealed class HitZoneSpec
     {
+        public float sideShift;
         public string id;
         public float offsetX;
         public float offsetZ;
@@ -33,6 +34,7 @@ namespace MSKF
         public bool allowLowFlight;
         public bool allowHighFlight;
         public bool allowJump;
+        public bool partVisuals;
         public float fortressFactor=1;
         public int guardRange=10;
         public int scanRange=25;

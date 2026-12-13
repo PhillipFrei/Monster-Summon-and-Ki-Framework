@@ -5,6 +5,8 @@ namespace MSKF
 {
     public static class ActiveMath
     {
+        public static int DamageStage(bool missing,float hp,float max)=>
+            missing?3:max<=0||hp>=max?0:hp<=.25f*max?2:1;
         public static int Score(int priority,int targets,int minimum)=>
             priority>0&&targets>=Math.Max(1,minimum)?priority+Math.Min(12,targets)*10:0;
         public static bool Enough(int stack,int cost)=>cost>0&&stack>=cost;

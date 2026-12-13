@@ -41,6 +41,8 @@ static class ActiveTests
         }
         Check(ActiveMath.Score(40,1,2)==0&&ActiveMath.Score(0,5,1)==0);
         Check(ActiveMath.Score(40,2,2)>ActiveMath.Score(20,1,1));
+        Check(ActiveMath.DamageStage(true,0,10)==3&&ActiveMath.DamageStage(false,10,10)==0);
+        Check(ActiveMath.DamageStage(false,25,100)==2&&ActiveMath.DamageStage(false,26,100)==1);
         var ids=new HashSet<int>();
         Check(ActiveMath.First(ids,3)&&!ActiveMath.First(ids,3)&&ActiveMath.First(ids,4));
         Check(ActiveMath.Remaining(1300,1299)==1&&ActiveMath.Remaining(1300,1300)==0);

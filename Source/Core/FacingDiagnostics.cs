@@ -56,6 +56,9 @@ namespace MSKF
                 int rotation=tracked.Rotation.AsInt;
                 if(direction==lastDirection&&rotation==lastRotation)return;
                 lastDirection=direction;lastRotation=rotation;samples++;
+                var graphic=tracked.ageTracker.CurKindLifeStage.bodyGraphicData?.Graphic;
+                Log.Message("[MSKF] FACING MATERIAL: west="+graphic?.MatWest?.mainTexture?.name+
+                    " east="+graphic?.MatEast?.mainTexture?.name+" westFallback="+graphic?.WestFlipped);
                 Log.Message("[MSKF] FACING TRACE: "+tracked.ThingID+" cell="+tracked.Position+
                     " motion="+direction+" rot="+rotation+" match="+(direction==rotation)+
                     " job="+(tracked.CurJob?.def?.defName??"none")+" (DrawPos vs Rot4; inspect sprite separately)");
