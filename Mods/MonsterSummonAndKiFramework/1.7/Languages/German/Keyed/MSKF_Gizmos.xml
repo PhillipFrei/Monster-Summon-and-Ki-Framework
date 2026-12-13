@@ -26,4 +26,8 @@
   <MSKF_Wait>Bereit in {0} Ticks.</MSKF_Wait>
   <MSKF_Parts>Benötigte Körperteile fehlen oder sind beschädigt.</MSKF_Parts>
   <MSKF_Suppressed>Durch Unterdrückung gesperrt.</MSKF_Suppressed>
+  <MSKF_Quake>Erdbeben</MSKF_Quake>
+  <MSKF_QuakeDesc>Bodenschlag im Radius {4}. Schaden {1}, Betäubung bis {5} Ticks. Abklingzeit {2} Ticks.</MSKF_QuakeDesc>
+  <MSKF_Throw>Felswurf</MSKF_Throw>
+  <MSKF_ThrowDesc>Ungedecktes Feld in Sichtweite wählen. Reichweite {0}, Schaden {1} im Radius {4}. Abklingzeit {2} Ticks.</MSKF_ThrowDesc>
 </LanguageData>

@@ -8,12 +8,14 @@ using Verse.AI;
 
 namespace MSKF
 {
-    public enum ActiveEffect { Roll }
+    public enum ActiveEffect { Roll, Quake, Throw }
     public sealed class ActiveDef : Def
     {
         public JobDef job;
         public ActiveEffect effect;
         public string rule,alternateRule,icon,category="NativeSpecial";
+        public ThingDef projectile;
+        public int radius,stun;
         public int range,speed,damage,buildingDamage,push,cooldown,warmup;
         public float penetration=.2f;
         public bool friendlyFire;
@@ -22,6 +24,8 @@ namespace MSKF
             foreach(var error in base.ConfigErrors())yield return error;
             if(job?.driverClass!=typeof(ActiveJob)||string.IsNullOrEmpty(rule)||string.IsNullOrEmpty(icon)||
                 (category!="Movement"&&category!="NativeSpecial")||range<0||range>60||cooldown<1||warmup<0||
+                radius<0||radius>30||stun<0||stun>120||
+                (effect==ActiveEffect.Throw&&projectile?.thingClass!=typeof(ActiveRock))||
                 damage<0||buildingDamage<0||push<0||push>3||!float.IsFinite(penetration)||penetration<0||
                 (effect==ActiveEffect.Roll&&(speed<=0||range<1)))
                 yield return "Invalid active skill configuration: "+defName;
@@ -56,6 +60,9 @@ namespace MSKF
             if(!target.IsValid||!target.Cell.InBounds(p.Map))return false;
             var diff=target.Cell-p.Position;
             if(!ActiveMath.Within(diff.x,diff.z,d.range))return false;
+            if(d.effect==ActiveEffect.Quake)return target.Cell==p.Position;
+            if(d.effect==ActiveEffect.Throw)return !target.HasThing&&diff!=IntVec3.Zero&&
+                !p.Position.Roofed(p.Map)&&!target.Cell.Roofed(p.Map)&&GenSight.LineOfSight(p.Position,target.Cell,p.Map,true);
             var state=p.Map.GetComponent<FootprintCollision>();
             return !target.HasThing&&diff!=IntVec3.Zero&&state.RadiusFor(p)==1&&state.CanOccupy(p,p.Position)
                 &&CellRect.CenteredOn(target.Cell,1).Cells.All(c=>c.InBounds(p.Map));
@@ -73,9 +80,10 @@ namespace MSKF
             foreach(var d in profile.activeSkills)
             {
                 if(d==null||d.ConfigErrors().Any())continue;
-                string desc=(d.defName+"Desc").Translate(d.range,d.damage,d.cooldown,d.buildingDamage);
+                string desc=(d.defName+"Desc").Translate(d.range,d.damage,d.cooldown,d.buildingDamage,d.radius,d.stun);
                 yield return CreatureGizmos.Action(d.defName.Translate(),desc,d.icon,()=>{
                     if(Gate(p,d)!=null)return;
+                    if(d.effect==ActiveEffect.Quake){Order(p,d,p.Position);return;}
                     Find.Targeter.BeginTargeting(new TargetingParameters{canTargetLocations=true,canTargetPawns=false,
                         canTargetBuildings=false,canTargetItems=false},x=>Order(p,d,x),
                         x=>Preview(p,d,x),x=>p.Map==Find.CurrentMap&&Gate(p,d)==null&&Valid(p,d,x),p);
@@ -89,6 +97,11 @@ namespace MSKF
             GenDraw.DrawRadiusRing(p.Position,d.range);
             if(!x.IsValid||!x.Cell.InBounds(p.Map))return;
             if(!Valid(p,d,x)){GenDraw.DrawFieldEdges(new List<IntVec3>{x.Cell},Color.red);return;}
+            if(d.effect==ActiveEffect.Throw)
+            {
+                GenDraw.DrawFieldEdges(ActiveImpact.Circle(p.Map,x.Cell,d.radius),Color.yellow);
+                return;
+            }
             var delta=x.Cell-p.Position;
             var cells=new HashSet<IntVec3>();
             var last=p.Position;

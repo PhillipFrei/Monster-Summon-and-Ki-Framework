@@ -26,4 +26,8 @@
   <MSKF_Wait>Ready in {0} ticks.</MSKF_Wait>
   <MSKF_Parts>Required body parts are missing or damaged.</MSKF_Parts>
   <MSKF_Suppressed>Blocked by suppression.</MSKF_Suppressed>
+  <MSKF_Quake>Earthquake</MSKF_Quake>
+  <MSKF_QuakeDesc>Strike the ground. Radius {4}, damage {1}, stun up to {5} ticks. Cooldown {2} ticks.</MSKF_QuakeDesc>
+  <MSKF_Throw>Rock throw</MSKF_Throw>
+  <MSKF_ThrowDesc>Choose an unroofed cell in sight within {0} cells. Damage {1} in radius {4}. Cooldown {2} ticks.</MSKF_ThrowDesc>
 </LanguageData>

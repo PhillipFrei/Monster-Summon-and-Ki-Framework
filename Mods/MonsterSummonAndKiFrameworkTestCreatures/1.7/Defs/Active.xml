@@ -6,4 +6,22 @@
     <range>25</range><speed>12</speed><damage>50</damage><buildingDamage>100</buildingDamage>
     <push>3</push><cooldown>1200</cooldown><warmup>15</warmup>
   </MSKF.ActiveDef>
+  <JobDef><defName>MSKF_QuakeJob</defName><driverClass>MSKF.ActiveJob</driverClass><reportString>striking the ground.</reportString></JobDef>
+  <JobDef><defName>MSKF_ThrowJob</defName><driverClass>MSKF.ActiveJob</driverClass><reportString>throwing a rock.</reportString></JobDef>
+  <MSKF.ActiveDef>
+    <defName>MSKF_Quake</defName><job>MSKF_QuakeJob</job><effect>Quake</effect>
+    <rule>leftArmStrike</rule><alternateRule>rightArmStrike</alternateRule><icon>MSKF/Creatures/Golem/Golem_north</icon>
+    <radius>6</radius><damage>35</damage><stun>120</stun><cooldown>1080</cooldown><warmup>45</warmup>
+  </MSKF.ActiveDef>
+  <MSKF.ActiveDef>
+    <defName>MSKF_Throw</defName><job>MSKF_ThrowJob</job><effect>Throw</effect>
+    <rule>leftArmStrike</rule><alternateRule>rightArmStrike</alternateRule><icon>Things/Mote/Stone</icon>
+    <range>20</range><radius>3</radius><damage>45</damage><cooldown>900</cooldown><warmup>40</warmup>
+    <projectile>MSKF_Rock</projectile>
+  </MSKF.ActiveDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>MSKF_Rock</defName><label>hurled rock</label><thingClass>MSKF.ActiveRock</thingClass>
+    <graphicData><graphicClass>Graphic_Single</graphicClass><texPath>Things/Mote/Stone</texPath><drawSize>1.5</drawSize></graphicData>
+    <projectile><damageDef>Blunt</damageDef><damageAmountBase>45</damageAmountBase><speed>24</speed><shadowSize>0.8</shadowSize><arcHeightFactor>0.3</arcHeightFactor></projectile>
+  </ThingDef>
 </Defs>

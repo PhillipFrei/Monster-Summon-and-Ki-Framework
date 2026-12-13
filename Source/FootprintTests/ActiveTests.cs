@@ -26,6 +26,8 @@ static class ActiveTests
         }
         Check(ActiveMath.Sweep(1,1,-1,0,1).Any(c=>c.x<0));
         Check(!ActiveMath.Within(25,1,25));
+        Check(ActiveMath.Within(0,6,6)&&ActiveMath.Within(3,5,6)&&!ActiveMath.Within(1,6,6));
+        Check(ActiveMath.Within(-3,0,3)&&!ActiveMath.Within(-3,1,3));
         var ids=new HashSet<int>();
         Check(ActiveMath.First(ids,3)&&!ActiveMath.First(ids,3)&&ActiveMath.First(ids,4));
         Check(ActiveMath.Remaining(1300,1299)==1&&ActiveMath.Remaining(1300,1300)==0);

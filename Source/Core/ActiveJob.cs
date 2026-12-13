@@ -66,6 +66,18 @@ namespace MSKF
             if(route==null)
             {
                 if(!ActiveOrders.Valid(pawn,skill,job.targetA)){Stop("target");return;}
+                if(skill.effect==ActiveEffect.Quake)
+                {
+                    ActiveImpact.Apply(pawn,skill,map,expected,Live);
+                    Stop("quake",true);return;
+                }
+                if(skill.effect==ActiveEffect.Throw)
+                {
+                    var rock=(ActiveRock)GenSpawn.Spawn(skill.projectile,expected,map);
+                    rock.skill=skill;
+                    rock.Launch(pawn,job.targetA,job.targetA,ProjectileHitFlags.All,!skill.friendlyFire);
+                    Stop("released",true);return;
+                }
                 var delta=job.targetA.Cell-expected;
                 route=new Queue<IntVec3>(ActiveMath.Line(delta.x,delta.z).Select(s=>expected+new IntVec3(s.x,0,s.z)));
                 rolling=true;
