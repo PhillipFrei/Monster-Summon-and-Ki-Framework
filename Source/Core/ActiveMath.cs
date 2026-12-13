@@ -9,6 +9,12 @@ namespace MSKF
             missing?3:max<=0||hp>=max?0:hp<=.25f*max?2:1;
         public static int Score(int priority,int targets,int minimum)=>
             priority>0&&targets>=Math.Max(1,minimum)?priority+Math.Min(12,targets)*10:0;
+        // Roll-only policy: a pawn is never a structural stop. Wild unowned
+        // animals are damageable; allied and neutral faction pawns are not.
+        public static bool RollPawnDamage(bool hostile,bool wildAnimal,bool friendlyFire)=>
+            hostile||wildAnimal||friendlyFire;
+        public static bool RollSolid(bool pawn,bool door,bool doorOpen,bool impassable,bool largeNonStandableBuilding)=>
+            !pawn&&(door?!doorOpen:impassable||largeNonStandableBuilding);
         public static bool Enough(int stack,int cost)=>cost>0&&stack>=cost;
         public static float Repair(float severity,float missing,float limit)=>
             float.IsFinite(severity)&&float.IsFinite(missing)&&float.IsFinite(limit)?

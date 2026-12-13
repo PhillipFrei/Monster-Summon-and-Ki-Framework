@@ -43,6 +43,10 @@ internal static class ActivePackage
            (string)defs.Element("ThingDef").Element("thingClass")!="MSKF.ActiveRock"||
            (string)defs.Element("ThingDef").Element("defName")!=(string)skills["MSKF_Throw"].Element("projectile"))
             throw new Exception("Invalid resource or projectile");
+        var quake=skills["MSKF_Quake"];
+        if((int)quake.Element("damage")!=15||(int)quake.Element("buildingDamage")!=75||
+            (int)quake.Element("rockDamage")!=100)
+            throw new Exception("Quake damage distribution drift");
         var recipe=Read(Path.Combine(root,"Creation.xml")).Element("ThingDef").Element("modExtensions").Element("li");
         if((string)recipe.Element("kind")!="MSKF_TestGolem"||(int)recipe.Element("delay")<=0||
             !MSKF.ActiveMath.Enough(30,(int)recipe.Element("cost"))||MSKF.ActiveMath.Enough(29,(int)recipe.Element("cost")))

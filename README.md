@@ -1,3 +1,7 @@
+# Alpha 16.1 — Golem playtest correction
+
+See [Alpha 16.1 test and change notes](Documentation/TEST-Alpha16.1.md). Experimental RimWorld 1.7.5028, .NET 10 AnyCPU. Same two mod folders and package IDs; runtime acceptance pending. No new exotic abilities.
+
 # Monster Summon and Ki Framework
 
 Alpha 16 • Experimental build for RimWorld 1.7.5028, .NET 10 AnyCPU. Use a disposable save.

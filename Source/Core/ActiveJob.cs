@@ -49,6 +49,13 @@ namespace MSKF
         private void Stop(string why,bool success=false)
         {
             if(finished||pawn.jobs.curDriver!=this)return;
+            if(rolling&&pawn.Spawned&&pawn.Map==map)
+            {
+                var state=map.GetComponent<FootprintCollision>();
+                var resting=CellRect.CenteredOn(pawn.Position,1).Cells;
+                int overlaps=Contacts(map,resting,pawn).OfType<Pawn>().Count(v=>v.Spawned&&!v.Dead&&!v.Downed);
+                if(overlaps>0)Log.Message($"[MSKF] roll ended with {overlaps} pawn contact(s); normal movement may separate existing overlap");
+            }
             finished=true;reason=why;rolling=false;
             EndJobWith(success?JobCondition.Succeeded:JobCondition.Incompletable);
         }
@@ -132,10 +139,9 @@ namespace MSKF
         // Never relax the shared footprint collision gate for ordinary movement.
         internal static bool Solid(Thing t)
         {
-            if(t is Pawn)return false;
-            if(t is Building_Door door)return !door.Open;
-            return t.def.passability==Traversability.Impassable||
-                (t is Building&&t.def.size.x*t.def.size.z>1&&t.def.passability!=Traversability.Standable);
+            return ActiveMath.RollSolid(t is Pawn,t is Building_Door,t is Building_Door door&&door.Open,
+                t.def.passability==Traversability.Impassable,
+                t is Building&&t.def.size.x*t.def.size.z>1&&t.def.passability!=Traversability.Standable);
         }
 
         internal static bool TerrainBlocked(Map m,IntVec3 c)=>
@@ -143,11 +149,10 @@ namespace MSKF
 
         internal static bool RollBlocked(Pawn p,IntVec3 from,IntVec3 to)
         {
-            var m=p.Map;var state=m.GetComponent<FootprintCollision>();
+            var m=p.Map;
             var cells=Sweep(from,to).ToArray();
             return cells.Any(c=>TerrainBlocked(m,c))||
-                cells.Any(c=>c.GetThingList(m).Any(t=>t!=p&&Solid(t)))||
-                Contacts(m,cells,p).OfType<Pawn>().Any(v=>state.RadiusFor(v)>0);
+                cells.Any(c=>c.GetThingList(m).Any(t=>t!=p&&Solid(t)));
         }
 
         private bool Step(IntVec3 next)
@@ -155,7 +160,7 @@ namespace MSKF
             var state=map.GetComponent<FootprintCollision>();
             if(!Live()||!state.Active||state.RadiusFor(pawn)!=1)return false;
             var cells=Sweep(expected,next).ToArray();
-            if(cells.Any(c=>TerrainBlocked(map,c)))return false;
+            if(cells.Any(c=>!c.InBounds(map)))return false;
             var contacts=Contacts(map,cells,pawn).OrderBy(t=>t.thingIDNumber).ToArray();
             // Always stop at a solid structure, even when the impact destroys it.
             var walls=cells.SelectMany(c=>c.GetThingList(map)).Where(t=>t!=pawn&&Solid(t))
@@ -174,14 +179,14 @@ namespace MSKF
                 }
                 return false;
             }
-            // Other opted-in multi-cell creatures retain physical footprint protection.
-            // Single-cell humans, animals and mechs never hard-stop this special move.
-            if(contacts.OfType<Pawn>().Any(v=>state.RadiusFor(v)>0))return false;
+            if(cells.Any(c=>TerrainBlocked(map,c)))return false;
+            // No pawn, including a multi-cell creature, is a structural stop.
+            // Only ordinary pawns are optionally displaced; never teleport a large creature.
             foreach(var v in contacts.OfType<Pawn>())
             {
                 if(!Live())return false;
                 if(!v.Spawned||v.Map!=map||v.Dead)continue;
-                if((v.HostileTo(pawn)||skill.friendlyFire)&&skill.damage>0&&ActiveMath.First(hits,v.thingIDNumber))
+                if(ActiveMath.RollPawnDamage(v.HostileTo(pawn),v.Faction==null&&v.RaceProps.Animal,skill.friendlyFire)&&skill.damage>0&&ActiveMath.First(hits,v.thingIDNumber))
                 {
                     var result=v.TakeDamage(new DamageInfo(DamageDefOf.Blunt,skill.damage,skill.penetration,-1,pawn));
                     Log.Message($"[MSKF] roll pawn #{v.thingIDNumber} dealt={result.totalDamageDealt}");
@@ -204,7 +209,7 @@ namespace MSKF
             var side=new IntVec3(-delta.z,0,delta.x);
             var dirs=delta.x!=0&&delta.z!=0
                 ?new[]{new IntVec3(-delta.x,0,0),new IntVec3(0,0,-delta.z),new IntVec3(delta.x,0,0),new IntVec3(0,0,delta.z)}
-                :new[]{side,side * -1,delta};
+                :new[]{side,side * -1};
             foreach(var dir in dirs)
             {
                 if(dir==IntVec3.Zero)continue;

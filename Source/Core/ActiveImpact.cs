@@ -18,7 +18,7 @@ namespace MSKF
             var cells=Circle(map,center,d.radius);
             // Visual-only effects, independent from the damage transaction.
             // Use RimWorld's native dust and flying stone flecks, not a psychic ring.
-            try { GroundEffects(d,map,center,cells); }
+            try { GroundEffects(d,map,center); }
             catch(Exception ex) { Log.Warning("[MSKF] impact visual unavailable: "+ex.Message); }
             var targets=ActiveJob.Contacts(map,cells,source).OrderBy(t=>t.thingIDNumber).ToArray();
             foreach(var t in targets)
@@ -40,7 +40,7 @@ namespace MSKF
             }
         }
 
-        private static void GroundEffects(ActiveDef d,Map map,IntVec3 center,List<IntVec3> cells)
+        private static void GroundEffects(ActiveDef d,Map map,IntVec3 center)
         {
             // Fixed angular spread; keep cosmetic random draws out of combat RNG.
             Rand.PushState();

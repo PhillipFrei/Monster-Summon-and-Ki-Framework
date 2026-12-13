@@ -48,6 +48,17 @@ static class ActiveTests
         Check(AbilityBindings.Lookup("SuperheroGenesBase.Mod","SHG_TestMagic")==null);
         Check(!SuppressionMath.Blocks(SuppressionMode.PsychicAndMagic,"Biological"));
         Check(SuppressionMath.Blocks(SuppressionMode.AllSupported,"Biological"));
+        // Policy used by the real roll sweep; ordinary navigation is unchanged.
+        Check(!ActiveMath.RollSolid(true,false,false,true,true));
+        Check(!ActiveMath.RollSolid(false,true,true,true,true));
+        Check(ActiveMath.RollSolid(false,true,false,false,false));
+        Check(ActiveMath.RollSolid(false,false,false,true,false));
+        Check(ActiveMath.RollSolid(false,false,false,false,true));
+        Check(!ActiveMath.RollSolid(false,false,false,false,false));
+        Check(ActiveMath.RollPawnDamage(true,false,false));
+        Check(ActiveMath.RollPawnDamage(false,true,false));
+        Check(!ActiveMath.RollPawnDamage(false,false,false));
+        Check(ActiveMath.RollPawnDamage(false,false,true));
         var ids=new HashSet<int>();
         Check(ActiveMath.First(ids,3)&&!ActiveMath.First(ids,3)&&ActiveMath.First(ids,4));
         Check(ActiveMath.Remaining(1300,1299)==1&&ActiveMath.Remaining(1300,1300)==0);

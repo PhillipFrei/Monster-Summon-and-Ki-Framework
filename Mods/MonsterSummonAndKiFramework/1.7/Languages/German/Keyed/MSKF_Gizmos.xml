@@ -20,7 +20,7 @@
   <MSKF_HitZones>Trefferzonen</MSKF_HitZones>
   <MSKF_HitZonesDesc>Zeigt Trefferzonen, Kollisionsfläche und Blickrichtung der ausgewählten eigenen Kreatur. Nur Anzeige; verändert keine Treffer.</MSKF_HitZonesDesc>
   <MSKF_Roll>Überroller</MSKF_Roll>
-  <MSKF_RollDesc>Bis zu {0} Felder rollen. Überrollt kleine Einheiten, trifft Feinde einmal mit {1} Basisschaden. Feste Hindernisse: {3} Schaden und Stopp. Eigene Einheiten bleiben unverletzt. Abklingzeit {2} Ticks.</MSKF_RollDesc>
+  <MSKF_RollDesc>Bis zu {0} Felder rollen. Überrollt Einheiten, trifft Feinde und wilde Tiere einmal mit {1} Basisschaden. Feste Hindernisse: {3} Schaden und Stopp. Eigene Einheiten bleiben unverletzt. Abklingzeit {2} Ticks.</MSKF_RollDesc>
   <MSKF_NoControl>Erfordert eine eingezogene, einsatzfähige Kreatur mit aktiver Steuerung und Unterdrückungsprüfung.</MSKF_NoControl>
   <MSKF_Channel>Bereits beschäftigt.</MSKF_Channel>
   <MSKF_Wait>Bereit in {0} Ticks.</MSKF_Wait>

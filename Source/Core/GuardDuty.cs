@@ -16,7 +16,13 @@ namespace MSKF
         {
             yield return CreatureGizmos.Action("MSKF_Guard".Translate(),"MSKF_GuardDesc".Translate(),icon,()=>{
                 Find.Targeter.BeginTargeting(new TargetingParameters{canTargetPawns=true,canTargetBuildings=false},
-                    x=>{if(Ally(p,x.Pawn)){Clear(p);p.ward=x.Pawn;p.guardAt=0;}},null,
+                    x=>{if(Ally(p,x.Pawn))
+                    {
+                        Clear(p);
+                        if(p.OwnAutoMelee)p.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                        p.autoMeleeJob=-1;p.ward=x.Pawn;p.guardAt=0;
+                        Log.Message($"[MSKF] guard assigned #{p.thingIDNumber} -> {p.ward.thingIDNumber}");
+                    }},null,
                     x=>p.Spawned&&p.Drafted&&Ally(p,x.Pawn),p);
             },p.Drafted&&!p.Anchored?null:"MSKF_NoControl".Translate().ToString());
             if(p.ward!=null)yield return CreatureGizmos.Action("MSKF_Unguard".Translate(),p.ward.LabelShort,icon,()=>Clear(p));
@@ -38,6 +44,7 @@ namespace MSKF
             p.guardJob=j.loadID;
             Log.Message($"[MSKF] guard #{p.thingIDNumber} {name} -> {target}");
             p.jobs.StartJob(j,JobCondition.InterruptForced);
+            p.guardJob=p.CurJob==j?j.loadID:-1;
         }
 
         internal static void Think(ActivePawn p)
@@ -50,8 +57,8 @@ namespace MSKF
             if(Own(p))
             {
                 var target=p.CurJob.targetA;
-                if(p.Position.InHorDistOf(w.Position,range)&&target.Cell.InHorDistOf(w.Position,range)&&
-                    (!target.HasThing||(target.Pawn!=null&&target.Pawn.Spawned&&!target.Pawn.Dead&&!target.Pawn.Downed&&target.Pawn.HostileTo(p))))return;
+                if(target.Cell.InHorDistOf(w.Position,range)&&
+                    (!target.HasThing||(p.Position.InHorDistOf(w.Position,range)&&target.Pawn!=null&&target.Pawn.Spawned&&!target.Pawn.Dead&&!target.Pawn.Downed&&target.Pawn.HostileTo(p))))return;
                 p.jobs.EndCurrentJob(JobCondition.InterruptForced);
             }
             if(p.jobs.curDriver is ActiveJob||p.pather.Moving||

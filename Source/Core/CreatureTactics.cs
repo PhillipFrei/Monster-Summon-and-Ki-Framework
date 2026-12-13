@@ -74,7 +74,9 @@ namespace MSKF
                 // Use the ordinary footprint-aware melee job, not a second combat engine.
                 // GuardDuty owns its own pursuit. An anchored creature cannot pursue.
                 if(p.ward!=null||p.Anchored||!PlayerFootprintOrders.IsPlayerActor(p)||
-                    !PartAbilityGate.Allows(p,"melee")||Find.TickManager.TicksGame<p.autoRetryAt)return;
+                    Find.TickManager.TicksGame<p.autoRetryAt)return;
+                var meleeStatus=PartAbilityRules.Evaluate(p,profile,"melee",out _);
+                if(meleeStatus!=PartAbilityStatus.Available&&meleeStatus!=PartAbilityStatus.NotConfigured)return;
                 var enemy=enemies[0];
                 var melee=JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("MSKF_FootprintMelee"),enemy);
                 melee.playerForced=true; // existing player-job validation and repeated native attacks
@@ -82,6 +84,7 @@ namespace MSKF
                 p.autoRetryAt=Find.TickManager.TicksGame+180;
                 Log.Message($"[MSKF] auto melee #{p.thingIDNumber} -> {enemy.thingIDNumber}");
                 p.jobs.StartJob(melee,JobCondition.InterruptForced);
+                p.autoMeleeJob=p.CurJob==melee?melee.loadID:-1;
                 return;
             }
             Log.Message($"[MSKF] auto #{p.thingIDNumber} {choice.defName} at {aim} score={best}");

@@ -20,7 +20,7 @@
   <MSKF_HitZones>Hit zones</MSKF_HitZones>
   <MSKF_HitZonesDesc>Show hit zones, footprint and facing of the selected owned creature. Display only; does not change hit resolution.</MSKF_HitZonesDesc>
   <MSKF_Roll>Overrun</MSKF_Roll>
-  <MSKF_RollDesc>Roll up to {0} cells. Pass through small units and hit enemies once for {1} base damage. Solid obstacles take {3} damage and stop the roll. Friendly units are unharmed. Cooldown {2} ticks.</MSKF_RollDesc>
+  <MSKF_RollDesc>Roll up to {0} cells. Pass through units and hit enemies and wild animals once for {1} base damage. Solid obstacles take {3} damage and stop the roll. Friendly units are unharmed. Cooldown {2} ticks.</MSKF_RollDesc>
   <MSKF_NoControl>Requires a drafted, operational creature with active control and suppression hooks.</MSKF_NoControl>
   <MSKF_Channel>Already performing an action.</MSKF_Channel>
   <MSKF_Wait>Ready in {0} ticks.</MSKF_Wait>
