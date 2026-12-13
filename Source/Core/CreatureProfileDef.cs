@@ -16,47 +16,6 @@ namespace MSKF
         public int bodyPartIndex;
     }
 
-    // AP29: Framework identity is separate from native RaceProperties.
-    // These are declarative policies; non-native policies must not be used as
-    // proof that native need/health/age behaviour has already been replaced.
-    public enum CreatureNature { Biological, Magical, Mechanical, Undead }
-    public enum CreatureNutrition { Native, None, Food }
-    public enum CreatureEnergy { Native, None, Custom }
-    public enum CreatureHealing { Native, None, Biological, Repair, Magical }
-    public enum CreatureAging { Native, None, Biological }
-    public enum CreatureBleeding { Native, None, Biological }
-
-    public sealed class CreatureLifeProfile
-    {
-        public List<CreatureNature> natures = new List<CreatureNature>();
-        public CreatureNutrition nutrition = CreatureNutrition.Native;
-        public CreatureEnergy energy = CreatureEnergy.Native;
-        public CreatureHealing healing = CreatureHealing.Native;
-        public CreatureAging aging = CreatureAging.Native;
-        public CreatureBleeding bleeding = CreatureBleeding.Native;
-
-        public bool HasNature(CreatureNature nature) => natures != null && natures.Contains(nature);
-
-        internal IEnumerable<string> ConfigErrors()
-        {
-            if (natures == null || natures.Count == 0)
-                yield return "life profile requires at least one creature nature.";
-            else
-            {
-                var seen = new HashSet<CreatureNature>();
-                foreach (var nature in natures)
-                    if (!Enum.IsDefined(typeof(CreatureNature), nature) || !seen.Add(nature))
-                        yield return "invalid or duplicate creature nature: " + nature;
-            }
-            if (!Enum.IsDefined(typeof(CreatureNutrition), nutrition) ||
-                !Enum.IsDefined(typeof(CreatureEnergy), energy) ||
-                !Enum.IsDefined(typeof(CreatureHealing), healing) ||
-                !Enum.IsDefined(typeof(CreatureAging), aging) ||
-                !Enum.IsDefined(typeof(CreatureBleeding), bleeding))
-                yield return "invalid life policy.";
-        }
-    }
-
     // Optional race binding; experimental features are explicit opt-ins.
     public sealed class CreatureProfileDef : Def
     {
@@ -97,6 +56,23 @@ namespace MSKF
             foreach (var error in base.ConfigErrors()) yield return error;
             if (life != null)
                 foreach (var error in life.ConfigErrors()) yield return error;
+            if (life != null && race?.race != null)
+            {
+                var props = race.race;
+                // The native XML must agree with the declared food/energy policy.
+                // Never reclassify another race or create unsupported resource trackers.
+                if (life.nutrition == CreatureNutrition.None && props.EatsFood ||
+                    life.nutrition == CreatureNutrition.Food && !props.EatsFood)
+                    yield return "life nutrition disagrees with native race foodType.";
+                if (props.IsMechanoid && !life.UsesNativePolicies)
+                    yield return "native mechanoids may only declare native life policies.";
+                if (life.energy == CreatureEnergy.Custom)
+                    yield return "custom energy has no registered implementation in Alpha17.1.";
+                if (life.healing == CreatureHealing.Biological && !props.IsFlesh)
+                    yield return "biological healing requires an organic native flesh type.";
+                if (life.bleeding == CreatureBleeding.Biological && (!props.IsFlesh || props.bleedRateFactor <= 0))
+                    yield return "biological bleeding requires an organic race with positive bleed rate.";
+            }
             if(!Positive(fortressFactor)||fortressFactor>1)yield return "Invalid fortress damage factor";
             if (!Positive(drawWidth) || !Positive(drawHeight))
                 yield return "draw dimensions must be finite and positive.";

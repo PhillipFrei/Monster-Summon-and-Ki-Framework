@@ -42,6 +42,7 @@ namespace MSKF
                 FootprintMath.SelfTest();
                 Log.Message("[MSKF] Footprint geometry self-test PASS: 16 checks.");
                 RunPatchProbe();
+                CreatureLifePolicy.Install(profiles);
                 IndependentPlayerControl.Install(profiles);
                 PlayerFootprintOrders.Install(profiles);
                 CreatureGizmos.Install(profiles);

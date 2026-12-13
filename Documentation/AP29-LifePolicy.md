@@ -1,0 +1,8 @@
+# AP29 – Life policy foundation (work in progress)
+The framework nature list is independent of native race classification. Absent life profile: native behaviour. Each listed policy has its own field; existing damageResistances remain independent.
+- Food/None must agree with native RaceProperties.EatsFood (foodType). Native energy uses the native system. None requires no native mech classification. Custom energy is explicitly rejected pending an actual resource implementation.
+- None/Repair/Magical healing disable the native passive injury selectors; explicit Heal remains available. Magical is an external/manual healing policy, not a new magical regeneration effect. Biological requires native organic flesh. Native is untouched.
+- None aging sets biological ticks per tick to zero, not chronological time; no age reset. None bleeding suppresses native CanBleed. Biological bleeding requires organic flesh and positive bleed rate.
+- Non-native policies on native mechanoids are rejected. Unregistered and ambiguous races remain native.
+- Native API inspected locally against RimWorld 1.7.5028: RaceProperties.IsMechanoid compares FleshType to native Mechanoid; IsFlesh reads FleshTypeDef.isOrganic; EatsFood checks foodType. Pawn_AgeTracker.BiologicalTicksPerTick drives both normal and mothballed biological aging. Health tick calls the two HediffSet passive-healing selectors; direct Heal is not patched. CanBleed checks native race biology/blood settings.
+- Next commit must migrate the Golem race and its independent control together, so no intermediate installer with a non-controllable creature is released. Runtime behaviour and older saves are not yet verified.
