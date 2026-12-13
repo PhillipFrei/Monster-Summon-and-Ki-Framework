@@ -39,6 +39,8 @@ static class ActiveTests
             Check(!FootprintMath.BlocksOverlap(r,0,r+1,0,0,0,0,r));
             Check(FootprintMath.BlocksOverlap(2*r+1,1,2*r,1,r,0,0,r));
         }
+        Check(ActiveMath.Score(40,1,2)==0&&ActiveMath.Score(0,5,1)==0);
+        Check(ActiveMath.Score(40,2,2)>ActiveMath.Score(20,1,1));
         var ids=new HashSet<int>();
         Check(ActiveMath.First(ids,3)&&!ActiveMath.First(ids,3)&&ActiveMath.First(ids,4));
         Check(ActiveMath.Remaining(1300,1299)==1&&ActiveMath.Remaining(1300,1300)==0);

@@ -33,4 +33,6 @@
   <MSKF_Repair>Self-reconstruction</MSKF_Repair>
   <MSKF_RepairDesc>Choose {6} granite blocks in a home stockpile within {0} cells. Restore up to {7} HP on one injury. No missing parts or scars. Cooldown {2} ticks.</MSKF_RepairDesc>
   <MSKF_NoWound>No repairable injury. Missing parts cannot be replaced.</MSKF_NoWound>
+  <MSKF_Auto>Auto skills</MSKF_Auto>
+  <MSKF_AutoDesc>Allow automatic combat skills while drafted and idle. Manual orders take priority.</MSKF_AutoDesc>
 </LanguageData>

@@ -46,6 +46,7 @@ namespace MSKF
                 PlayerFootprintOrders.Install(profiles);
                 CreatureGizmos.Install(profiles);
                 CreatureGizmos.Register(ActiveOrders.Commands);
+                CreatureGizmos.Register(CreatureTactics.Commands);
                 CreatureGizmos.Register(PlayerAuraGizmos.Build);
                 CreatureGizmos.Register(HitZoneOverlay.BuildGizmos);
                 if(profiles.Any(p=>p.independentPlayerControl&&p.suppressionAura!=null&&!p.ConfigErrors().Any()))

@@ -33,4 +33,6 @@
   <MSKF_Repair>Selbstrekonstruktion</MSKF_Repair>
   <MSKF_RepairDesc>{6} Granitblöcke in einer Lagerzone der Heimatkarte innerhalb von {0} Feldern wählen. Heilt bis zu {7} TP einer Verletzung. Keine fehlenden Teile oder Narben. Abklingzeit {2} Ticks.</MSKF_RepairDesc>
   <MSKF_NoWound>Keine reparierbare Verletzung. Fehlende Teile können nicht ersetzt werden.</MSKF_NoWound>
+  <MSKF_Auto>Kampf-KI</MSKF_Auto>
+  <MSKF_AutoDesc>Erlaubt automatische Kampffähigkeiten im eingezogenen Leerlauf. Manuelle Befehle haben Vorrang.</MSKF_AutoDesc>
 </LanguageData>

@@ -7,10 +7,18 @@ namespace MSKF
     // Only races explicitly opting into this pawn class replace their own draw phases.
     public class ActivePawn : Pawn
     {
+        internal bool autoSkills;
+        protected override void Tick()
+        {
+            base.Tick();
+            if(Spawned&&autoSkills&&this.IsHashIntervalTick(90))CreatureTactics.Think(this);
+        }
+
         internal Dictionary<string,long> until=new Dictionary<string,long>();
         public override void ExposeData()
         {
             base.ExposeData();
+            Scribe_Values.Look(ref autoSkills,"mskfAuto");
             Scribe_Collections.Look(ref until,"mskfCooldownV1",LookMode.Value,LookMode.Value);
             if(until==null)until=new Dictionary<string,long>();
         }

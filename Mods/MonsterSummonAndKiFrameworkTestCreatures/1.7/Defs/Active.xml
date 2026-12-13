@@ -1,7 +1,7 @@
 <Defs>
   <JobDef><defName>MSKF_RollJob</defName><driverClass>MSKF.ActiveJob</driverClass><reportString>rolling.</reportString></JobDef>
   <MSKF.ActiveDef>
-    <defName>MSKF_Roll</defName><job>MSKF_RollJob</job><effect>Roll</effect>
+    <defName>MSKF_Roll</defName><job>MSKF_RollJob</job><effect>Roll</effect><autoPriority>20</autoPriority><minTargets>1</minTargets>
     <rule>groundMove</rule><category>Movement</category><icon>MSKF/Creatures/Golem/Golem_south</icon>
     <range>25</range><speed>12</speed><damage>50</damage><buildingDamage>100</buildingDamage>
     <push>3</push><cooldown>1200</cooldown><warmup>15</warmup>
@@ -9,12 +9,12 @@
   <JobDef><defName>MSKF_QuakeJob</defName><driverClass>MSKF.ActiveJob</driverClass><reportString>striking the ground.</reportString></JobDef>
   <JobDef><defName>MSKF_ThrowJob</defName><driverClass>MSKF.ActiveJob</driverClass><reportString>throwing a rock.</reportString></JobDef>
   <MSKF.ActiveDef>
-    <defName>MSKF_Quake</defName><job>MSKF_QuakeJob</job><effect>Quake</effect>
+    <defName>MSKF_Quake</defName><job>MSKF_QuakeJob</job><effect>Quake</effect><autoPriority>40</autoPriority><minTargets>2</minTargets>
     <rule>leftArmStrike</rule><alternateRule>rightArmStrike</alternateRule><icon>MSKF/Creatures/Golem/Golem_north</icon>
     <radius>6</radius><damage>35</damage><stun>120</stun><cooldown>1080</cooldown><warmup>45</warmup>
   </MSKF.ActiveDef>
   <MSKF.ActiveDef>
-    <defName>MSKF_Throw</defName><job>MSKF_ThrowJob</job><effect>Throw</effect>
+    <defName>MSKF_Throw</defName><job>MSKF_ThrowJob</job><effect>Throw</effect><autoPriority>15</autoPriority><minTargets>1</minTargets>
     <rule>leftArmStrike</rule><alternateRule>rightArmStrike</alternateRule><icon>Things/Mote/Stone</icon>
     <range>20</range><radius>3</radius><damage>45</damage><cooldown>900</cooldown><warmup>40</warmup>
     <projectile>MSKF_Rock</projectile>

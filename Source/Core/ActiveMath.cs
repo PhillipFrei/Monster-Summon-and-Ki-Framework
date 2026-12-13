@@ -5,6 +5,8 @@ namespace MSKF
 {
     public static class ActiveMath
     {
+        public static int Score(int priority,int targets,int minimum)=>
+            priority>0&&targets>=Math.Max(1,minimum)?priority+Math.Min(12,targets)*10:0;
         public static bool Enough(int stack,int cost)=>cost>0&&stack>=cost;
         public static float Repair(float severity,float missing,float limit)=>
             float.IsFinite(severity)&&float.IsFinite(missing)&&float.IsFinite(limit)?

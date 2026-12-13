@@ -15,6 +15,7 @@ namespace MSKF
         public ActiveEffect effect;
         public string rule,alternateRule,icon,category="NativeSpecial";
         public ThingDef projectile,material;
+        public int autoPriority,minTargets=1;
         public int cost,heal;
         public int radius,stun;
         public int range,speed,damage,buildingDamage,push,cooldown,warmup;
@@ -46,7 +47,7 @@ namespace MSKF
             if(profile.activeSkills.Count(x=>x?.job==d.job)!=1)return "MSKF_NoControl".Translate();
             if(running==null)
             {
-                if(p.jobs.curDriver is ActiveJob||p.stances.FullBodyBusy)return "MSKF_Channel".Translate();
+                if((p.jobs.curDriver is ActiveJob&&p.CurJob.playerForced)||p.stances.FullBodyBusy)return "MSKF_Channel".Translate();
                 if(a.until.TryGetValue(d.defName,out long end)&&end>Now)
                     return "MSKF_Wait".Translate((int)ActiveMath.Remaining(end,Now));
             }
