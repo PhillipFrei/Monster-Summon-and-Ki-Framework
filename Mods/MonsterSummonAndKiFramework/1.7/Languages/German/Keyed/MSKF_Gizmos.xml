@@ -35,4 +35,10 @@
   <MSKF_NoWound>Keine reparierbare Verletzung. Fehlende Teile können nicht ersetzt werden.</MSKF_NoWound>
   <MSKF_Auto>Kampf-KI</MSKF_Auto>
   <MSKF_AutoDesc>Erlaubt automatische Kampffähigkeiten im eingezogenen Leerlauf. Manuelle Befehle haben Vorrang.</MSKF_AutoDesc>
+  <MSKF_Create>Golem erschaffen</MSKF_Create>
+  <MSKF_CreateDesc>Freie 3×3-Fläche wählen. Benötigt {0} Granitblöcke in einem Lagerstapel im Umkreis von {1} Feldern um den Platz. Dauer {2} Ticks.</MSKF_CreateDesc>
+  <MSKF_CancelCreate>Erschaffung abbrechen</MSKF_CancelCreate>
+  <MSKF_CreateUnavailable>Benötigt Biotech, eine Heimatkarte und aktive Mechsteuerung.</MSKF_CreateUnavailable>
+  <MSKF_NoStone>Kein geeigneter Granitstapel in einer nahen Lagerzone.</MSKF_NoStone>
+  <MSKF_CreateStopped>Erschaffung abgebrochen. Kein Verbrauch.</MSKF_CreateStopped>
 </LanguageData>

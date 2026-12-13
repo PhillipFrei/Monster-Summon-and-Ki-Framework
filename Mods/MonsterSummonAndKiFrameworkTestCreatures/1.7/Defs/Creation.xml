@@ -1,0 +1,22 @@
+<Defs>
+  <ThingDef ParentName="BuildingBase">
+    <defName>MSKF_CreationSite</defName>
+    <label>Runenplatz</label>
+    <description>Summons a stone guardian using granite from a nearby stockpile.</description>
+    <thingClass>MSKF.CreationSite</thingClass>
+    <graphicData><graphicClass>Graphic_Single</graphicClass><texPath>MSKF/Creatures/Golem/Golem_south</texPath><drawSize>1</drawSize></graphicData>
+    <designationCategory>Misc</designationCategory>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <useHitPoints>false</useHitPoints><rotatable>false</rotatable>
+    <passability>Standable</passability><scatterableOnMapGen>false</scatterableOnMapGen>
+    <building><ai_chillDestination>false</ai_chillDestination></building>
+    <modExtensions>
+      <li Class="MSKF.CreationRecipe">
+        <kind>MSKF_TestGolem</kind><material>BlocksGranite</material><cost>30</cost>
+        <delay>600</delay><range>12</range><icon>MSKF/Creatures/Golem/Golem_south</icon>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>
