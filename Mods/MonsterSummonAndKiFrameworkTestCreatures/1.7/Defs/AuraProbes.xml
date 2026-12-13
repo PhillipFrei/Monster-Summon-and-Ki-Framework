@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <AbilityDef>
+    <defName>MSKF_ProbePsychic</defName>
+    <label>MSKF psychic probe</label>
+    <description>Temporary harmless native execution probe for a disposable test save.</description>
+    <abilityClass>RimWorld.Ability</abilityClass>
+    <iconPath>UI/Commands/ViewRange</iconPath>
+    <targetRequired>true</targetRequired>
+    <aiCanUse>false</aiCanUse>
+    <hostile>false</hostile>
+    <writeCombatLog>false</writeCombatLog>
+    <displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+    <verbProperties>
+      <verbClass>RimWorld.Verb_CastAbility</verbClass>
+      <range>10</range>
+      <warmupTime>0</warmupTime>
+      <targetParams><canTargetSelf>true</canTargetSelf><canTargetPawns>true</canTargetPawns><canTargetLocations>false</canTargetLocations></targetParams>
+    </verbProperties>
+    <comps><li Class="MSKF.AuraProbeProperties"/></comps>
+    <modExtensions><li Class="MSKF.SuppressionAbilityExtension"><category>Psychic</category></li></modExtensions>
+  </AbilityDef>
+  <AbilityDef>
+    <defName>MSKF_ProbeMagic</defName>
+    <label>MSKF magic probe</label>
+    <description>Temporary harmless native execution probe for a disposable test save.</description>
+    <abilityClass>RimWorld.Ability</abilityClass>
+    <iconPath>UI/Commands/ViewRange</iconPath>
+    <targetRequired>true</targetRequired>
+    <aiCanUse>false</aiCanUse>
+    <hostile>false</hostile>
+    <writeCombatLog>false</writeCombatLog>
+    <displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+    <verbProperties>
+      <verbClass>RimWorld.Verb_CastAbility</verbClass>
+      <range>10</range>
+      <warmupTime>0</warmupTime>
+      <targetParams><canTargetSelf>true</canTargetSelf><canTargetPawns>true</canTargetPawns><canTargetLocations>false</canTargetLocations></targetParams>
+    </verbProperties>
+    <comps><li Class="MSKF.AuraProbeProperties"/></comps>
+    <modExtensions><li Class="MSKF.SuppressionAbilityExtension"><category>Magic</category></li></modExtensions>
+  </AbilityDef>
+  <AbilityDef>
+    <defName>MSKF_ProbeTechnology</defName>
+    <label>MSKF technology probe</label>
+    <description>Temporary harmless native execution probe for a disposable test save.</description>
+    <abilityClass>RimWorld.Ability</abilityClass>
+    <iconPath>UI/Commands/ViewRange</iconPath>
+    <targetRequired>true</targetRequired>
+    <aiCanUse>false</aiCanUse>
+    <hostile>false</hostile>
+    <writeCombatLog>false</writeCombatLog>
+    <displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+    <verbProperties>
+      <verbClass>RimWorld.Verb_CastAbility</verbClass>
+      <range>10</range>
+      <warmupTime>0</warmupTime>
+      <targetParams><canTargetSelf>true</canTargetSelf><canTargetPawns>true</canTargetPawns><canTargetLocations>false</canTargetLocations></targetParams>
+    </verbProperties>
+    <comps><li Class="MSKF.AuraProbeProperties"/></comps>
+    <modExtensions><li Class="MSKF.SuppressionAbilityExtension"><category>Technology</category></li></modExtensions>
+  </AbilityDef>
+</Defs>

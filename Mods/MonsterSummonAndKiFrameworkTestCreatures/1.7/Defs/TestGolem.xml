@@ -26,10 +26,10 @@
     <combatPower>100</combatPower>
     <lifeStages>
       <li>
-        <bodyGraphicData><texPath>MSKF/Creatures/Golem/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize></bodyGraphicData>
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
       </li>
       <li MayRequire="Ludeon.RimWorld.Biotech">
-        <bodyGraphicData><texPath>MSKF/Creatures/Golem/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize></bodyGraphicData>
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
       </li>
     </lifeStages>
   </PawnKindDef>

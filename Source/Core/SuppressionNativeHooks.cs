@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
@@ -126,8 +127,11 @@ namespace MSKF
             {rejection="unsupported ability runtime type; explicit adapter required";return null;}
             var extension=ability.def.GetModExtension<SuppressionAbilityExtension>();
             if(extension?.immune==true){rejection="ability extension immune";return null;}
-            return ability.GetType()==psycastType?SuppressionMath.Psychic:
-                string.IsNullOrWhiteSpace(extension?.category)?SuppressionMath.NativeSpecial:extension.category;
+            // A native Psycast remains Psychic; explicit native Ability extensions
+            // override the metadata fallback. The game itself marks psychic effects.
+            bool psychicEffect=ability.def.comps!=null&&ability.def.comps
+                .OfType<CompProperties_AbilityEffect>().Any(c=>c.psychic);
+            return SuppressionMath.NativeCategory(ability.GetType()==psycastType,extension?.category,psychicEffect);
         }
 
         private static bool Blocked(Ability ability,out string reason)

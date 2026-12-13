@@ -72,15 +72,26 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
+          $mirrorRoot = 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Textures/MSKF/Creatures/GolemNativeMirror'
+          foreach ($dir in @('north','east','south')) {
+            if (-not (Test-Path "$mirrorRoot/Golem_$dir.png")) { throw "Missing native mirror texture $dir" }
+            if ((Get-FileHash "$mirrorRoot/Golem_$dir.png").Hash -ne (Get-FileHash "$textureRoot/Golem_$dir.png").Hash) { throw "Native mirror source altered: $dir" }
+          }
+          if (Test-Path "$mirrorRoot/Golem_west.png") { throw 'Native mirror path must not supply a west image' }
+          foreach ($stage in $golem.Defs.PawnKindDef.lifeStages.li) {
+            if ($stage.bodyGraphicData.texPath -ne 'MSKF/Creatures/GolemNativeMirror/Golem' -or $stage.bodyGraphicData.allowFlip -ne 'true' -or $stage.bodyGraphicData.drawRotated -ne 'false') { throw 'Incorrect native mirror graphic configuration' }
+          }
+          [xml]$probes = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/AuraProbes.xml' -Raw
+          if ($probes.Defs.AbilityDef.Count -ne 3) { throw 'Expected three harmless aura test abilities' }
           foreach ($language in @('English','German')) {
             [xml]$strings = Get-Content "$core/1.7/Languages/$language/Keyed/MSKF_Gizmos.xml" -Raw
             foreach ($key in @('MSKF_AuraOff','MSKF_AuraPsychic','MSKF_AuraMagic','MSKF_AuraAll','MSKF_HitZones','MSKF_AuraAffected','MSKF_AuraBlocked')) {
               if (-not $strings.LanguageData.$key) { throw "Missing gizmo translation $language / $key" }
             }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.14.6.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.14.7.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.14.6
-          path: dist/MSKF_0.0.1-alpha.14.6.zip
+          name: MSKF-0.0.1-alpha.14.7
+          path: dist/MSKF_0.0.1-alpha.14.7.zip
           if-no-files-found: error

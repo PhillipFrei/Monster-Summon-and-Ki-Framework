@@ -9,6 +9,12 @@ internal static class SuppressionTests
     {
         int n=0;
         void Check(bool v){if(!v)throw new Exception("Suppression check "+(n+1));n++;}
+        Check(SuppressionMath.NativeCategory(true,null,false)=="Psychic");
+        Check(SuppressionMath.NativeCategory(true,"Magic",false)=="Psychic");
+        Check(SuppressionMath.NativeCategory(false,null,true)=="Psychic");
+        Check(SuppressionMath.NativeCategory(false,null,false)=="NativeSpecial");
+        Check(SuppressionMath.NativeCategory(false,"Magic",true)=="Magic");
+        Check(SuppressionMath.NativeCategory(false,"Technology",false)=="Technology");
         Check(SuppressionMath.Blocks(SuppressionMode.PsychicOnly,"Psychic"));
         Check(!SuppressionMath.Blocks(SuppressionMode.PsychicOnly,"Magic"));
         Check(!SuppressionMath.Blocks(SuppressionMode.PsychicOnly,"Technology"));

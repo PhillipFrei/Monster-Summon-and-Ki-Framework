@@ -15,6 +15,14 @@ namespace MSKF
 
         public static bool ValidRadius(double r)=>double.IsFinite(r)&&r>0&&r<=250;
 
+        // Native engine metadata, not substrings in ability names.
+        public static string NativeCategory(bool nativePsycast,string explicitCategory,bool psychicEffect)
+        {
+            if(nativePsycast)return Psychic;
+            if(!string.IsNullOrWhiteSpace(explicitCategory))return explicitCategory;
+            return psychicEffect?Psychic:NativeSpecial;
+        }
+
         // Only explicitly classified, supported abilities may be supplied by an adapter.
         public static bool Blocks(SuppressionMode mode,string category)
         {
