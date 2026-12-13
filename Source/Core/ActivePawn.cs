@@ -10,11 +10,23 @@ namespace MSKF
         internal Pawn ward;
         internal int guardAt,guardMisses,guardJob=-1;
         internal bool autoSkills,anchored;
+        internal int autoMeleeJob=-1,autoRetryAt;
+        internal bool OwnAutoMelee=>autoMeleeJob>=0&&CurJob?.loadID==autoMeleeJob;
+        internal void ToggleAuto()
+        {
+            autoSkills=!autoSkills;
+            if(!autoSkills&&OwnAutoMelee)jobs.EndCurrentJob(Verse.AI.JobCondition.InterruptForced);
+            if(!autoSkills)autoMeleeJob=-1;
+        }
         internal bool Anchored=>anchored&&Spawned&&!Dead&&!Downed&&Drafted&&Faction==RimWorld.Faction.OfPlayer;
         public override void PreApplyDamage(ref DamageInfo dinfo,out bool absorbed)
         {
             if(Anchored&&dinfo.Def.ExternalViolenceFor(this)&&CreatureGizmos.TryProfile(this,out var profile))
-                dinfo.SetAmount(dinfo.Amount*profile.fortressFactor);
+            {
+                float before=dinfo.Amount;
+                dinfo.SetAmount(before*profile.fortressFactor);
+                Log.Message($"[MSKF] fortress #{thingIDNumber} {dinfo.Def.defName} input={before:F2} reduced={dinfo.Amount:F2} before native armor");
+            }
             base.PreApplyDamage(ref dinfo,out absorbed);
         }
 
@@ -34,6 +46,9 @@ namespace MSKF
             if(Anchored&&pather.Moving)pather.StopDead();
             base.Tick();
             if(Spawned&&guardJob>=0&&ward==null)GuardDuty.Clear(this);
+            if(Spawned&&autoMeleeJob>=0&&!OwnAutoMelee)autoMeleeJob=-1;
+            if(OwnAutoMelee&&(!autoSkills||!IndependentPlayerControl.CanIssueOrders(this)||!Drafted||Anchored))
+            {jobs.EndCurrentJob(Verse.AI.JobCondition.InterruptForced);autoMeleeJob=-1;}
             if(Spawned&&ward!=null&&this.IsHashIntervalTick(45))GuardDuty.Think(this);
             if(Spawned&&autoSkills&&ward==null&&this.IsHashIntervalTick(90))CreatureTactics.Think(this);
         }
@@ -46,6 +61,7 @@ namespace MSKF
             Scribe_Values.Look(ref guardJob,"mskfGuardJob",-1);
             Scribe_Values.Look(ref anchored,"mskfFortress");
             Scribe_Values.Look(ref autoSkills,"mskfAuto");
+            Scribe_Values.Look(ref autoMeleeJob,"mskfAutoMeleeJob",-1);
             Scribe_Collections.Look(ref until,"mskfCooldownV1",LookMode.Value,LookMode.Value);
             if(until==null)until=new Dictionary<string,long>();
         }
@@ -58,7 +74,7 @@ namespace MSKF
 
         public override void DeSpawn(DestroyMode mode=DestroyMode.Vanish)
         {
-            anchored=false;ward=null;guardJob=-1;
+            anchored=false;ward=null;guardJob=-1;autoMeleeJob=-1;
             Map?.GetComponent<FootprintCollision>()?.InvalidateRegistry();
             base.DeSpawn(mode);
         }

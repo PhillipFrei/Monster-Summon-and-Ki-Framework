@@ -36,6 +36,7 @@ namespace MSKF
             var j=JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed(name),target);
             j.playerForced=true; // explicit delegated order, not the debug movement branch
             p.guardJob=j.loadID;
+            Log.Message($"[MSKF] guard #{p.thingIDNumber} {name} -> {target}");
             p.jobs.StartJob(j,JobCondition.InterruptForced);
         }
 
@@ -48,10 +49,12 @@ namespace MSKF
             int range=profile.guardRange;
             if(Own(p))
             {
-                if(p.CurJob.targetA.Cell.InHorDistOf(w.Position,range))return;
+                var target=p.CurJob.targetA;
+                if(p.Position.InHorDistOf(w.Position,range)&&target.Cell.InHorDistOf(w.Position,range)&&
+                    (!target.HasThing||(target.Pawn!=null&&target.Pawn.Spawned&&!target.Pawn.Dead&&!target.Pawn.Downed&&target.Pawn.HostileTo(p))))return;
                 p.jobs.EndCurrentJob(JobCondition.InterruptForced);
             }
-            if(p.CurJob?.playerForced==true||p.jobs.curDriver is ActiveJob||p.pather.Moving||
+            if(p.jobs.curDriver is ActiveJob||p.pather.Moving||
                 Find.TickManager.TicksGame<p.guardAt)return;
             if(p.CurJob!=null&&!p.CurJobDef.isIdle&&p.CurJobDef!=JobDefOf.Wait_Combat&&p.CurJobDef!=JobDefOf.Wait)return;
             var threat=p.Map.mapPawns.AllPawnsSpawned.Where(v=>!v.Dead&&!v.Downed&&v.HostileTo(p)&&
@@ -72,7 +75,7 @@ namespace MSKF
                 Messages.Message("MSKF_Lost".Translate(),MessageTypeDefOf.RejectInput,false);
                 Clear(p);return;
             }
-            var cells=CellRect.CenteredOn(w.Position,spacing).Cells.Where(x=>x.InBounds(p.Map)&&
+            var cells=CellRect.CenteredOn(w.Position,spacing).Cells.Where(x=>x.InBounds(p.Map)&&x.InHorDistOf(w.Position,spacing+1)&&
                 state.CanOccupy(p,x)&&x.Standable(p.Map)).OrderBy(x=>x.DistanceToSquared(p.Position)).ToList();
             if(cells.Count>0)Start(p,"MSKF_FootprintMove",cells[(p.guardMisses-1)%cells.Count]);
         }

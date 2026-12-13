@@ -34,7 +34,7 @@
   <MSKF_RepairDesc>Automatically selects an allowed stockpile stack with {6} granite blocks within {0} cells on the home map. Heals up to {7} HP of an injury. No missing parts or scars. Cooldown {2} ticks.</MSKF_RepairDesc>
   <MSKF_NoWound>No repairable injury. Missing parts cannot be replaced.</MSKF_NoWound>
   <MSKF_Auto>Auto skills</MSKF_Auto>
-  <MSKF_AutoDesc>Allow automatic combat skills while drafted and idle. Manual orders take priority.</MSKF_AutoDesc>
+  <MSKF_AutoDesc>Detects enemies while drafted and idle, uses suitable skills or pursues in normal melee. Manual orders take priority. Toggle off to stop automatic pursuit.</MSKF_AutoDesc>
   <MSKF_Create>Summon guardian</MSKF_Create>
   <MSKF_CreateDesc>Choose a clear 3×3 area. Requires {0} granite blocks in one stockpile stack within {1} cells of the site. Duration {2} ticks.</MSKF_CreateDesc>
   <MSKF_CancelCreate>Cancel creation</MSKF_CancelCreate>
