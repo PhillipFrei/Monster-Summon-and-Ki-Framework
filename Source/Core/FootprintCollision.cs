@@ -15,6 +15,13 @@ namespace MSKF
     // Opt-in per map, not serialized. No game patch until first explicit activation.
     public sealed class FootprintCollision : MapComponent
     {
+        internal readonly Dictionary<Pawn,Grip> grips=new Dictionary<Pawn,Grip>();
+        internal bool Held(Pawn p)
+        {
+            if(!grips.TryGetValue(p,out var grip))return false;
+            if(grip.Attached)return true;
+            grips.Remove(p);return false;
+        }
         private bool active;
         private static bool patchInstalled;
         private readonly Dictionary<ThingDef, int> radii = new Dictionary<ThingDef, int>();
@@ -123,6 +130,7 @@ namespace MSKF
             if (___pawn == null || !___pawn.Spawned || ___pawn.Dead || ___pawn.Downed) return true;
             var state = ___pawn.Map?.GetComponent<FootprintCollision>();
             if (state == null || !state.Active || ___nextCell == ___pawn.Position) return true;
+            if(state.Held(___pawn))return false;
             // Ordinary movers only interact with registered footprints. No ordinary
             // pawn-vs-pawn, building or terrain checks are replaced here.
             string reason;

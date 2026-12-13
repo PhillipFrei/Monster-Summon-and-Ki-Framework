@@ -9,6 +9,7 @@ namespace MSKF
 {
     public sealed class ActiveJob : JobDriver
     {
+        private Grip grip;
         private ActiveDef skill;
         private Map map;
         private IntVec3 expected;
@@ -38,6 +39,7 @@ namespace MSKF
             toil.defaultCompleteMode=ToilCompleteMode.Never;
             toil.tickIntervalAction=delta=>Advance();
             AddFinishAction(condition=>{
+                grip?.Release();
                 rolling=false;
                 Log.Message($"[MSKF] active {job.def.defName} #{pawn.thingIDNumber} {condition} {reason}, hits={hits.Count}");
             });
@@ -62,17 +64,28 @@ namespace MSKF
                 if(skill==null||skill.ConfigErrors().Any()||!Live()||!ActiveOrders.Valid(pawn,skill,job.targetA)||
                     (((ActivePawn)pawn).until.TryGetValue(skill.defName,out long until)&&until>ActiveOrders.Now))
                 {Stop("invalid start");return;}
+                if(skill.effect==ActiveEffect.Hurl)
+                {
+                    grip=Grip.Begin(this,pawn,skill,job);
+                    if(grip==null){Stop("grip invalid");return;}
+                }
                 pawn.pather.StopDead();
                 started=true;ready=ActiveOrders.Now+skill.warmup;
                 ((ActivePawn)pawn).until[skill.defName]=ActiveOrders.Now+skill.cooldown;
                 Log.Message($"[MSKF] start {skill.defName} #{pawn.thingIDNumber} {expected} -> {job.targetA}");
             }
             if(!Live()){Stop("control, position, parts or suppression");return;}
+            if(grip!=null&&!grip.Attached){Stop("grip lost");return;}
             if(ActiveOrders.Now<ready)return;
             if(route==null)
             {
                 if(!ActiveOrders.Valid(pawn,skill,job.targetA)){Stop("target");return;}
                 if(!ActiveMath.Claim(ref claimed)){Stop("duplicate");return;}
+                if(grip!=null)
+                {
+                    bool ok=grip.Throw(job.targetB.Cell);
+                    Stop(ok?"hurled":"resisted or blocked",ok);return;
+                }
                 if(skill.effect==ActiveEffect.Repair)
                 {
                     bool paid=ActiveRepair.Commit(pawn,job,skill,Live);

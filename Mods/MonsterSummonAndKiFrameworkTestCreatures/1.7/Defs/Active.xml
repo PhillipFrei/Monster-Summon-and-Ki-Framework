@@ -31,4 +31,13 @@
     <range>3</range><material>BlocksGranite</material><cost>2</cost><heal>10</heal>
     <cooldown>1200</cooldown><warmup>120</warmup>
   </MSKF.ActiveDef>
+  <JobDef><defName>MSKF_HurlJob</defName><driverClass>MSKF.ActiveJob</driverClass><reportString>gripping an enemy.</reportString></JobDef>
+  <MSKF.ActiveDef>
+    <defName>MSKF_Hurl</defName><job>MSKF_HurlJob</job><effect>Hurl</effect>
+    <rule>leftArmStrike</rule><alternateRule>rightArmStrike</alternateRule>
+    <gripPart>MSKF_GolemLeftArm</gripPart><secondGripPart>MSKF_GolemRightArm</secondGripPart>
+    <icon>MSKF/Creatures/Golem/Golem_west</icon><range>7</range>
+    <maxSize>1.5</maxSize><sizeResistance>0.3</sizeResistance><damage>30</damage>
+    <warmup>30</warmup><cooldown>720</cooldown>
+  </MSKF.ActiveDef>
 </Defs>

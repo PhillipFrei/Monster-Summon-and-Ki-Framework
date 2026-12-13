@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MSKF
 {
-    public enum ActiveEffect { Roll, Quake, Throw, Repair }
+    public enum ActiveEffect { Roll, Quake, Throw, Repair, Hurl }
     public sealed class ActiveDef : Def
     {
         public JobDef job;
@@ -16,6 +16,8 @@ namespace MSKF
         public string rule,alternateRule,icon,category="NativeSpecial";
         public ThingDef projectile,material;
         public int autoPriority,minTargets=1;
+        public string gripPart,secondGripPart;
+        public float maxSize=1.5f,sizeResistance=.3f;
         public int cost,heal;
         public int radius,stun;
         public int range,speed,damage,buildingDamage,push,cooldown,warmup;
@@ -66,6 +68,7 @@ namespace MSKF
             if(!target.IsValid||!target.Cell.InBounds(p.Map))return false;
             var diff=target.Cell-p.Position;
             if(!ActiveMath.Within(diff.x,diff.z,d.range))return false;
+            if(d.effect==ActiveEffect.Hurl)return Grip.Eligible(p,d,target.Pawn);
             if(d.effect==ActiveEffect.Repair)return ActiveRepair.Valid(p,target.Thing,d);
             if(d.effect==ActiveEffect.Quake)return target.Cell==p.Position;
             if(d.effect==ActiveEffect.Throw)return !target.HasThing&&diff!=IntVec3.Zero&&
@@ -77,7 +80,7 @@ namespace MSKF
 
         public static bool Order(Pawn p,ActiveDef d,LocalTargetInfo target)
         {
-            if(Gate(p,d)!=null||d.ConfigErrors().Any()||!Valid(p,d,target))return false;
+            if(Gate(p,d)!=null||d.effect==ActiveEffect.Hurl||d.ConfigErrors().Any()||!Valid(p,d,target))return false;
             return p.jobs.TryTakeOrderedJob(JobMaker.MakeJob(d.job,target),JobTag.Misc,false);
         }
 
@@ -90,6 +93,7 @@ namespace MSKF
                 string desc=(d.defName+"Desc").Translate(d.range,d.damage,d.cooldown,d.buildingDamage,d.radius,d.stun,d.cost,d.heal);
                 yield return CreatureGizmos.Action(d.defName.Translate(),desc,d.icon,()=>{
                     if(Gate(p,d)!=null)return;
+                    if(d.effect==ActiveEffect.Hurl){Grip.Target(p,d);return;}
                     if(d.effect==ActiveEffect.Quake){Order(p,d,p.Position);return;}
                     Find.Targeter.BeginTargeting(new TargetingParameters{canTargetLocations=d.effect!=ActiveEffect.Repair,canTargetPawns=false,
                         mapObjectTargetsMustBeAutoAttackable=false,canTargetBuildings=false,canTargetItems=d.effect==ActiveEffect.Repair},x=>Order(p,d,x),

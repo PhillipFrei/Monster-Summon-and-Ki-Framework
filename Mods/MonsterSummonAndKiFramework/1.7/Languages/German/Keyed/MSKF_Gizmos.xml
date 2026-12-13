@@ -48,4 +48,6 @@
   <MSKF_GuardDesc>Verbündeten zum Begleiten und Verteidigen wählen. Für automatische Fähigkeiten Kampf-KI einschalten.</MSKF_GuardDesc>
   <MSKF_Unguard>Schutz beenden</MSKF_Unguard>
   <MSKF_Lost>Wächtermodus beendet. Keine erreichbare Position.</MSKF_Lost>
+  <MSKF_Hurl>Greifen und Schleudern</MSKF_Hurl>
+  <MSKF_HurlDesc>Kleineren Gegner am Rand greifen, dann freien Landeort bis {0} Felder vom Ziel wählen. Aufprall {1}, Abklingzeit {2} Ticks. Ausweichen und Größe erhöhen den Widerstand.</MSKF_HurlDesc>
 </LanguageData>

@@ -48,4 +48,6 @@
   <MSKF_GuardDesc>Choose a new allied pawn to follow and defend. Combat skills require Auto skills.</MSKF_GuardDesc>
   <MSKF_Unguard>End guard duty</MSKF_Unguard>
   <MSKF_Lost>Guard duty stopped. No accessible position.</MSKF_Lost>
+  <MSKF_Hurl>Grab and hurl</MSKF_Hurl>
+  <MSKF_HurlDesc>Pick an adjacent smaller enemy, then a clear landing cell within {0} cells of it. Impact {1}, cooldown {2} ticks. Dodge and size resist.</MSKF_HurlDesc>
 </LanguageData>

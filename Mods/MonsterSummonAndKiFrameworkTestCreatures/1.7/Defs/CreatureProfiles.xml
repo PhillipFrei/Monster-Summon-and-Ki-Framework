@@ -6,7 +6,7 @@
     <race>MSKF_TestGolem</race>
     <scanRange>25</scanRange><guardRange>10</guardRange>
     <fortressFactor>0.70</fortressFactor>
-    <activeSkills><li>MSKF_Roll</li><li>MSKF_Quake</li><li>MSKF_Throw</li><li>MSKF_Repair</li></activeSkills>
+    <activeSkills><li>MSKF_Roll</li><li>MSKF_Quake</li><li>MSKF_Throw</li><li>MSKF_Repair</li><li>MSKF_Hurl</li></activeSkills>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>3</collisionLength>
     <independentPlayerControl>true</independentPlayerControl>

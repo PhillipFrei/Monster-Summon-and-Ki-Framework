@@ -15,7 +15,7 @@ internal static class ActivePackage
         var profiles=Read(Path.Combine(root,"CreatureProfiles.xml")).Elements().ToArray();
         var profile=profiles.Single(p=>p.Element("activeSkills")!=null);
         var rules=profile.Element("partAbilityRules").Elements().Select(r=>(string)r.Element("id")).ToHashSet();
-        if((string)profile.Element("race")!="MSKF_TestGolem"||skills.Count!=4||
+        if((string)profile.Element("race")!="MSKF_TestGolem"||skills.Count!=5||
            !profile.Element("activeSkills").Elements().Select(x=>x.Value).SequenceEqual(skills.Keys)||
            (string)Read(Path.Combine(root,"TestGolem.xml")).Element("ThingDef").Element("thingClass")!="MSKF.ActivePawn")
            throw new Exception("Invalid active profile or opt-in");
