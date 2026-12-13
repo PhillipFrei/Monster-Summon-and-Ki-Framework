@@ -16,10 +16,53 @@ namespace MSKF
         public int bodyPartIndex;
     }
 
+    // AP29: Framework identity is separate from native RaceProperties.
+    // These are declarative policies; non-native policies must not be used as
+    // proof that native need/health/age behaviour has already been replaced.
+    public enum CreatureNature { Biological, Magical, Mechanical, Undead }
+    public enum CreatureNutrition { Native, None, Food }
+    public enum CreatureEnergy { Native, None, Custom }
+    public enum CreatureHealing { Native, None, Biological, Repair, Magical }
+    public enum CreatureAging { Native, None, Biological }
+    public enum CreatureBleeding { Native, None, Biological }
+
+    public sealed class CreatureLifeProfile
+    {
+        public List<CreatureNature> natures = new List<CreatureNature>();
+        public CreatureNutrition nutrition = CreatureNutrition.Native;
+        public CreatureEnergy energy = CreatureEnergy.Native;
+        public CreatureHealing healing = CreatureHealing.Native;
+        public CreatureAging aging = CreatureAging.Native;
+        public CreatureBleeding bleeding = CreatureBleeding.Native;
+
+        public bool HasNature(CreatureNature nature) => natures != null && natures.Contains(nature);
+
+        internal IEnumerable<string> ConfigErrors()
+        {
+            if (natures == null || natures.Count == 0)
+                yield return "life profile requires at least one creature nature.";
+            else
+            {
+                var seen = new HashSet<CreatureNature>();
+                foreach (var nature in natures)
+                    if (!Enum.IsDefined(typeof(CreatureNature), nature) || !seen.Add(nature))
+                        yield return "invalid or duplicate creature nature: " + nature;
+            }
+            if (!Enum.IsDefined(typeof(CreatureNutrition), nutrition) ||
+                !Enum.IsDefined(typeof(CreatureEnergy), energy) ||
+                !Enum.IsDefined(typeof(CreatureHealing), healing) ||
+                !Enum.IsDefined(typeof(CreatureAging), aging) ||
+                !Enum.IsDefined(typeof(CreatureBleeding), bleeding))
+                yield return "invalid life policy.";
+        }
+    }
+
     // Optional race binding; experimental features are explicit opt-ins.
     public sealed class CreatureProfileDef : Def
     {
         public ThingDef race;
+        // Null preserves legacy/native semantics. Resistances remain independent in damageResistances.
+        public CreatureLifeProfile life;
         public float drawWidth = 1f;
         public float drawHeight = 1f;
         public int collisionWidth = 1;
@@ -52,6 +95,8 @@ namespace MSKF
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (var error in base.ConfigErrors()) yield return error;
+            if (life != null)
+                foreach (var error in life.ConfigErrors()) yield return error;
             if(!Positive(fortressFactor)||fortressFactor>1)yield return "Invalid fortress damage factor";
             if (!Positive(drawWidth) || !Positive(drawHeight))
                 yield return "draw dimensions must be finite and positive.";
