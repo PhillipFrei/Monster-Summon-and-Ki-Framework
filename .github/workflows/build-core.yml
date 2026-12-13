@@ -95,33 +95,33 @@ jobs:
             if ($file.Extension -eq '.xml') { [xml]$doc = Get-Content $file.FullName -Raw }
             elseif ($file.Extension -ne '.png' -and $file.Name -ne 'MSKF.Core.dll') { throw "Unexpected file $file" }
           }
-          $version = '0.0.1-alpha.15'
+          $version = '0.0.1-alpha.16.0.1'
           foreach ($mod in Get-ChildItem dist -Directory) {
             [xml]$meta = Get-Content "$($mod.FullName)/About/About.xml" -Raw
             if ($meta.ModMetaData.modVersion -ne $version) { throw 'Version drift' }
           }
           $dll = Get-Item "$core/1.7/Assemblies/MSKF.Core.dll"
           if ($dll.VersionInfo.ProductVersion -notlike "$version*") { throw 'Assembly version drift' }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.15.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.16.0.1.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.15
-          path: dist/MSKF_0.0.1-alpha.15.zip
+          name: MSKF-0.0.1-alpha.16.0.1
+          path: dist/MSKF_0.0.1-alpha.16.0.1.zip
           if-no-files-found: error
 
       - name: Verify the downloaded installer
         uses: actions/download-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.15
+          name: MSKF-0.0.1-alpha.16.0.1
           path: checked
       - name: Check installer hash and export the requested release
         shell: pwsh
         run: |
-          $zip = 'MSKF_0.0.1-alpha.15.zip'
+          $zip = 'MSKF_0.0.1-alpha.16.0.1.zip'
           $digest = (Get-FileHash "checked/$zip").Hash
           if ((Get-FileHash "dist/$zip").Hash -ne $digest) { throw 'Artifact mismatch' }
           Write-Host "MSKF-SHA256 $digest"
-          if ($env:GITHUB_REF_NAME -eq 'dev/alpha15-active-abilities' -and (git log -1 --format=%s) -match 'AP18.*delivery') {
+          if ($env:GITHUB_REF_NAME -eq 'dev/alpha16-integrated' -and (git log -1 --format=%s) -match 'AP28.*delivery') {
             # Transport the verified mod ZIP through the text-only Actions reader.
             $encoded = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path "checked/$zip").Path))
             for ($n=0; $n -lt $encoded.Length; $n+=2048) {

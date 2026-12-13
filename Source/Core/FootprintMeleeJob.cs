@@ -134,11 +134,21 @@ namespace MSKF
                 if (now < retryAt) return;
                 if (travelling)
                 {
-                    if (pawn.Position == expected) { travelling = false; index++; }
-                    else
+                    if (pawn.Position==expected)
                     {
-                        if (target.Position != targetAt || !pawn.pather.Moving || now >= deadline)
-                        { pawn.pather.StopDead(); Replan("target moved or step stopped"); }
+                        failures=0;
+                        index++;
+                        deadline=now+600;
+                        if(index==route.Count) travelling=false;
+                        else expected=Cell(route[index],pawn.Map.Size.x);
+                    }
+                    if(travelling)
+                    {
+                        if(!pawn.pather.Moving||now>=deadline||target.Position!=targetAt)
+                        {
+                            pawn.pather.StopDead();
+                            Replan("route changed");
+                        }
                         return;
                     }
                 }
@@ -179,11 +189,15 @@ namespace MSKF
                 { Replan("next step blocked"); return; }
                 if (pawn.stances.FullBodyBusy) return;
                 expected=next; travelling=true; deadline=now+600;
-                pawn.pather.StartPath(next,PathEndMode.OnCell);
+                if(!PlannedWalk.Begin(pawn,route,width))
+                {
+                    pawn.pather.StopDead();
+                    Replan("native path refused");
+                }
             }
             catch (Exception ex)
             {
-                Log.Error("[MSKF] Footprint melee aborted: " + ex);
+                pawn.pather.StopDead(); Log.Error("[MSKF] Footprint melee aborted: " + ex);
                 EndJobWith(JobCondition.Errored);
             }
         }

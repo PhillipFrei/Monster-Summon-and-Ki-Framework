@@ -88,17 +88,20 @@ namespace MSKF
                 { EndJobWith(JobCondition.Incompletable); return; }
                 if (travelling)
                 {
-                    if (pawn.Position == expected)
+                    if (pawn.Position==expected)
                     {
-                        travelling = false;
+                        failures=0;
                         index++;
+                        deadline=now+600;
+                        if(index==route.Count) travelling=false;
+                        else expected=Cell(route[index],pawn.Map.Size.x);
                     }
-                    else
+                    if(travelling)
                     {
-                        if (!pawn.pather.Moving || now >= deadline)
+                        if(!pawn.pather.Moving||now>=deadline)
                         {
                             pawn.pather.StopDead();
-                            Invalidate("step did not complete");
+                            Invalidate("route changed");
                         }
                         return;
                     }
@@ -134,11 +137,15 @@ namespace MSKF
                 expected = next;
                 travelling = true;
                 deadline = now + 600;
-                pawn.pather.StartPath(next, PathEndMode.OnCell);
+                if(!PlannedWalk.Begin(pawn,route,width))
+                {
+                    pawn.pather.StopDead();
+                    Invalidate("native path refused");
+                }
             }
             catch (Exception ex)
             {
-                Log.Error("[MSKF] Footprint route aborted: " + ex);
+                pawn.pather.StopDead(); Log.Error("[MSKF] Footprint route aborted: " + ex);
                 EndJobWith(JobCondition.Errored);
             }
         }

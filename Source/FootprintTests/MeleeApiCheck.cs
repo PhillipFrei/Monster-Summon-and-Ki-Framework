@@ -47,6 +47,9 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
         CheckMethod(md,provider,"Pawn","Notify_Teleported",false,"Void","Boolean","Boolean");
         CheckMethod(md,provider,"Thing","set_Position",false,"Void","Verse.IntVec3");
         CheckMethod(md,provider,"Pawn","DynamicDrawPhaseAt",false,"Void","Verse.DrawPhase","UnityEngine.Vector3","Boolean");
+        CheckMethod(md,provider,"Pawn_PathFollower","SetupMoveIntoNextCell",false,"Void");
+        CheckMethod(md,provider,"PawnPath","BacktrackNode",false,"Boolean");
+        CheckMethod(md,provider,"PawnPath","AddNode",false,"Void","Verse.IntVec3");
         CheckMethod(md,provider,"Pawn_PathFollower","TryEnterNextPathCell",false,"Void");
         CheckField(md,provider,"Pawn_PathFollower","pawn","Verse.Pawn");
         CheckField(md,provider,"Pawn_PathFollower","nextCell","Verse.IntVec3");
