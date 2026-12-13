@@ -76,7 +76,7 @@ namespace MSKF
             if(d.effect==ActiveEffect.Throw)return !target.HasThing&&diff!=IntVec3.Zero&&
                 !p.Position.Roofed(p.Map)&&!target.Cell.Roofed(p.Map)&&GenSight.LineOfSight(p.Position,target.Cell,p.Map,true);
             var state=p.Map.GetComponent<FootprintCollision>();
-            return !target.HasThing&&diff!=IntVec3.Zero&&state.RadiusFor(p)==1&&state.CanOccupy(p,p.Position)
+            return !target.HasThing&&diff!=IntVec3.Zero&&state.Active&&state.RadiusFor(p)==1&&!ActiveJob.RollBlocked(p,p.Position,p.Position)
                 &&CellRect.CenteredOn(target.Cell,1).Cells.All(c=>c.InBounds(p.Map));
         }
 
@@ -128,7 +128,7 @@ namespace MSKF
             foreach(var step in ActiveMath.Line(delta.x,delta.z))
             {
                 var cell=p.Position+new IntVec3(step.x,0,step.z);
-                if(!blocked&&!state.CanStep(p,last,cell)){contact=cell;blocked=true;}
+                if(!blocked&&ActiveJob.RollBlocked(p,last,cell)){contact=cell;blocked=true;}
                 foreach(var c in ActiveJob.Sweep(last,cell))cells.Add(c);
                 last=cell;
             }

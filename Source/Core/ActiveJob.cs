@@ -128,35 +128,70 @@ namespace MSKF
             foreach(var s in ActiveMath.Sweep(a.x,a.z,b.x-a.x,b.z-a.z,1))yield return new IntVec3(s.x,0,s.z);
         }
 
+        // Roll-specific sweep: ordinary pawns are contacts, not solid obstacles.
+        // Never relax the shared footprint collision gate for ordinary movement.
+        internal static bool Solid(Thing t)
+        {
+            if(t is Pawn)return false;
+            if(t is Building_Door door)return !door.Open;
+            return t.def.passability==Traversability.Impassable||
+                (t is Building&&t.def.size.x*t.def.size.z>1&&t.def.passability!=Traversability.Standable);
+        }
+
+        internal static bool TerrainBlocked(Map m,IntVec3 c)=>
+            !c.InBounds(m)||c.GetTerrain(m).passability==Traversability.Impassable;
+
+        internal static bool RollBlocked(Pawn p,IntVec3 from,IntVec3 to)
+        {
+            var m=p.Map;var state=m.GetComponent<FootprintCollision>();
+            var cells=Sweep(from,to).ToArray();
+            return cells.Any(c=>TerrainBlocked(m,c))||
+                cells.Any(c=>c.GetThingList(m).Any(t=>t!=p&&Solid(t)))||
+                Contacts(m,cells,p).OfType<Pawn>().Any(v=>state.RadiusFor(v)>0);
+        }
+
         private bool Step(IntVec3 next)
         {
             var state=map.GetComponent<FootprintCollision>();
-            if(!Live()||!state.CanOccupy(pawn,expected))return false;
+            if(!Live()||!state.Active||state.RadiusFor(pawn)!=1)return false;
             var cells=Sweep(expected,next).ToArray();
-            if(cells.Any(c=>!c.InBounds(map)||c.GetTerrain(map).passability==Traversability.Impassable))return false;
-            var contacts=Contacts(map,cells,pawn).OrderBy(t=>t is Pawn).ThenBy(t=>t.thingIDNumber).ToArray();
-            foreach(var t in contacts)
+            if(cells.Any(c=>TerrainBlocked(map,c)))return false;
+            var contacts=Contacts(map,cells,pawn).OrderBy(t=>t.thingIDNumber).ToArray();
+            // Always stop at a solid structure, even when the impact destroys it.
+            var walls=cells.SelectMany(c=>c.GetThingList(map)).Where(t=>t!=pawn&&Solid(t))
+                .Distinct().OrderBy(t=>t.thingIDNumber).ToArray();
+            if(walls.Length>0)
+            {
+                foreach(var t in walls)
+                {
+                    if(!Live())break;
+                    if(t.Spawned&&t.Map==map&&t is Building&&t.def.destroyable&&t.def.useHitPoints&&
+                        skill.buildingDamage>0&&ActiveMath.First(hits,t.thingIDNumber))
+                    {
+                        var result=t.TakeDamage(new DamageInfo(DamageDefOf.Blunt,skill.buildingDamage,skill.penetration,-1,pawn));
+                        Log.Message($"[MSKF] roll wall #{t.thingIDNumber} dealt={result.totalDamageDealt}");
+                    }
+                }
+                return false;
+            }
+            // Other opted-in multi-cell creatures retain physical footprint protection.
+            // Single-cell humans, animals and mechs never hard-stop this special move.
+            if(contacts.OfType<Pawn>().Any(v=>state.RadiusFor(v)>0))return false;
+            foreach(var v in contacts.OfType<Pawn>())
             {
                 if(!Live())return false;
-                if(!t.Spawned||t.Map!=map)continue;
-                var victim=t as Pawn;
-                if(victim!=null&&victim.Downed)continue;
-                if(victim==null&&(t is Building_Door door?door.Open:t.def.passability!=Traversability.Impassable))continue;
-                if(!Allowed(pawn,t,skill))return false;
-                int damage=victim==null?skill.buildingDamage:skill.damage;
-                if(damage<=0||!ActiveMath.First(hits,t.thingIDNumber))return false;
-                var result=t.TakeDamage(new DamageInfo(DamageDefOf.Blunt,damage,skill.penetration,-1,pawn));
-                Log.Message($"[MSKF] roll #{t.thingIDNumber} dealt={result.totalDamageDealt}");
-                if(!Live())return false;
-                if(t.Spawned&&t.Map==map)
+                if(!v.Spawned||v.Map!=map||v.Dead)continue;
+                if((v.HostileTo(pawn)||skill.friendlyFire)&&skill.damage>0&&ActiveMath.First(hits,v.thingIDNumber))
                 {
-                    if(victim==null)return false;
-                    if(!victim.Downed&&!Push(victim,next,state))return false;
+                    var result=v.TakeDamage(new DamageInfo(DamageDefOf.Blunt,skill.damage,skill.penetration,-1,pawn));
+                    Log.Message($"[MSKF] roll pawn #{v.thingIDNumber} dealt={result.totalDamageDealt}");
                 }
+                if(!Live())return false;
+                // Displacement is best effort. If no legal side cell exists, roll over
+                // the pawn without forcing it into a wall or stopping the roller.
+                if(v.Spawned&&v.Map==map&&!v.Dead&&!v.Downed)Push(v,next,state);
             }
-            if(!Live()||!state.CanStep(pawn,expected,next)||!state.CanOccupy(pawn,next))return false;
-            // 1.7 Position re-registers the region, cover and thing grids. Reset the path
-            // and drawer without interrupting this job, only after both sweep checks.
+            if(!Live()||RollBlocked(pawn,expected,next))return false;
             pawn.Position=expected=next;
             pawn.Notify_Teleported(false,true);
             return true;
@@ -164,11 +199,11 @@ namespace MSKF
 
         private bool Push(Pawn v,IntVec3 next,FootprintCollision state)
         {
-            if(state.RadiusFor(v)!=0||!v.HostileTo(pawn)||v.Dead||v.InBed()||v.CurJob?.def==JobDefOf.LayDown)return false;
+            if(state.RadiusFor(v)!=0||v.Dead||v.InBed()||v.CurJob?.def==JobDefOf.LayDown)return false;
             var delta=next-expected;
             var side=new IntVec3(-delta.z,0,delta.x);
             var dirs=delta.x!=0&&delta.z!=0
-                ?new[]{new IntVec3(delta.x,0,0),new IntVec3(0,0,delta.z)}
+                ?new[]{new IntVec3(-delta.x,0,0),new IntVec3(0,0,-delta.z),new IntVec3(delta.x,0,0),new IntVec3(0,0,delta.z)}
                 :new[]{side,side * -1,delta};
             foreach(var dir in dirs)
             {
@@ -180,7 +215,7 @@ namespace MSKF
                     if(!at.InBounds(map)||!at.Standable(map)||at.GetFirstPawn(map)!=null||
                         at.GetEdifice(map)!=null||at.GetDangerFor(v,map)!=Danger.None||state.Registered().Any(other=>other!=pawn&&state.RadiusFor(other)>0&&CellRect.CenteredOn(other.Position,state.RadiusFor(other)).Contains(at)))break;
                     if(Sweep(expected,next).Contains(at))continue;
-                    v.Position=at;v.Notify_Teleported();return true;
+                    v.pather.StopDead();v.Position=at;v.Notify_Teleported();return true;
                 }
             }
             return false;
