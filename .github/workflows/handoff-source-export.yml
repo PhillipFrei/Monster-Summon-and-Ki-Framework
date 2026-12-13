@@ -1,0 +1,28 @@
+name: Handoff source export
+on:
+  push:
+    branches: [handoff/alpha16.1-source-export]
+    paths: ['.github/workflows/handoff-source-export.yml']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Export pinned source and manifest
+        run: |
+          set -eu
+          commit=316f5023375d03dd7aab1ca33d1ec294b33be74e
+          mkdir -p handoff
+          git archive --format=zip --prefix=Source_Alpha16.1/ "$commit" > handoff/MSKF_Source_Alpha16.1.zip
+          git ls-tree -r "$commit" > handoff/GIT_TREE_Alpha16.1.txt
+          git show -s --format=fuller "$commit" > handoff/COMMIT_Alpha16.1.txt
+          (cd handoff && sha256sum MSKF_Source_Alpha16.1.zip GIT_TREE_Alpha16.1.txt COMMIT_Alpha16.1.txt > SHA256.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MSKF-Alpha16.1-Source-Export
+          path: handoff/
+          if-no-files-found: error
