@@ -1,0 +1,27 @@
+name: Export exact Alpha 14.7 source for private handover
+on:
+  push:
+    branches: ['handover/alpha14.7-source-export']
+    paths: ['.github/workflows/handover-alpha14.7.yml']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cc595b137f50cf9cbb48379fdb5f8aadbc0bff07'
+      - name: Export pinned source
+        run: |
+          test "$(git rev-parse HEAD)" = "cc595b137f50cf9cbb48379fdb5f8aadbc0bff07"
+          mkdir -p export
+          git archive --format=zip --output=export/MSKF_Source_alpha14.7.zip HEAD
+          git ls-tree -r HEAD > export/MSKF_Source_alpha14.7_tree.txt
+          git rev-parse HEAD > export/COMMIT.txt
+          sha256sum export/MSKF_Source_alpha14.7.zip > export/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MSKF-alpha14.7-source-export
+          path: export/
+          if-no-files-found: error
