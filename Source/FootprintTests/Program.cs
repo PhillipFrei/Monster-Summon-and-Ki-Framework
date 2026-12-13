@@ -13,3 +13,5 @@ GolemAnatomyTests.Run(args[1]);
 PartAbilityTests.Run(args[1]);
 ProtectionTests.Run(args[1]);
 SuppressionTests.Run(args[1]);
+
+ActiveTests.Run();

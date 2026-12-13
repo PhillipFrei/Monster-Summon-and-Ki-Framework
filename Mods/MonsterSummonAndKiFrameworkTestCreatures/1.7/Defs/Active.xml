@@ -1,0 +1,9 @@
+<Defs>
+  <JobDef><defName>MSKF_RollJob</defName><driverClass>MSKF.ActiveJob</driverClass><reportString>rolling.</reportString></JobDef>
+  <MSKF.ActiveDef>
+    <defName>MSKF_Roll</defName><job>MSKF_RollJob</job><effect>Roll</effect>
+    <rule>groundMove</rule><category>Movement</category><icon>MSKF/Creatures/Golem/Golem_south</icon>
+    <range>25</range><speed>12</speed><damage>50</damage><buildingDamage>100</buildingDamage>
+    <push>3</push><cooldown>1200</cooldown><warmup>15</warmup>
+  </MSKF.ActiveDef>
+</Defs>

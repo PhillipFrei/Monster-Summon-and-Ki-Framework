@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <ThingDef ParentName="BaseMechanoidWalker">
+    <thingClass>MSKF.ActivePawn</thingClass>
     <defName>MSKF_TestGolem</defName>
     <label>MSKF test golem</label>
     <description>Temporary mechanical test creature. Uses custom Runenwaechter art and a provisional stone body with native health records. Not the finished stone golem.</description>

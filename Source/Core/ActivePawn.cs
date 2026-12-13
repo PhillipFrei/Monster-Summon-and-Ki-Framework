@@ -1,0 +1,56 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Verse;
+
+namespace MSKF
+{
+    // Only races explicitly opting into this pawn class replace their own draw phases.
+    public class ActivePawn : Pawn
+    {
+        internal Dictionary<string,long> until=new Dictionary<string,long>();
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Collections.Look(ref until,"mskfCooldownV1",LookMode.Value,LookMode.Value);
+            if(until==null)until=new Dictionary<string,long>();
+        }
+
+        private static Material sphere;
+        private static Material Sphere()
+        {
+            if(sphere!=null)return sphere;
+            const int n=256;
+            var tex=new Texture2D(n,n,TextureFormat.RGBA32,false);
+            var pixels=new Color[n*n];
+            for(int y=0;y<n;y++)
+            for(int x=0;x<n;x++)
+            {
+                float u=(x+.5f)/128-1,v=(y+.5f)/128-1,r=Mathf.Sqrt(u*u+v*v);
+                if(r>.99f)continue;
+                float a=Mathf.Atan2(v,u),s=Mathf.Sqrt(1-r*r);
+                float bevel=Mathf.Min(Mathf.Abs(r-.43f),Mathf.Abs(r-.79f));
+                if(r>.43f)bevel=Mathf.Min(bevel,Mathf.Abs(Mathf.Sin(a*4+(r>.79f?1.57f:0)))*.16f);
+                float light=.25f+.5f*s+.24f*(v-u)+.06f*Mathf.Cos(Mathf.Floor(a*4/Mathf.PI)*13);
+                Color stone=new Color(.49f,.45f,.59f)*light;
+                if(bevel<.022f||r>.94f)stone=new Color(.09f,.06f,.15f);
+                else if(bevel<.043f)stone*=1.35f;
+                float rune=Mathf.Abs(Mathf.Abs(u)+Mathf.Abs(v)-.28f);
+                if(rune<.035f||r<.094f||(r>.51f&&r<.71f&&Mathf.Abs(Mathf.Cos(4*a))<.17f))
+                    stone=new Color(.85f,.47f,1);
+                stone.a=Mathf.Clamp01((.99f-r)*128);
+                pixels[y*n+x]=stone;
+            }
+            tex.SetPixels(pixels);tex.Apply(false);
+            return sphere=MaterialPool.MatFrom(tex,ShaderDatabase.Transparent,Color.white);
+        }
+
+        public override void DynamicDrawPhaseAt(DrawPhase phase,Vector3 drawLoc,bool flip=false)
+        {
+            if(!(jobs?.curDriver is ActiveJob driver)||!driver.rolling||Dead||Downed)
+            { base.DynamicDrawPhaseAt(phase,drawLoc,flip);return; }
+            if(phase==DrawPhase.Draw)
+                Graphics.DrawMesh(MeshPool.plane10,Matrix4x4.TRS(drawLoc,Quaternion.AngleAxis(driver.angle,Vector3.up),
+                    new Vector3(3,1,3)),Sphere(),0);
+        }
+    }
+}

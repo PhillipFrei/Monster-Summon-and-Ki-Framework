@@ -19,4 +19,11 @@
   <MSKF_AuraBlocked>MSKF: suppression aura – {0} ({1})</MSKF_AuraBlocked>
   <MSKF_HitZones>Hit zones</MSKF_HitZones>
   <MSKF_HitZonesDesc>Show hit zones, footprint and facing of the selected owned creature. Display only; does not change hit resolution.</MSKF_HitZonesDesc>
+  <MSKF_Roll>Overrun</MSKF_Roll>
+  <MSKF_RollDesc>Roll up to {0} cells in a three-cell lane. Blunt damage {1}, obstacles {3}. Yellow indicates contact. Cooldown {2} ticks.</MSKF_RollDesc>
+  <MSKF_NoControl>Requires a drafted, operational creature with active control and suppression hooks.</MSKF_NoControl>
+  <MSKF_Channel>Already performing an action.</MSKF_Channel>
+  <MSKF_Wait>Ready in {0} ticks.</MSKF_Wait>
+  <MSKF_Parts>Required body parts are missing or damaged.</MSKF_Parts>
+  <MSKF_Suppressed>Blocked by suppression.</MSKF_Suppressed>
 </LanguageData>

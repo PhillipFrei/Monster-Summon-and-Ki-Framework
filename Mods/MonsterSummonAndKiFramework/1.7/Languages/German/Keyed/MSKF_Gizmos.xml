@@ -19,4 +19,11 @@
   <MSKF_AuraBlocked>MSKF: Unterdrückungsaura – {0} ({1})</MSKF_AuraBlocked>
   <MSKF_HitZones>Trefferzonen</MSKF_HitZones>
   <MSKF_HitZonesDesc>Zeigt Trefferzonen, Kollisionsfläche und Blickrichtung der ausgewählten eigenen Kreatur. Nur Anzeige; verändert keine Treffer.</MSKF_HitZonesDesc>
+  <MSKF_Roll>Überroller</MSKF_Roll>
+  <MSKF_RollDesc>Bis zu {0} Felder weit auf drei Feldern Breite rollen. Stumpfer Schaden {1}, Hindernisse {3}. Gelb zeigt Kontakt an. Abklingzeit {2} Ticks.</MSKF_RollDesc>
+  <MSKF_NoControl>Erfordert eine eingezogene, einsatzfähige Kreatur mit aktiver Steuerung und Unterdrückungsprüfung.</MSKF_NoControl>
+  <MSKF_Channel>Bereits beschäftigt.</MSKF_Channel>
+  <MSKF_Wait>Bereit in {0} Ticks.</MSKF_Wait>
+  <MSKF_Parts>Benötigte Körperteile fehlen oder sind beschädigt.</MSKF_Parts>
+  <MSKF_Suppressed>Durch Unterdrückung gesperrt.</MSKF_Suppressed>
 </LanguageData>

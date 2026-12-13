@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace MSKF
+{
+    public enum ActiveEffect { Roll }
+    public sealed class ActiveDef : Def
+    {
+        public JobDef job;
+        public ActiveEffect effect;
+        public string rule,alternateRule,icon,category="NativeSpecial";
+        public int range,speed,damage,buildingDamage,push,cooldown,warmup;
+        public float penetration=.2f;
+        public bool friendlyFire;
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach(var error in base.ConfigErrors())yield return error;
+            if(job?.driverClass!=typeof(ActiveJob)||string.IsNullOrEmpty(rule)||string.IsNullOrEmpty(icon)||
+                (category!="Movement"&&category!="NativeSpecial")||range<0||range>60||cooldown<1||warmup<0||
+                damage<0||buildingDamage<0||push<0||push>3||!float.IsFinite(penetration)||penetration<0||
+                (effect==ActiveEffect.Roll&&(speed<=0||range<1)))
+                yield return "Invalid active skill configuration: "+defName;
+        }
+    }
+
+    public static class ActiveOrders
+    {
+        internal static long Now=>Find.TickManager.TicksGame;
+        internal static string Gate(Pawn p,ActiveDef d,ActiveJob running=null)
+        {
+            if(!(p is ActivePawn a)||!CreatureGizmos.TryProfile(p,out var profile)||d==null||
+                !profile.activeSkills.Contains(d)||!IndependentPlayerControl.CanIssueOrders(p)||!p.Drafted||
+                p.stances.stunner.Stunned||!SuppressionNativeHooks.IsReady||p.Map==null)
+                return "MSKF_NoControl".Translate();
+            if(running==null)
+            {
+                if(p.jobs.curDriver is ActiveJob||p.stances.FullBodyBusy)return "MSKF_Channel".Translate();
+                if(a.until.TryGetValue(d.defName,out long end)&&end>Now)
+                    return "MSKF_Wait".Translate((int)ActiveMath.Remaining(end,Now));
+            }
+            else if(p.jobs.curDriver!=running)return "MSKF_Channel".Translate();
+            if(PartAbilityRules.Evaluate(p,profile,d.rule,out _)!=PartAbilityStatus.Available&&
+                (d.alternateRule==null||PartAbilityRules.Evaluate(p,profile,d.alternateRule,out _)!=PartAbilityStatus.Available))
+                return "MSKF_Parts".Translate();
+            if(SuppressionAura.IsSuppressed(p,d.category,out _))return "MSKF_Suppressed".Translate();
+            return null;
+        }
+
+        internal static bool Valid(Pawn p,ActiveDef d,LocalTargetInfo target)
+        {
+            if(!target.IsValid||!target.Cell.InBounds(p.Map))return false;
+            var diff=target.Cell-p.Position;
+            if(!ActiveMath.Within(diff.x,diff.z,d.range))return false;
+            var state=p.Map.GetComponent<FootprintCollision>();
+            return !target.HasThing&&diff!=IntVec3.Zero&&state.RadiusFor(p)==1&&state.CanOccupy(p,p.Position)
+                &&CellRect.CenteredOn(target.Cell,1).Cells.All(c=>c.InBounds(p.Map));
+        }
+
+        public static bool Order(Pawn p,ActiveDef d,LocalTargetInfo target)
+        {
+            if(Gate(p,d)!=null||!Valid(p,d,target))return false;
+            return p.jobs.TryTakeOrderedJob(JobMaker.MakeJob(d.job,target),JobTag.Misc,false);
+        }
+
+        internal static IEnumerable<Gizmo> Commands(Pawn p,CreatureProfileDef profile)
+        {
+            if(Find.Selector.NumSelected!=1)yield break;
+            foreach(var d in profile.activeSkills)
+            {
+                if(d==null||d.ConfigErrors().Any())continue;
+                string desc=(d.defName+"Desc").Translate(d.range,d.damage,d.cooldown,d.buildingDamage);
+                yield return CreatureGizmos.Action(d.defName.Translate(),desc,d.icon,()=>{
+                    if(Gate(p,d)!=null)return;
+                    Find.Targeter.BeginTargeting(new TargetingParameters{canTargetLocations=true,canTargetPawns=false,
+                        canTargetBuildings=false,canTargetItems=false},x=>Order(p,d,x),
+                        x=>Preview(p,d,x),x=>p.Map==Find.CurrentMap&&Gate(p,d)==null&&Valid(p,d,x),p);
+                },Gate(p,d));
+            }
+        }
+
+        private static void Preview(Pawn p,ActiveDef d,LocalTargetInfo x)
+        {
+            if(!p.Spawned||p.Map!=Find.CurrentMap)return;
+            GenDraw.DrawRadiusRing(p.Position,d.range);
+            if(!x.IsValid||!x.Cell.InBounds(p.Map))return;
+            if(!Valid(p,d,x)){GenDraw.DrawFieldEdges(new List<IntVec3>{x.Cell},Color.red);return;}
+            var delta=x.Cell-p.Position;
+            var cells=new HashSet<IntVec3>();
+            var last=p.Position;
+            var state=p.Map.GetComponent<FootprintCollision>();
+            bool blocked=false;
+            foreach(var step in ActiveMath.Line(delta.x,delta.z))
+            {
+                var cell=p.Position+new IntVec3(step.x,0,step.z);
+                blocked|=!state.CanStep(p,last,cell);
+                foreach(var c in ActiveJob.Sweep(last,cell))cells.Add(c);
+                last=cell;
+            }
+            GenDraw.DrawFieldEdges(cells.ToList(),blocked?Color.yellow:Color.green);
+            GenDraw.DrawFieldEdges(new List<IntVec3>{x.Cell},Color.white);
+        }
+    }
+}

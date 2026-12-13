@@ -1,0 +1,35 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using MSKF;
+
+static class ActiveTests
+{
+    static void Check(bool ok){if(!ok)throw new Exception("Active skill invariant failed");}
+    public static void Run()
+    {
+        for(int x=-25;x<=25;x++)
+        for(int z=-25;z<=25;z++)
+        {
+            if(!ActiveMath.Within(x,z,25))continue;
+            int a=0,b=0;
+            foreach(var step in ActiveMath.Line(x,z))
+            {
+                int dx=step.x-a,dz=step.z-b;
+                Check(Math.Max(Math.Abs(dx),Math.Abs(dz))==1);
+                var sweep=ActiveMath.Sweep(a,b,dx,dz,1).ToHashSet();
+                Check(sweep.Count==(dx*dz==0?12:16));
+                Check(sweep.Contains((a+dx,b))&&sweep.Contains((a,b+dz)));
+                a=step.x;b=step.z;
+            }
+            Check((a,b)==(x,z));
+        }
+        Check(ActiveMath.Sweep(1,1,-1,0,1).Any(c=>c.x<0));
+        Check(!ActiveMath.Within(25,1,25));
+        var ids=new HashSet<int>();
+        Check(ActiveMath.First(ids,3)&&!ActiveMath.First(ids,3)&&ActiveMath.First(ids,4));
+        Check(ActiveMath.Remaining(1300,1299)==1&&ActiveMath.Remaining(1300,1300)==0);
+        Check(SuppressionMath.Blocks(SuppressionMode.AllSupported,"Movement"));
+        Console.WriteLine("Active sweep, bounds, ledger, suppression and tick checks PASS");
+    }
+}

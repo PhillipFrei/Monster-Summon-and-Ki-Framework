@@ -4,7 +4,7 @@
   <author>PhillipFrei</author>
   <packageId>phillipfrei.mskf.core</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <modVersion>0.0.1-alpha.14.7</modVersion>
+  <modVersion>0.0.1-alpha.15.0.1</modVersion>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>

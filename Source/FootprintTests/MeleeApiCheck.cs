@@ -39,6 +39,9 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
         if (ordered != 1) throw new Exception("Unsupported native ordered job API: " + ordered);
         CheckField(md,provider,"Pawn_JobTracker","pawn","Verse.Pawn");
         CheckField(md,provider,"Job","playerForced","Boolean");
+        CheckMethod(md,provider,"Pawn","Notify_Teleported",false,"Void","Boolean","Boolean");
+        CheckMethod(md,provider,"Thing","set_Position",false,"Void","Verse.IntVec3");
+        CheckMethod(md,provider,"Pawn","DynamicDrawPhaseAt",false,"Void","Verse.DrawPhase","UnityEngine.Vector3","Boolean");
         CheckMethod(md,provider,"Pawn_PathFollower","TryEnterNextPathCell",false,"Void");
         CheckField(md,provider,"Pawn_PathFollower","pawn","Verse.Pawn");
         CheckField(md,provider,"Pawn_PathFollower","nextCell","Verse.IntVec3");

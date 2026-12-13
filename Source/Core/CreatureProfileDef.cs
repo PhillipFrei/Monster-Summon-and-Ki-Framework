@@ -33,6 +33,7 @@ namespace MSKF
         public bool allowLowFlight;
         public bool allowHighFlight;
         public bool allowJump;
+        public List<ActiveDef> activeSkills = new List<ActiveDef>();
         public SuppressionAuraSpec suppressionAura;
         public List<string> suppressionImmuneCategories = new List<string>();
         public List<DamageResistanceSpec> damageResistances = new List<DamageResistanceSpec>();
