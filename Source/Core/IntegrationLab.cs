@@ -14,7 +14,7 @@ namespace MSKF
         private static void Setup()
         {
             var map=Find.CurrentMap;
-            if(!Prefs.DevMode||map==null||!map.IsPlayerHome||!ModsConfig.BiotechActive||
+            if(!Prefs.DevMode||map==null||!map.IsPlayerHome||
                 !IndependentPlayerControl.IsReady||!PlayerFootprintOrders.IsReady)return;
             var kind=DefDatabase<PawnKindDef>.GetNamedSilentFail("MSKF_TestGolem");
             var hostile=Find.FactionManager.AllFactionsListForReading.FirstOrDefault(x=>!x.Hidden&&!x.defeated&&
@@ -32,7 +32,7 @@ namespace MSKF
             Find.TickManager.Pause();
             for(int i=0;i<positions.Length;i++)
             {
-                var faction=i<2||i==5?Faction.OfPlayer:i==2&&Faction.OfMechanoids!=null?Faction.OfMechanoids:hostile;
+                var faction=i<2||i==5?Faction.OfPlayer:hostile;
                 var type=i<3?kind:i==5?PawnKindDefOf.Colonist:hostile.def.basicMemberKind;
                 var pawn=PawnGenerator.GeneratePawn(type,faction);
                 GenSpawn.Spawn(pawn,positions[i],map);

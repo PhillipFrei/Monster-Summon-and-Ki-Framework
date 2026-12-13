@@ -38,7 +38,7 @@
   <MSKF_Create>Summon guardian</MSKF_Create>
   <MSKF_CreateDesc>Choose a clear 3×3 area. Requires {0} granite blocks in one stockpile stack within {1} cells of the site. Duration {2} ticks.</MSKF_CreateDesc>
   <MSKF_CancelCreate>Cancel creation</MSKF_CancelCreate>
-  <MSKF_CreateUnavailable>Requires Biotech, player home and active mech control.</MSKF_CreateUnavailable>
+  <MSKF_CreateUnavailable>Requires a player home and active independent creature control.</MSKF_CreateUnavailable>
   <MSKF_NoStone>No available granite stack in a nearby stockpile.</MSKF_NoStone>
   <MSKF_CreateStopped>Creation cancelled. No charge.</MSKF_CreateStopped>
   <MSKF_Fortress>Fortress mode</MSKF_Fortress>
@@ -52,4 +52,11 @@
   <MSKF_HurlDesc>Pick an adjacent smaller enemy, then a clear landing cell within {0} cells of it. Impact {1}, cooldown {2} ticks. Dodge and size resist.</MSKF_HurlDesc>
   <MSKF_NoRepairMaterial>No eligible stockpile stack with {0} granite blocks within {1} cells.</MSKF_NoRepairMaterial>
   <MSKF_RepairOrderFailed>Self-reconstruction could not start.</MSKF_RepairOrderFailed>
+  <MSKF_IndependentDraft>Draft creature</MSKF_IndependentDraft>
+  <MSKF_IndependentDraftDesc>Toggle direct orders. No mechanitor required.</MSKF_IndependentDraftDesc>
+  <MSKF_IndependentMove>Move creature</MSKF_IndependentMove>
+  <MSKF_IndependentMoveDesc>Order a move to a map cell.</MSKF_IndependentMoveDesc>
+  <MSKF_IndependentAttack>Attack hostile</MSKF_IndependentAttack>
+  <MSKF_IndependentAttackDesc>Attack a standing hostile pawn.</MSKF_IndependentAttackDesc>
+  <MSKF_IndependentOrderFailed>Creature order rejected.</MSKF_IndependentOrderFailed>
 </LanguageData>

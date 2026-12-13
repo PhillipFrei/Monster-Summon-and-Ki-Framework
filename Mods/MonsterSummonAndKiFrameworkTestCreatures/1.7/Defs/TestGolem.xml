@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <ThingDef ParentName="BaseMechanoidWalker">
+  <ThingDef ParentName="BasePawn">
     <thingClass>MSKF.ActivePawn</thingClass>
     <defName>MSKF_TestGolem</defName>
     <label>MSKF test golem</label>
-    <description>Temporary mechanical test creature. Uses custom Runenwaechter art and a provisional stone body with native health records. Not the finished stone golem.</description>
+    <description>Temporary magical stone construct, not a mechanoid. Existing Runenwaechter art and native health records.</description>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <tradeability>None</tradeability>
     <statBases>
+      <MarketValue>1200</MarketValue>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <ToxicResistance>1</ToxicResistance>
+      <ToxicEnvironmentResistance>1</ToxicEnvironmentResistance>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>250</ComfyTemperatureMax>
+      <MeatAmount>0</MeatAmount>
       <MoveSpeed>2</MoveSpeed>
       <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
       <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
@@ -16,6 +26,19 @@
     </tools>
     <race>
       <body>MSKF_GolemBody</body>
+      <fleshType>MSKF_StoneConstruct</fleshType>
+      <intelligence>ToolUser</intelligence>
+      <foodType>None</foodType><needsRest>false</needsRest>
+      <hasGenders>false</hasGenders><lifeExpectancy>2500</lifeExpectancy>
+      <bleedRateFactor>0</bleedRateFactor>
+      <thinkTreeMain>MSKF_ConstructMain</thinkTreeMain>
+      <lifeStageAges>
+        <li><def>MSKF_ConstructAdult</def><minAge>0</minAge></li>
+        <li MayRequire="Ludeon.RimWorld.Biotech"><def>MSKF_ConstructAdult</def><minAge>100</minAge></li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
       <baseBodySize>2</baseBodySize>
       <baseHealthScale>2</baseHealthScale>
     </race>
@@ -34,4 +57,44 @@
       </li>
     </lifeStages>
   </PawnKindDef>
+  <FleshTypeDef>
+    <defName>MSKF_StoneConstruct</defName>
+    <corpseCategory>CorpsesAnimal</corpseCategory>
+    <damageEffecter>Damage_HitMechanoid</damageEffecter>
+    <isOrganic>false</isOrganic>
+    <genericWounds>
+      <li><texture>Things/Pawn/Wounds/WoundMechA</texture></li>
+      <li><texture>Things/Pawn/Wounds/WoundMechB</texture></li>
+      <li><texture>Things/Pawn/Wounds/WoundMechC</texture></li>
+    </genericWounds>
+  </FleshTypeDef>
+  <LifeStageDef>
+    <defName>MSKF_ConstructAdult</defName><label>fully formed construct</label>
+    <visible>false</visible><developmentalStage>Adult</developmentalStage>
+  </LifeStageDef>
+  <ThinkTreeDef>
+    <defName>MSKF_ConstructMain</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="ThinkNode_Subtree"><treeDef>Despawned</treeDef></li>
+        <li Class="ThinkNode_Subtree"><treeDef>Downed</treeDef></li>
+        <li Class="ThinkNode_QueuedJob"/>
+        <li Class="ThinkNode_ConditionalOfPlayerFaction">
+          <subNodes>
+            <li Class="ThinkNode_Tagger"><tagToGive>DraftedOrder</tagToGive>
+              <subNodes><li Class="JobGiver_Orders"/></subNodes>
+            </li>
+          </subNodes>
+        </li>
+        <li Class="ThinkNode_Subtree"><treeDef>LordDuty</treeDef></li>
+        <li Class="ThinkNode_ConditionalOfPlayerFaction"><invert>true</invert>
+          <subNodes><li Class="JobGiver_AIFightEnemies"><targetAcquireRadius>30</targetAcquireRadius><targetKeepRadius>35</targetKeepRadius></li></subNodes>
+        </li>
+        <li Class="ThinkNode_Tagger"><tagToGive>Idle</tagToGive>
+          <subNodes><li Class="JobGiver_WanderAnywhere"><maxDanger>Deadly</maxDanger></li></subNodes>
+        </li>
+        <li Class="JobGiver_IdleError"/>
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
 </Defs>

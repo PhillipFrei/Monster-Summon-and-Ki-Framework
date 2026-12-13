@@ -5,119 +5,134 @@ using System.Reflection;
 using HarmonyLib;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace MSKF
 {
-    // Native player orders/drafting only, no replacement of AI, pathfinding or damage.
-    // Mechanical prototype: Biotech's native colony mech classification is retained.
-    // No synthetic overseer/control group and no change to global mech bandwidth stats.
+    // Native orders and draft controller without impersonating a colonist or mech.
     internal static class IndependentPlayerControl
     {
-        private static readonly HashSet<ThingDef> races = new HashSet<ThingDef>();
-        private static bool installed;
-
-        internal static bool IsReady => installed;
+        private static readonly Dictionary<ThingDef, CreatureProfileDef> races = new Dictionary<ThingDef, CreatureProfileDef>();
+        internal static bool IsReady { get; private set; }
 
         internal static void Install(IEnumerable<CreatureProfileDef> profiles)
         {
-            if (installed) return;
+            if (IsReady) return;
             races.Clear();
             foreach (var group in profiles.Where(p => p.race != null).GroupBy(p => p.race))
             {
                 if (group.Count() != 1) continue;
                 var profile = group.Single();
-                if (profile.independentPlayerControl && !profile.ConfigErrors().Any())
-                    races.Add(profile.race);
+                if (profile.independentPlayerControl && !profile.ConfigErrors().Any() &&
+                    (profile.life == null || profile.life.UsesNativePolicies || CreatureLifePolicy.IsReady))
+                    races.Add(profile.race, profile);
             }
             if (races.Count == 0) return;
             var harmony = new Harmony(FrameworkMod.PackageId + ".independentcontrol");
             var patched = new List<MethodInfo>();
             try
             {
-                // Method signatures checked against the uploaded 1.7.5028 rev893 assembly.
-                var pawn = typeof(Pawn);
-                var mech = typeof(MechanitorUtility);
-                var draft = typeof(Pawn_DraftController);
-                var field = AccessTools.Field(draft, "pawn");
-                if (field == null || field.FieldType != pawn)
-                    throw new NotSupportedException("Unsupported native draft controller.");
-                Add(harmony, patched, pawn, "get_IsColonyMechPlayerControlled", Type.EmptyTypes, typeof(bool), false, nameof(AfterPlayerControlled));
-                Add(harmony, patched, mech, "IsColonyMechRequiringMechanitor", new[] { pawn }, typeof(bool), true, nameof(AfterRequiresMechanitor));
-                Add(harmony, patched, mech, "CanDraftMech", new[] { pawn }, typeof(AcceptanceReport), true, nameof(AfterCanDraft));
-                Add(harmony, patched, mech, "InMechanitorCommandRange", new[] { pawn, typeof(LocalTargetInfo) }, typeof(bool), true, nameof(AfterCommandRange));
-                Add(harmony, patched, draft, "get_ShowDraftGizmo", Type.EmptyTypes, typeof(bool), false, nameof(AfterShowDraft));
-                Add(harmony, patched, mech, "CanControlMech", new[] { pawn, pawn }, typeof(AcceptanceReport), true, nameof(AfterCanLink));
-                installed = true;
-                Log.Message("[MSKF] Independent player control installed: " + patched.Count + " scoped native hooks; opted-in races=" + races.Count);
+                Patch(harmony, patched, typeof(Pawn), "get_IsPlayerControlled", Type.EmptyTypes,
+                    typeof(bool), false, null, nameof(AfterPlayerControlled));
+                Patch(harmony, patched, typeof(PawnComponentsUtility), "AddAndRemoveDynamicComponents",
+                    new[] { typeof(Pawn), typeof(bool) }, typeof(void), true, nameof(BeforeDynamic), nameof(AfterDynamic));
+                IsReady = true;
+                Log.Message("[MSKF] Independent non-mech player control installed: " + races.Count + " scoped races.");
             }
             catch (Exception ex)
             {
-                installed = false;
+                IsReady = false;
                 races.Clear();
-                foreach (var method in patched)
-                    harmony.Unpatch(method, HarmonyPatchType.All, harmony.Id);
-                Log.Error("[MSKF] Independent player control unavailable; native behaviour retained: " + ex);
+                foreach (var method in patched) harmony.Unpatch(method, HarmonyPatchType.All, harmony.Id);
+                Log.Error("[MSKF] Independent control unavailable; native behaviour retained: " + ex);
             }
         }
 
-        private static void Add(Harmony harmony, List<MethodInfo> patched, Type type,
-            string name, Type[] args, Type returnType, bool isStatic, string callback)
+        private static void Patch(Harmony harmony, List<MethodInfo> patched, Type type,
+            string name, Type[] args, Type returnType, bool isStatic, string prefix, string postfix)
         {
             var method = AccessTools.DeclaredMethod(type, name, args);
-            var hook = typeof(IndependentPlayerControl).GetMethod(callback, BindingFlags.Static | BindingFlags.NonPublic);
-            if (method == null || method.IsStatic != isStatic || method.ReturnType != returnType || hook == null)
+            if (method == null || method.IsStatic != isStatic || method.ReturnType != returnType)
                 throw new NotSupportedException("Unsupported native control API " + type.FullName + "." + name);
+            HarmonyMethod Hook(string callback) => callback == null ? null :
+                new HarmonyMethod(typeof(IndependentPlayerControl).GetMethod(callback, BindingFlags.Static | BindingFlags.NonPublic));
             patched.Add(method);
-            harmony.Patch(method, postfix: new HarmonyMethod(hook));
+            harmony.Patch(method, prefix: Hook(prefix), postfix: Hook(postfix));
         }
 
-        private static bool Eligible(Pawn pawn)
+        private static bool Own(Pawn pawn) =>
+            IsReady && pawn != null && !pawn.Dead && !pawn.Destroyed && pawn.RaceProps != null &&
+            !pawn.RaceProps.IsMechanoid && !pawn.RaceProps.Humanlike && races.ContainsKey(pawn.def) &&
+            Faction.OfPlayer != null && pawn.Faction == Faction.OfPlayer && pawn.HostFaction == null;
+
+        internal static bool CanIssueOrders(Pawn pawn) =>
+            Own(pawn) && pawn.Spawned && !pawn.Downed && !pawn.InMentalState && pawn.drafter != null;
+
+        // Native code clears the drafter on component recalculation. Preserve a loaded tracker.
+        private static void BeforeDynamic(Pawn __0, out Pawn_DraftController __state)
+        { __state = Own(__0) ? __0.drafter : null; }
+        private static void AfterDynamic(Pawn __0, Pawn_DraftController __state)
         {
-            return installed && pawn != null && !pawn.Dead && races.Contains(pawn.def) &&
-                pawn.Faction == Faction.OfPlayer && pawn.IsColonyMech;
+            if (Own(__0) && __0.Spawned)
+                __0.drafter = __state ?? __0.drafter ?? new Pawn_DraftController(__0);
         }
-
-        private static bool Independent(Pawn pawn)
-        {
-            // Existing genuine overseer relations are not removed or impersonated.
-            return Eligible(pawn) && MechanitorUtility.GetOverseer(pawn) == null;
-        }
-
-        internal static bool CanIssueOrders(Pawn pawn)
-        {
-            return Independent(pawn) && pawn.Spawned && !pawn.Downed &&
-                pawn.needs?.energy?.IsLowEnergySelfShutdown != true;
-        }
-
         private static void AfterPlayerControlled(Pawn __instance, ref bool __result)
+        { if (CanIssueOrders(__instance)) __result = true; }
+
+        private static bool Ready(Pawn pawn, Map map, bool requireDraft) =>
+            CanIssueOrders(pawn) && pawn.Map == map && map == Find.CurrentMap && (!requireDraft || pawn.Drafted);
+        private static bool LargeReady(Pawn pawn, CreatureProfileDef profile) =>
+            !profile.experimentalGroundCollision || PlayerFootprintOrders.IsReady && PlayerFootprintOrders.RadiusFor(pawn.def) > 0;
+        private static bool Allowed(Pawn pawn, CreatureProfileDef profile, string id)
         {
-            if (Independent(__instance) && __instance.Spawned) __result = true;
+            var result = PartAbilityRules.Evaluate(pawn, profile, id, out _);
+            return result == PartAbilityStatus.Available || result == PartAbilityStatus.NotConfigured;
         }
 
-        private static void AfterRequiresMechanitor(Pawn __0, ref bool __result)
+        internal static IEnumerable<Gizmo> Commands(Pawn pawn, CreatureProfileDef profile)
         {
-            if (Independent(__0)) __result = false;
+            if (!Own(pawn)) yield break;
+            var map = pawn.Map;
+            yield return CreatureGizmos.Toggle("MSKF_IndependentDraft".Translate(),
+                "MSKF_IndependentDraftDesc".Translate(), "UI/Commands/Draft",
+                () => pawn.Drafted, () =>
+                {
+                    if (Ready(pawn, map, false)) pawn.drafter.Drafted = !pawn.Drafted;
+                }, Ready(pawn, map, false) ? null : "MSKF_NoControl".Translate().ToString());
+            if (!pawn.Drafted || Find.Selector.NumSelected != 1) yield break;
+            bool available = Ready(pawn, map, true) && LargeReady(pawn, profile) &&
+                !(pawn is ActivePawn active && active.Anchored);
+            yield return CreatureGizmos.Action("MSKF_IndependentMove".Translate(),
+                "MSKF_IndependentMoveDesc".Translate(), "UI/Commands/ForbidOff",
+                () => Target(pawn, profile, map, false),
+                available && Allowed(pawn, profile, "groundMove") ? null : "MSKF_NoControl".Translate().ToString());
+            yield return CreatureGizmos.Action("MSKF_IndependentAttack".Translate(),
+                "MSKF_IndependentAttackDesc".Translate(), "UI/Commands/Attack",
+                () => Target(pawn, profile, map, true),
+                available && Allowed(pawn, profile, "melee") ? null : "MSKF_NoControl".Translate().ToString());
         }
 
-        private static void AfterCanDraft(Pawn __0, ref AcceptanceReport __result)
+        private static void Target(Pawn pawn, CreatureProfileDef profile, Map map, bool attack)
         {
-            if (CanIssueOrders(__0)) __result = true;
-        }
-
-        private static void AfterCommandRange(Pawn __0, LocalTargetInfo __1, ref bool __result)
-        {
-            if (CanIssueOrders(__0) && __1.IsValid && __1.Cell.InBounds(__0.Map) &&
-                (!__1.HasThing || (__1.Thing.Spawned && __1.Thing.Map == __0.Map))) __result = true;
-        }
-
-        private static void AfterShowDraft(Pawn ___pawn, ref bool __result)
-        {
-            if (Independent(___pawn) && ___pawn.Spawned) __result = true;
-        }
-
-        private static void AfterCanLink(Pawn __1, ref AcceptanceReport __result)
-        {
-            if (Eligible(__1)) __result = (AcceptanceReport)"MSKF: independent creature; no mechanitor link required.";
+            bool Valid(LocalTargetInfo target) => Ready(pawn, map, true) && LargeReady(pawn, profile) &&
+                !(pawn is ActivePawn active && active.Anchored) &&
+                Allowed(pawn, profile, attack ? "melee" : "groundMove") &&
+                target.IsValid && target.Cell.InBounds(map) && !target.Cell.Fogged(map) &&
+                (attack ? target.Pawn != null && target.Pawn != pawn && target.Pawn.Spawned &&
+                    target.Pawn.Map == map && !target.Pawn.Dead && !target.Pawn.Downed && pawn.HostileTo(target.Pawn) :
+                    !target.HasThing && target.Cell.Standable(map));
+            if (!Ready(pawn, map, true)) return;
+            Find.Targeter.BeginTargeting(new TargetingParameters
+            {
+                canTargetLocations = !attack, canTargetPawns = attack, canTargetBuildings = false,
+                canTargetItems = false, mapObjectTargetsMustBeAutoAttackable = false
+            }, target =>
+            {
+                if (!Valid(target)) return;
+                var job = JobMaker.MakeJob(attack ? JobDefOf.AttackMelee : JobDefOf.Goto, target);
+                if (!pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, false))
+                    Messages.Message("MSKF_IndependentOrderFailed".Translate(), MessageTypeDefOf.RejectInput, false);
+            }, null, Valid, pawn);
         }
     }
 }

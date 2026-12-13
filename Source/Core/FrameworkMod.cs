@@ -46,6 +46,7 @@ namespace MSKF
                 IndependentPlayerControl.Install(profiles);
                 PlayerFootprintOrders.Install(profiles);
                 CreatureGizmos.Install(profiles);
+                CreatureGizmos.Register(IndependentPlayerControl.Commands);
                 CreatureGizmos.Register(ActiveOrders.Commands);
                 CreatureGizmos.Register(CreatureTactics.Commands);
                 CreatureGizmos.Register(PlayerAuraGizmos.Build);

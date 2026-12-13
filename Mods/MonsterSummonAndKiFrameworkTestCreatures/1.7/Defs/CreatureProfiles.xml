@@ -4,6 +4,11 @@
     <defName>MSKF_TestGolemProfile</defName>
     <label>test golem profile</label>
     <race>MSKF_TestGolem</race>
+    <life>
+      <natures><li>Magical</li><li>Mechanical</li></natures>
+      <nutrition>None</nutrition><energy>None</energy><healing>Repair</healing>
+      <aging>None</aging><bleeding>None</bleeding>
+    </life>
     <partVisuals>true</partVisuals>
     <scanRange>25</scanRange><guardRange>10</guardRange>
     <fortressFactor>0.70</fortressFactor>

@@ -30,9 +30,9 @@ namespace MSKF
                 var profiles = DefDatabase<CreatureProfileDef>.AllDefsListForReading.Where(p => p.race == kind.race).ToArray();
                 if (profiles.Length != 1 || profiles[0].ConfigErrors().Any())
                 { Log.Warning("[MSKF] Test golem needs one valid profile."); return; }
-                if (relation == 0 && (!ModsConfig.BiotechActive || !IndependentPlayerControl.IsReady))
+                if (relation == 0 && !IndependentPlayerControl.IsReady)
                 {
-                    string reason = !ModsConfig.BiotechActive ? "Biotech inactive" : "independent-control hooks unavailable (see startup log)";
+                    string reason = "independent-control hooks unavailable (see startup log)";
                     Log.Warning("[MSKF] Player test spawn refused: " + reason);
                     Messages.Message("MSKF: " + reason, MessageTypeDefOf.RejectInput, false);
                     return;
@@ -43,9 +43,6 @@ namespace MSKF
                     Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f =>
                         f != player && !f.Hidden && !f.defeated &&
                         f.RelationKindWith(player) == (relation == 1 ? FactionRelationKind.Neutral : FactionRelationKind.Hostile));
-                if (relation == 2 && Faction.OfMechanoids != null &&
-                    Faction.OfMechanoids.RelationKindWith(player) == FactionRelationKind.Hostile)
-                    faction = Faction.OfMechanoids;
                 if (faction == null)
                 { Log.Warning("[MSKF] No existing faction with the requested relation; no spawn."); return; }
 

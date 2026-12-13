@@ -38,7 +38,7 @@
   <MSKF_Create>Golem erschaffen</MSKF_Create>
   <MSKF_CreateDesc>Freie 3×3-Fläche wählen. Benötigt {0} Granitblöcke in einem Lagerstapel im Umkreis von {1} Feldern um den Platz. Dauer {2} Ticks.</MSKF_CreateDesc>
   <MSKF_CancelCreate>Erschaffung abbrechen</MSKF_CancelCreate>
-  <MSKF_CreateUnavailable>Benötigt Biotech, eine Heimatkarte und aktive Mechsteuerung.</MSKF_CreateUnavailable>
+  <MSKF_CreateUnavailable>Benötigt eine Heimatkarte und aktive unabhängige Kreaturensteuerung.</MSKF_CreateUnavailable>
   <MSKF_NoStone>Kein geeigneter Granitstapel in einer nahen Lagerzone.</MSKF_NoStone>
   <MSKF_CreateStopped>Erschaffung abgebrochen. Kein Verbrauch.</MSKF_CreateStopped>
   <MSKF_Fortress>Festungsmodus</MSKF_Fortress>
@@ -52,4 +52,11 @@
   <MSKF_HurlDesc>Kleineren Gegner am Rand greifen, dann freien Landeort bis {0} Felder vom Ziel wählen. Aufprall {1}, Abklingzeit {2} Ticks. Ausweichen und Größe erhöhen den Widerstand.</MSKF_HurlDesc>
   <MSKF_NoRepairMaterial>Kein erlaubter Lagerstapel mit {0} Granitblöcken innerhalb von {1} Feldern erreichbar.</MSKF_NoRepairMaterial>
   <MSKF_RepairOrderFailed>Selbstrekonstruktion konnte nicht gestartet werden.</MSKF_RepairOrderFailed>
+  <MSKF_IndependentDraft>Kreatur mobilisieren</MSKF_IndependentDraft>
+  <MSKF_IndependentDraftDesc>Direkte Befehle ein- oder ausschalten. Kein Mechanitor nötig.</MSKF_IndependentDraftDesc>
+  <MSKF_IndependentMove>Kreatur bewegen</MSKF_IndependentMove>
+  <MSKF_IndependentMoveDesc>Die Kreatur zu einer Kartenzelle beordern.</MSKF_IndependentMoveDesc>
+  <MSKF_IndependentAttack>Feind angreifen</MSKF_IndependentAttack>
+  <MSKF_IndependentAttackDesc>Einen stehenden Feind angreifen.</MSKF_IndependentAttackDesc>
+  <MSKF_IndependentOrderFailed>Kreaturenbefehl abgelehnt.</MSKF_IndependentOrderFailed>
 </LanguageData>

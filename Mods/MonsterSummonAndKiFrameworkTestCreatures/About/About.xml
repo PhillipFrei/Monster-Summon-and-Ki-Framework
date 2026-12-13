@@ -9,5 +9,5 @@
     <li><packageId>phillipfrei.mskf.core</packageId><displayName>Monster Summon and Ki Framework</displayName><downloadUrl>https://github.com/PhillipFrei/Monster-Summon-and-Ki-Framework</downloadUrl></li>
   </modDependencies>
   <loadAfter><li>phillipfrei.mskf.core</li></loadAfter>
-  <description>Alpha 16 test golem. Draft a newly spawned player golem with Biotech to try Overrun, Earthquake, Rock throw Self-reconstruction and Grab and hurl. Use Misc > Runenplatz to summon with 30 granite blocks. Guard, fortress and combat AI are optional. Use a disposable save. Wolf and dragon are profiles only.</description>
+  <description>Alpha 16 test golem. Draft a newly spawned player golem using independent creature controls to try Overrun, Earthquake, Rock throw Self-reconstruction and Grab and hurl. Use Misc > Runenplatz to summon with 30 granite blocks. Guard, fortress and combat AI are optional. Use a disposable save. Wolf and dragon are profiles only.</description>
 </ModMetaData>

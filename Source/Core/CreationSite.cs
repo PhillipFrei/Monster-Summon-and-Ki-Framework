@@ -23,7 +23,7 @@ namespace MSKF
         private Thing source;
         private IntVec3 center;
         private int due;
-        private bool Ready=>Spawned&&Map.IsPlayerHome&&Faction==Faction.OfPlayer&&ModsConfig.BiotechActive&&
+        private bool Ready=>Spawned&&Map.IsPlayerHome&&Faction==Faction.OfPlayer&&
             IndependentPlayerControl.IsReady&&PlayerFootprintOrders.IsReady&&Recipe?.kind?.race!=null&&
             Recipe.delay>0&&Recipe.range>0&&Recipe.range<=50&&Recipe.cost>0;
         private int Radius=>PlayerFootprintOrders.RadiusFor(Recipe.kind.race);

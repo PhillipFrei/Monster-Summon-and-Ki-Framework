@@ -53,10 +53,18 @@ internal static class GolemAnatomyTests
         Check(head.Element("groups").Elements("li").Any(e=>e.Value=="HeadAttackTool"),"existing native head weapon group");
         var race=Load("TestGolem.xml").Elements("ThingDef").Single();
         Check(Value(race.Element("race"),"body")=="MSKF_GolemBody","race binding");
-        Check((string)race.Attribute("ParentName")=="BaseMechanoidWalker","unchanged mechanical race base");
+        Check((string)race.Attribute("ParentName")=="BasePawn","no inherited mech components");
+        Check(Value(race.Element("race"),"fleshType")=="MSKF_StoneConstruct"&&Value(race.Element("race"),"foodType")=="None"&&
+            Value(race.Element("race"),"needsRest")=="false"&&Value(race.Element("race"),"bleedRateFactor")=="0","construct native life");
+        var flesh=Load("TestGolem.xml").Elements("FleshTypeDef").Single();
+        Check(Value(flesh,"defName")=="MSKF_StoneConstruct"&&Value(flesh,"isOrganic")=="false","nonorganic non-mech flesh");
+        Check(Value(race.Element("race"),"thinkTreeMain")=="MSKF_ConstructMain"&&race.Element("comps")==null,"no mech AI or components");
         Check(race.Element("tools").Elements("li").Any(t=>Value(t,"linkedBodyPartsGroup")=="HeadAttackTool"),"native melee tool binding");
         var profiles=Load("CreatureProfiles.xml").Elements("MSKF.CreatureProfileDef").ToArray();
         var golem=profiles.Single(p=>Value(p,"defName")=="MSKF_TestGolemProfile");
+        Check(Value(golem.Element("life"),"nutrition")=="None"&&Value(golem.Element("life"),"energy")=="None"&&
+            Value(golem.Element("life"),"healing")=="Repair"&&Value(golem.Element("life"),"aging")=="None"&&
+            Value(golem.Element("life"),"bleeding")=="None","golem life policy");
         var zones=golem.Element("hitZones").Elements("li").ToDictionary(z=>Value(z,"id"),StringComparer.Ordinal);
         Check(zones.Count==6,"six external zones");
         var expected=new Dictionary<string,string>{{"torso","Torso"},{"head","Head"},{"leftArm","LeftArm"},{"rightArm","RightArm"},{"leftLeg","LeftLeg"},{"rightLeg","RightLeg"}};
