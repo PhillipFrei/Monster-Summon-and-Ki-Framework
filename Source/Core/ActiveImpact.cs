@@ -46,8 +46,7 @@ namespace MSKF
         }
         protected override void Impact(Thing hitThing,bool blockedByShield=false)
         {
-            if(spent)return;
-            spent=true;
+            if(!ActiveMath.Claim(ref spent))return;
             var map=Map;
             var caster=Launcher as Pawn;
             var center=hitThing?.Spawned==true&&hitThing.Map==map?hitThing.Position:Position;

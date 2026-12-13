@@ -30,4 +30,7 @@
   <MSKF_QuakeDesc>Bodenschlag im Radius {4}. Schaden {1}, Betäubung bis {5} Ticks. Abklingzeit {2} Ticks.</MSKF_QuakeDesc>
   <MSKF_Throw>Felswurf</MSKF_Throw>
   <MSKF_ThrowDesc>Ungedecktes Feld in Sichtweite wählen. Reichweite {0}, Schaden {1} im Radius {4}. Abklingzeit {2} Ticks.</MSKF_ThrowDesc>
+  <MSKF_Repair>Selbstrekonstruktion</MSKF_Repair>
+  <MSKF_RepairDesc>{6} Granitblöcke in einer Lagerzone der Heimatkarte innerhalb von {0} Feldern wählen. Heilt bis zu {7} TP einer Verletzung. Keine fehlenden Teile oder Narben. Abklingzeit {2} Ticks.</MSKF_RepairDesc>
+  <MSKF_NoWound>Keine reparierbare Verletzung. Fehlende Teile können nicht ersetzt werden.</MSKF_NoWound>
 </LanguageData>

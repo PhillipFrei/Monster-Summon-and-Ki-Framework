@@ -5,6 +5,15 @@ namespace MSKF
 {
     public static class ActiveMath
     {
+        public static bool Enough(int stack,int cost)=>cost>0&&stack>=cost;
+        public static float Repair(float severity,float missing,float limit)=>
+            float.IsFinite(severity)&&float.IsFinite(missing)&&float.IsFinite(limit)?
+            Math.Max(0,Math.Min(limit,Math.Min(missing,severity))):0;
+        public static bool Claim(ref bool spent)
+        {
+            if(spent)return false;
+            spent=true;return true;
+        }
         public static long Remaining(long until,long now)=>Math.Max(0,until-now);
         public static bool Within(int x,int z,int range)=>x*x+z*z<=range*range;
         public static bool First(HashSet<int> hits,int id)=>hits.Add(id);

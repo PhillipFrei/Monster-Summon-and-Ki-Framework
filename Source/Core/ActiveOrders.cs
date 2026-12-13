@@ -8,13 +8,14 @@ using Verse.AI;
 
 namespace MSKF
 {
-    public enum ActiveEffect { Roll, Quake, Throw }
+    public enum ActiveEffect { Roll, Quake, Throw, Repair }
     public sealed class ActiveDef : Def
     {
         public JobDef job;
         public ActiveEffect effect;
         public string rule,alternateRule,icon,category="NativeSpecial";
-        public ThingDef projectile;
+        public ThingDef projectile,material;
+        public int cost,heal;
         public int radius,stun;
         public int range,speed,damage,buildingDamage,push,cooldown,warmup;
         public float penetration=.2f;
@@ -24,6 +25,7 @@ namespace MSKF
             foreach(var error in base.ConfigErrors())yield return error;
             if(job?.driverClass!=typeof(ActiveJob)||string.IsNullOrEmpty(rule)||string.IsNullOrEmpty(icon)||
                 (category!="Movement"&&category!="NativeSpecial")||range<0||range>60||cooldown<1||warmup<0||
+                (effect==ActiveEffect.Repair&&(material==null||material.category!=ThingCategory.Item||cost<1||heal<1))||
                 radius<0||radius>30||stun<0||stun>120||
                 (effect==ActiveEffect.Throw&&projectile?.thingClass!=typeof(ActiveRock))||
                 damage<0||buildingDamage<0||push<0||push>3||!float.IsFinite(penetration)||penetration<0||
@@ -51,6 +53,7 @@ namespace MSKF
             if(PartAbilityRules.Evaluate(p,profile,d.rule,out _)!=PartAbilityStatus.Available&&
                 (d.alternateRule==null||PartAbilityRules.Evaluate(p,profile,d.alternateRule,out _)!=PartAbilityStatus.Available))
                 return "MSKF_Parts".Translate();
+            if(d.effect==ActiveEffect.Repair&&ActiveRepair.Wound(p,d)==null)return "MSKF_NoWound".Translate();
             if(SuppressionAura.IsSuppressed(p,d.category,out _))return "MSKF_Suppressed".Translate();
             return null;
         }
@@ -60,6 +63,7 @@ namespace MSKF
             if(!target.IsValid||!target.Cell.InBounds(p.Map))return false;
             var diff=target.Cell-p.Position;
             if(!ActiveMath.Within(diff.x,diff.z,d.range))return false;
+            if(d.effect==ActiveEffect.Repair)return ActiveRepair.Valid(p,target.Thing,d);
             if(d.effect==ActiveEffect.Quake)return target.Cell==p.Position;
             if(d.effect==ActiveEffect.Throw)return !target.HasThing&&diff!=IntVec3.Zero&&
                 !p.Position.Roofed(p.Map)&&!target.Cell.Roofed(p.Map)&&GenSight.LineOfSight(p.Position,target.Cell,p.Map,true);
@@ -80,12 +84,12 @@ namespace MSKF
             foreach(var d in profile.activeSkills)
             {
                 if(d==null||d.ConfigErrors().Any())continue;
-                string desc=(d.defName+"Desc").Translate(d.range,d.damage,d.cooldown,d.buildingDamage,d.radius,d.stun);
+                string desc=(d.defName+"Desc").Translate(d.range,d.damage,d.cooldown,d.buildingDamage,d.radius,d.stun,d.cost,d.heal);
                 yield return CreatureGizmos.Action(d.defName.Translate(),desc,d.icon,()=>{
                     if(Gate(p,d)!=null)return;
                     if(d.effect==ActiveEffect.Quake){Order(p,d,p.Position);return;}
-                    Find.Targeter.BeginTargeting(new TargetingParameters{canTargetLocations=true,canTargetPawns=false,
-                        canTargetBuildings=false,canTargetItems=false},x=>Order(p,d,x),
+                    Find.Targeter.BeginTargeting(new TargetingParameters{canTargetLocations=d.effect!=ActiveEffect.Repair,canTargetPawns=false,
+                        mapObjectTargetsMustBeAutoAttackable=false,canTargetBuildings=false,canTargetItems=d.effect==ActiveEffect.Repair},x=>Order(p,d,x),
                         x=>Preview(p,d,x),x=>p.Map==Find.CurrentMap&&Gate(p,d)==null&&Valid(p,d,x),p);
                 },Gate(p,d));
             }
@@ -97,6 +101,10 @@ namespace MSKF
             GenDraw.DrawRadiusRing(p.Position,d.range);
             if(!x.IsValid||!x.Cell.InBounds(p.Map))return;
             if(!Valid(p,d,x)){GenDraw.DrawFieldEdges(new List<IntVec3>{x.Cell},Color.red);return;}
+            if(d.effect==ActiveEffect.Repair)
+            {
+                GenDraw.DrawFieldEdges(new List<IntVec3>{x.Cell},Color.green);return;
+            }
             if(d.effect==ActiveEffect.Throw)
             {
                 GenDraw.DrawFieldEdges(ActiveImpact.Circle(p.Map,x.Cell,d.radius),Color.yellow);

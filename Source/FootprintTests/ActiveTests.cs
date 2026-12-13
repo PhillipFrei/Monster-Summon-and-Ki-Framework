@@ -28,6 +28,11 @@ static class ActiveTests
         Check(!ActiveMath.Within(25,1,25));
         Check(ActiveMath.Within(0,6,6)&&ActiveMath.Within(3,5,6)&&!ActiveMath.Within(1,6,6));
         Check(ActiveMath.Within(-3,0,3)&&!ActiveMath.Within(-3,1,3));
+        Check(!ActiveMath.Enough(1,2)&&ActiveMath.Enough(2,2)&&!ActiveMath.Enough(10,0));
+        Check(ActiveMath.Repair(8,3,10)==3&&ActiveMath.Repair(12,14,10)==10);
+        Check(ActiveMath.Repair(0,3,10)==0&&ActiveMath.Repair(8,0,10)==0&&ActiveMath.Repair(float.NaN,2,10)==0);
+        bool spent=false;
+        Check(ActiveMath.Claim(ref spent)&&!ActiveMath.Claim(ref spent));
         var ids=new HashSet<int>();
         Check(ActiveMath.First(ids,3)&&!ActiveMath.First(ids,3)&&ActiveMath.First(ids,4));
         Check(ActiveMath.Remaining(1300,1299)==1&&ActiveMath.Remaining(1300,1300)==0);

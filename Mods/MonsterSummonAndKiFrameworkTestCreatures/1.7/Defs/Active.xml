@@ -24,4 +24,11 @@
     <graphicData><graphicClass>Graphic_Single</graphicClass><texPath>Things/Mote/Stone</texPath><drawSize>1.5</drawSize></graphicData>
     <projectile><damageDef>Blunt</damageDef><damageAmountBase>45</damageAmountBase><speed>24</speed><shadowSize>0.8</shadowSize><arcHeightFactor>0.3</arcHeightFactor></projectile>
   </ThingDef>
+  <JobDef><defName>MSKF_RepairJob</defName><driverClass>MSKF.ActiveJob</driverClass><reportString>rebuilding.</reportString></JobDef>
+  <MSKF.ActiveDef>
+    <defName>MSKF_Repair</defName><job>MSKF_RepairJob</job><effect>Repair</effect>
+    <rule>suppressionAura</rule><icon>MSKF/Creatures/Golem/Golem_east</icon>
+    <range>3</range><material>BlocksGranite</material><cost>2</cost><heal>10</heal>
+    <cooldown>1200</cooldown><warmup>120</warmup>
+  </MSKF.ActiveDef>
 </Defs>

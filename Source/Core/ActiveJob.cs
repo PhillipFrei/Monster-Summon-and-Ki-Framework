@@ -15,7 +15,7 @@ namespace MSKF
         private readonly HashSet<int> hits=new HashSet<int>();
         private Queue<IntVec3> route;
         private long ready;
-        private bool loaded,started,finished;
+        private bool loaded,started,finished,claimed;
         internal bool rolling;
         internal float angle;
         private string reason="interrupted";
@@ -25,7 +25,13 @@ namespace MSKF
             base.ExposeData();
             if(Scribe.mode==LoadSaveMode.LoadingVars)loaded=true;
         }
-        public override bool TryMakePreToilReservations(bool errorOnFailed)=>true;
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            if(!CreatureGizmos.TryProfile(pawn,out var profile))return false;
+            var d=profile.activeSkills.SingleOrDefault(x=>x.job==job.def);
+            return d!=null&&(d.effect!=ActiveEffect.Repair||
+                (ActiveOrders.Valid(pawn,d,job.targetA)&&pawn.Reserve(job.targetA,job,1,-1,null,false)));
+        }
         protected override IEnumerable<Toil> MakeNewToils()
         {
             var toil=ToilMaker.MakeToil("MSKF active skill");
@@ -66,6 +72,12 @@ namespace MSKF
             if(route==null)
             {
                 if(!ActiveOrders.Valid(pawn,skill,job.targetA)){Stop("target");return;}
+                if(!ActiveMath.Claim(ref claimed)){Stop("duplicate");return;}
+                if(skill.effect==ActiveEffect.Repair)
+                {
+                    bool paid=ActiveRepair.Commit(pawn,job,skill,Live);
+                    Stop(paid?"repaired":"no payment",paid);return;
+                }
                 if(skill.effect==ActiveEffect.Quake)
                 {
                     ActiveImpact.Apply(pawn,skill,map,expected,Live);

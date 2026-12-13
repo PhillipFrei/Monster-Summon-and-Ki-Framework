@@ -30,4 +30,7 @@
   <MSKF_QuakeDesc>Strike the ground. Radius {4}, damage {1}, stun up to {5} ticks. Cooldown {2} ticks.</MSKF_QuakeDesc>
   <MSKF_Throw>Rock throw</MSKF_Throw>
   <MSKF_ThrowDesc>Choose an unroofed cell in sight within {0} cells. Damage {1} in radius {4}. Cooldown {2} ticks.</MSKF_ThrowDesc>
+  <MSKF_Repair>Self-reconstruction</MSKF_Repair>
+  <MSKF_RepairDesc>Choose {6} granite blocks in a home stockpile within {0} cells. Restore up to {7} HP on one injury. No missing parts or scars. Cooldown {2} ticks.</MSKF_RepairDesc>
+  <MSKF_NoWound>No repairable injury. Missing parts cannot be replaced.</MSKF_NoWound>
 </LanguageData>
