@@ -21,11 +21,19 @@ namespace MSKF
         internal static bool Valid(Pawn p,Thing t,ActiveDef d)
         {
             return t!=null&&t.Spawned&&t.Map==p.Map&&t.def==d.material&&ActiveMath.Enough(t.stackCount,d.cost)&&
-                p.Map.IsPlayerHome&&t.GetSlotGroup()?.parent is Zone_Stockpile&&t.IsInValidStorage()&&
+                p.Map.IsPlayerHome&&t.GetSlotGroup()?.parent is Zone_Stockpile&&
                 (t.Faction==null||t.Faction==Faction.OfPlayer)&&!t.IsForbidden(Faction.OfPlayer)&&!t.IsBurning()&&
-                GenSight.LineOfSight(p.Position,t.Position,p.Map,true)&&p.CanReach(t,PathEndMode.Touch,Danger.None)&&
-                p.CanReserve(t)&&Wound(p,d)!=null;
+                GenSight.LineOfSight(p.Position,t.Position,p.Map,true)&&
+                (p.CanReserve(t)||(p.CurJob?.def==d.job&&p.Map.reservationManager.ReservedBy(t,p,p.CurJob)))&&Wound(p,d)!=null;
         }
+
+        // Remote repair consumes nearby stored stone, not a walk-to-item job.
+        // Native path checks for a one-cell pawn must not reject a legal large-creature repair.
+        internal static Thing FindMaterial(Pawn p,ActiveDef d)=>
+            CellRect.CenteredOn(p.Position,d.range).Cells.Where(c=>c.InBounds(p.Map)&&
+                ActiveMath.Within(c.x-p.Position.x,c.z-p.Position.z,d.range))
+            .SelectMany(c=>c.GetThingList(p.Map)).Where(t=>Valid(p,t,d))
+            .Distinct().OrderBy(t=>t.Position.DistanceToSquared(p.Position)).ThenBy(t=>t.thingIDNumber).FirstOrDefault();
 
         // No yield between split and settlement. Pay only for an observable native severity decrease.
         internal static bool Commit(Pawn p,Job job,ActiveDef d,Func<bool> live)
@@ -50,9 +58,9 @@ namespace MSKF
                     held.Destroy(DestroyMode.Vanish);
                     Log.Message($"[MSKF] repair #{p.thingIDNumber} {wound.Part.def.defName} healed={before-wound.Severity} cost={d.cost} {d.material.defName}");
                 }
-                else if(t==held||!t.Spawned||!t.TryAbsorbStack(held,true))
+                else if(!held.Destroyed&&!held.Spawned&&(t==held||!t.Spawned||!t.TryAbsorbStack(held,true)))
                 {
-                    if(!held.Destroyed)GenSpawn.Spawn(held,pos,map);
+                    if(!held.Destroyed&&!held.Spawned)GenSpawn.Spawn(held,pos,map);
                 }
             }
             return wound.Severity<before;

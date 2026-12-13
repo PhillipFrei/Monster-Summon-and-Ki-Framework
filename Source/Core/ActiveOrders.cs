@@ -20,7 +20,7 @@ namespace MSKF
         public float maxSize=1.5f,sizeResistance=.3f;
         public int cost,heal;
         public int radius,stun;
-        public int range,speed,damage,buildingDamage,push,cooldown,warmup;
+        public int range,speed,damage,buildingDamage,rockDamage,push,cooldown,warmup;
         public float penetration=.2f;
         public bool friendlyFire;
         public override IEnumerable<string> ConfigErrors()
@@ -33,7 +33,7 @@ namespace MSKF
                     !float.IsFinite(sizeResistance)||sizeResistance<0||range<1))||
                 radius<0||radius>30||stun<0||stun>120||
                 (effect==ActiveEffect.Throw&&projectile?.thingClass!=typeof(ActiveRock))||
-                damage<0||buildingDamage<0||push<0||push>3||!float.IsFinite(penetration)||penetration<0||
+                damage<0||buildingDamage<0||rockDamage<0||push<0||push>3||!float.IsFinite(penetration)||penetration<0||
                 (effect==ActiveEffect.Roll&&(speed<=0||range<1)))
                 yield return "Invalid active skill configuration: "+defName;
         }
@@ -97,6 +97,13 @@ namespace MSKF
                     if(Gate(p,d)!=null)return;
                     if(d.effect==ActiveEffect.Hurl){Grip.Target(p,d);return;}
                     if(d.effect==ActiveEffect.Quake){Order(p,d,p.Position);return;}
+                    if(d.effect==ActiveEffect.Repair)
+                    {
+                        var material=ActiveRepair.FindMaterial(p,d);
+                        if(material==null){Messages.Message("MSKF_NoRepairMaterial".Translate(d.cost,d.range),MessageTypeDefOf.RejectInput,false);return;}
+                        if(!Order(p,d,material))Messages.Message("MSKF_RepairOrderFailed".Translate(),MessageTypeDefOf.RejectInput,false);
+                        return;
+                    }
                     Find.Targeter.BeginTargeting(new TargetingParameters{canTargetLocations=d.effect!=ActiveEffect.Repair,canTargetPawns=false,
                         mapObjectTargetsMustBeAutoAttackable=false,canTargetBuildings=false,canTargetItems=d.effect==ActiveEffect.Repair},x=>Order(p,d,x),
                         x=>Preview(p,d,x),x=>p.Map==Find.CurrentMap&&Gate(p,d)==null&&Valid(p,d,x),p);

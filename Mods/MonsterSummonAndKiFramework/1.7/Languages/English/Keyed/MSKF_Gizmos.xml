@@ -20,18 +20,18 @@
   <MSKF_HitZones>Hit zones</MSKF_HitZones>
   <MSKF_HitZonesDesc>Show hit zones, footprint and facing of the selected owned creature. Display only; does not change hit resolution.</MSKF_HitZonesDesc>
   <MSKF_Roll>Overrun</MSKF_Roll>
-  <MSKF_RollDesc>Roll up to {0} cells in a three-cell lane. Blunt damage {1}, obstacles {3}. Yellow indicates contact. Cooldown {2} ticks.</MSKF_RollDesc>
+  <MSKF_RollDesc>Roll up to {0} cells. Pass through small units and hit enemies once for {1} base damage. Solid obstacles take {3} damage and stop the roll. Friendly units are unharmed. Cooldown {2} ticks.</MSKF_RollDesc>
   <MSKF_NoControl>Requires a drafted, operational creature with active control and suppression hooks.</MSKF_NoControl>
   <MSKF_Channel>Already performing an action.</MSKF_Channel>
   <MSKF_Wait>Ready in {0} ticks.</MSKF_Wait>
   <MSKF_Parts>Required body parts are missing or damaged.</MSKF_Parts>
   <MSKF_Suppressed>Blocked by suppression.</MSKF_Suppressed>
   <MSKF_Quake>Earthquake</MSKF_Quake>
-  <MSKF_QuakeDesc>Strike the ground. Radius {4}, damage {1}, stun up to {5} ticks. Cooldown {2} ticks.</MSKF_QuakeDesc>
+  <MSKF_QuakeDesc>Ground tremor within radius {4}. Pawn damage {1}, structure damage {3}, greater damage to natural rock. Own structures are affected too. Stun up to {5} ticks. Cooldown {2} ticks.</MSKF_QuakeDesc>
   <MSKF_Throw>Rock throw</MSKF_Throw>
   <MSKF_ThrowDesc>Choose an unroofed cell in sight within {0} cells. Damage {1} in radius {4}. Cooldown {2} ticks.</MSKF_ThrowDesc>
   <MSKF_Repair>Self-reconstruction</MSKF_Repair>
-  <MSKF_RepairDesc>Choose {6} granite blocks in a home stockpile within {0} cells. Restore up to {7} HP on one injury. No missing parts or scars. Cooldown {2} ticks.</MSKF_RepairDesc>
+  <MSKF_RepairDesc>Automatically selects an allowed stockpile stack with {6} granite blocks within {0} cells on the home map. Heals up to {7} HP of an injury. No missing parts or scars. Cooldown {2} ticks.</MSKF_RepairDesc>
   <MSKF_NoWound>No repairable injury. Missing parts cannot be replaced.</MSKF_NoWound>
   <MSKF_Auto>Auto skills</MSKF_Auto>
   <MSKF_AutoDesc>Allow automatic combat skills while drafted and idle. Manual orders take priority.</MSKF_AutoDesc>
@@ -50,4 +50,6 @@
   <MSKF_Lost>Guard duty stopped. No accessible position.</MSKF_Lost>
   <MSKF_Hurl>Grab and hurl</MSKF_Hurl>
   <MSKF_HurlDesc>Pick an adjacent smaller enemy, then a clear landing cell within {0} cells of it. Impact {1}, cooldown {2} ticks. Dodge and size resist.</MSKF_HurlDesc>
+  <MSKF_NoRepairMaterial>No eligible stockpile stack with {0} granite blocks within {1} cells.</MSKF_NoRepairMaterial>
+  <MSKF_RepairOrderFailed>Self-reconstruction could not start.</MSKF_RepairOrderFailed>
 </LanguageData>

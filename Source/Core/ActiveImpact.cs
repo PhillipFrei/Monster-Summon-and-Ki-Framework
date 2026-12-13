@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using Verse;
+using UnityEngine;
 using RimWorld;
 
 namespace MSKF
@@ -15,13 +16,19 @@ namespace MSKF
         internal static void Apply(Pawn source,ActiveDef d,Map map,IntVec3 center,Func<bool> valid)
         {
             var cells=Circle(map,center,d.radius);
-            FleckMaker.Static(center,map,FleckDefOf.PsycastAreaEffect,d.radius*2);
+            // Visual-only effects, independent from the damage transaction.
+            // Use RimWorld's native dust and flying stone flecks, not a psychic ring.
+            try { GroundEffects(d,map,center,cells); }
+            catch(Exception ex) { Log.Warning("[MSKF] impact visual unavailable: "+ex.Message); }
             var targets=ActiveJob.Contacts(map,cells,source).OrderBy(t=>t.thingIDNumber).ToArray();
             foreach(var t in targets)
             {
                 if(!valid())break;
-                if(!t.Spawned||t.Map!=map||!ActiveJob.Allowed(source,t,d))continue;
-                int damage=t is Pawn?d.damage:d.buildingDamage;
+                if(!t.Spawned||t.Map!=map)continue;
+                bool structure=d.effect==ActiveEffect.Quake&&t is Building&&t.def.destroyable&&t.def.useHitPoints;
+                if(!structure&&!ActiveJob.Allowed(source,t,d))continue;
+                int damage=t is Pawn?d.damage:
+                    t.def.building?.isNaturalRock==true&&d.rockDamage>0?d.rockDamage:d.buildingDamage;
                 if(damage<=0)continue;
                 if(d.effect==ActiveEffect.Throw&&!GenSight.LineOfSight(center,t.Position,map,true))continue;
                 var result=t.TakeDamage(new DamageInfo(DamageDefOf.Blunt,damage,d.penetration,-1,source));
@@ -31,6 +38,36 @@ namespace MSKF
                     victim.stances.stunner.Notify_DamageApplied(new DamageInfo(DamageDefOf.Stun,d.stun/30f,0,-1,source));
                 Log.Message($"[MSKF] {d.defName} at {center} #{t.thingIDNumber} dealt={result.totalDamageDealt} stunned={victim?.stances?.stunner?.Stunned}");
             }
+        }
+
+        private static void GroundEffects(ActiveDef d,Map map,IntVec3 center,List<IntVec3> cells)
+        {
+            // Fixed angular spread; keep cosmetic random draws out of combat RNG.
+            Rand.PushState();
+            try
+            {
+                bool quake=d.effect==ActiveEffect.Quake;
+                if(quake&&Find.CurrentMap==map)Find.CameraDriver.shaker.DoShake(0.8f,45);
+                int count=quake?18:12;
+                for(int i=0;i<count;i++)
+                {
+                    float angle=360f*i/count;
+                    float distance=quake?d.radius*(i%3+1)/4f:0.35f;
+                    var c=center+new IntVec3(Mathf.RoundToInt(Mathf.Sin(angle*Mathf.Deg2Rad)*distance),0,
+                        Mathf.RoundToInt(Mathf.Cos(angle*Mathf.Deg2Rad)*distance));
+                    if(!c.InBounds(map))continue;
+                    FleckMaker.ThrowDustPuff(c,map,quake?1.1f:0.75f);
+                    var fragment=FleckMaker.GetDataStatic(c.ToVector3Shifted(),map,FleckDefOf.Stone,
+                        0.24f+(i%4)*0.07f);
+                    fragment.velocityAngle=angle;
+                    fragment.velocitySpeed=quake?1.1f+(i%3)*0.5f:3f+(i%4)*0.8f;
+                    fragment.rotation=angle;
+                    fragment.rotationRate=(i%2==0?1:-1)*120f;
+                    fragment.airTimeLeft=0.35f+(i%3)*0.12f;
+                    map.flecks.CreateFleck(fragment);
+                }
+            }
+            finally { Rand.PopState(); }
         }
     }
 

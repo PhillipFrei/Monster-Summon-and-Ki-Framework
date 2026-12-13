@@ -11,7 +11,7 @@
   <MSKF.ActiveDef>
     <defName>MSKF_Quake</defName><job>MSKF_QuakeJob</job><effect>Quake</effect><autoPriority>40</autoPriority><minTargets>2</minTargets>
     <rule>leftArmStrike</rule><alternateRule>rightArmStrike</alternateRule><icon>MSKF/Creatures/Golem/Golem_north</icon>
-    <radius>6</radius><damage>35</damage><stun>120</stun><cooldown>1080</cooldown><warmup>45</warmup>
+    <radius>6</radius><damage>15</damage><buildingDamage>75</buildingDamage><rockDamage>100</rockDamage><stun>120</stun><cooldown>1080</cooldown><warmup>45</warmup>
   </MSKF.ActiveDef>
   <MSKF.ActiveDef>
     <defName>MSKF_Throw</defName><job>MSKF_ThrowJob</job><effect>Throw</effect><autoPriority>15</autoPriority><minTargets>1</minTargets>

@@ -20,18 +20,18 @@
   <MSKF_HitZones>Trefferzonen</MSKF_HitZones>
   <MSKF_HitZonesDesc>Zeigt Trefferzonen, Kollisionsfläche und Blickrichtung der ausgewählten eigenen Kreatur. Nur Anzeige; verändert keine Treffer.</MSKF_HitZonesDesc>
   <MSKF_Roll>Überroller</MSKF_Roll>
-  <MSKF_RollDesc>Bis zu {0} Felder weit auf drei Feldern Breite rollen. Stumpfer Schaden {1}, Hindernisse {3}. Gelb zeigt Kontakt an. Abklingzeit {2} Ticks.</MSKF_RollDesc>
+  <MSKF_RollDesc>Bis zu {0} Felder rollen. Überrollt kleine Einheiten, trifft Feinde einmal mit {1} Basisschaden. Feste Hindernisse: {3} Schaden und Stopp. Eigene Einheiten bleiben unverletzt. Abklingzeit {2} Ticks.</MSKF_RollDesc>
   <MSKF_NoControl>Erfordert eine eingezogene, einsatzfähige Kreatur mit aktiver Steuerung und Unterdrückungsprüfung.</MSKF_NoControl>
   <MSKF_Channel>Bereits beschäftigt.</MSKF_Channel>
   <MSKF_Wait>Bereit in {0} Ticks.</MSKF_Wait>
   <MSKF_Parts>Benötigte Körperteile fehlen oder sind beschädigt.</MSKF_Parts>
   <MSKF_Suppressed>Durch Unterdrückung gesperrt.</MSKF_Suppressed>
   <MSKF_Quake>Erdbeben</MSKF_Quake>
-  <MSKF_QuakeDesc>Bodenschlag im Radius {4}. Schaden {1}, Betäubung bis {5} Ticks. Abklingzeit {2} Ticks.</MSKF_QuakeDesc>
+  <MSKF_QuakeDesc>Bodenbeben im Radius {4}. Einheitenschaden {1}, Gebäudeschaden {3}, natürlicher Fels stärker. Auch eigene Gebäude werden beschädigt. Betäubung bis {5} Ticks. Abklingzeit {2} Ticks.</MSKF_QuakeDesc>
   <MSKF_Throw>Felswurf</MSKF_Throw>
   <MSKF_ThrowDesc>Ungedecktes Feld in Sichtweite wählen. Reichweite {0}, Schaden {1} im Radius {4}. Abklingzeit {2} Ticks.</MSKF_ThrowDesc>
   <MSKF_Repair>Selbstrekonstruktion</MSKF_Repair>
-  <MSKF_RepairDesc>{6} Granitblöcke in einer Lagerzone der Heimatkarte innerhalb von {0} Feldern wählen. Heilt bis zu {7} TP einer Verletzung. Keine fehlenden Teile oder Narben. Abklingzeit {2} Ticks.</MSKF_RepairDesc>
+  <MSKF_RepairDesc>Wählt automatisch einen erlaubten Lagerstapel mit {6} Granitblöcken im Umkreis von {0} Feldern auf der Heimatkarte. Heilt bis zu {7} TP einer Verletzung. Keine fehlenden Teile oder Narben. Abklingzeit {2} Ticks.</MSKF_RepairDesc>
   <MSKF_NoWound>Keine reparierbare Verletzung. Fehlende Teile können nicht ersetzt werden.</MSKF_NoWound>
   <MSKF_Auto>Kampf-KI</MSKF_Auto>
   <MSKF_AutoDesc>Erlaubt automatische Kampffähigkeiten im eingezogenen Leerlauf. Manuelle Befehle haben Vorrang.</MSKF_AutoDesc>
@@ -50,4 +50,6 @@
   <MSKF_Lost>Wächtermodus beendet. Keine erreichbare Position.</MSKF_Lost>
   <MSKF_Hurl>Greifen und Schleudern</MSKF_Hurl>
   <MSKF_HurlDesc>Kleineren Gegner am Rand greifen, dann freien Landeort bis {0} Felder vom Ziel wählen. Aufprall {1}, Abklingzeit {2} Ticks. Ausweichen und Größe erhöhen den Widerstand.</MSKF_HurlDesc>
+  <MSKF_NoRepairMaterial>Kein erlaubter Lagerstapel mit {0} Granitblöcken innerhalb von {1} Feldern erreichbar.</MSKF_NoRepairMaterial>
+  <MSKF_RepairOrderFailed>Selbstrekonstruktion konnte nicht gestartet werden.</MSKF_RepairOrderFailed>
 </LanguageData>
