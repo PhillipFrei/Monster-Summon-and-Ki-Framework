@@ -74,6 +74,7 @@ namespace MSKF
                 ((ActivePawn)pawn).until[skill.defName]=ActiveOrders.Now+skill.cooldown;
                 Log.Message($"[MSKF] start {skill.defName} #{pawn.thingIDNumber} {expected} -> {job.targetA}");
             }
+            if(!job.playerForced&&!((ActivePawn)pawn).autoSkills){Stop("AI disabled");return;}
             if(!Live()){Stop("control, position, parts or suppression");return;}
             if(grip!=null&&!grip.Attached){Stop("grip lost");return;}
             if(ActiveOrders.Now<ready)return;
@@ -177,7 +178,7 @@ namespace MSKF
                 {
                     at+=dir;
                     if(!at.InBounds(map)||!at.Standable(map)||at.GetFirstPawn(map)!=null||
-                        at.GetEdifice(map)!=null||at.GetDangerFor(v,map)!=Danger.None||map.mapPawns.AllPawnsSpawned.Any(other=>other!=pawn&&state.RadiusFor(other)>0&&CellRect.CenteredOn(other.Position,state.RadiusFor(other)).Contains(at)))break;
+                        at.GetEdifice(map)!=null||at.GetDangerFor(v,map)!=Danger.None||state.Registered().Any(other=>other!=pawn&&state.RadiusFor(other)>0&&CellRect.CenteredOn(other.Position,state.RadiusFor(other)).Contains(at)))break;
                     if(Sweep(expected,next).Contains(at))continue;
                     v.Position=at;v.Notify_Teleported();return true;
                 }
@@ -196,7 +197,7 @@ namespace MSKF
             foreach(var c in cells)
                 foreach(var t in c.GetThingList(map))
                     if(t!=caster&&(t is Building||t is Pawn))results.Add(t);
-            foreach(var p in map.mapPawns.AllPawnsSpawned)
+            foreach(var p in map.GetComponent<FootprintCollision>().Registered())
             {
                 if(p==caster)continue;
                 int r=map.GetComponent<FootprintCollision>().RadiusFor(p);

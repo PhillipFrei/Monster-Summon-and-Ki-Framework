@@ -4,7 +4,7 @@
   <author>PhillipFrei</author>
   <packageId>phillipfrei.mskf.core</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <modVersion>0.0.1-alpha.16.0.3</modVersion>
+  <modVersion>0.0.1-alpha.16</modVersion>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -13,5 +13,5 @@
     </li>
   </modDependencies>
   <loadAfter><li>brrainz.harmony</li></loadAfter>
-  <description>Alpha 15 for RimWorld 1.7. Profile-based active skills, native damage and health, independent mech orders, footprint collision, hit zones, part requirements and three suppression modes. Harmony required. Experimental.</description>
+  <description>Alpha 16 for RimWorld 1.7. Profile-based active skills, native damage and health, independent mech orders, footprint collision, hit zones, part requirements and three suppression modes. Continuous multi-cell routes, allied guard orders, optional combat AI and VEF execution gates. Harmony required. Experimental.</description>
 </ModMetaData>

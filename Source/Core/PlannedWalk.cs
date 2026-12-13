@@ -30,6 +30,7 @@ namespace MSKF
             follower.DisposeAndClearCurPathRequest();
             follower.DisposeAndClearCurPath();
             follower.curPath=nodes;
+            follower.curPathJobIsStale=false;
             setup(follower);
             return follower.Moving;
         }

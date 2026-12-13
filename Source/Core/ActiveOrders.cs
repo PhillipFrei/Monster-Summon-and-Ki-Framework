@@ -29,6 +29,8 @@ namespace MSKF
             if(job?.driverClass!=typeof(ActiveJob)||string.IsNullOrEmpty(rule)||string.IsNullOrEmpty(icon)||
                 (category!="Movement"&&category!="NativeSpecial")||range<0||range>60||cooldown<1||warmup<0||
                 (effect==ActiveEffect.Repair&&(material==null||material.category!=ThingCategory.Item||cost<1||heal<1))||
+                (effect==ActiveEffect.Hurl&&(string.IsNullOrEmpty(gripPart)||!float.IsFinite(maxSize)||maxSize<=0||
+                    !float.IsFinite(sizeResistance)||sizeResistance<0||range<1))||
                 radius<0||radius>30||stun<0||stun>120||
                 (effect==ActiveEffect.Throw&&projectile?.thingClass!=typeof(ActiveRock))||
                 damage<0||buildingDamage<0||push<0||push>3||!float.IsFinite(penetration)||penetration<0||

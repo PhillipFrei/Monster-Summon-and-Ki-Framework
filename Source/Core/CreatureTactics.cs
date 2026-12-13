@@ -53,7 +53,7 @@ namespace MSKF
             var aim=IntVec3.Invalid;
             foreach(var d in profile.activeSkills)
             {
-                if(d==null||d.autoPriority<=0||d.friendlyFire||ActiveOrders.Gate(p,d)!=null||d.ConfigErrors().Any())continue;
+                if(d==null||d.effect==ActiveEffect.Hurl||d.effect==ActiveEffect.Repair||d.autoPriority<=0||d.friendlyFire||ActiveOrders.Gate(p,d)!=null||d.ConfigErrors().Any())continue;
                 foreach(var target in enemies)
                 {
                     var point=d.effect==ActiveEffect.Quake?p.Position:target.Position;

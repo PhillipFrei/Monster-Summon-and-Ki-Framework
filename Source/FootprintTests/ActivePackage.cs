@@ -43,6 +43,17 @@ internal static class ActivePackage
            (string)defs.Element("ThingDef").Element("thingClass")!="MSKF.ActiveRock"||
            (string)defs.Element("ThingDef").Element("defName")!=(string)skills["MSKF_Throw"].Element("projectile"))
             throw new Exception("Invalid resource or projectile");
+        var recipe=Read(Path.Combine(root,"Creation.xml")).Element("ThingDef").Element("modExtensions").Element("li");
+        if((string)recipe.Element("kind")!="MSKF_TestGolem"||(int)recipe.Element("delay")<=0||
+            !MSKF.ActiveMath.Enough(30,(int)recipe.Element("cost"))||MSKF.ActiveMath.Enough(29,(int)recipe.Element("cost")))
+            throw new Exception("Invalid creation recipe");
+        if((float)profile.Element("fortressFactor")!=.7f||(int)profile.Element("guardRange")!=10||
+            !(bool)profile.Element("partVisuals")||skills.Values.Count(x=>x.Element("autoPriority")!=null)!=3)
+            throw new Exception("Profile integration drift");
+        var probes=new[]{"AuraProbes.xml","AdapterProbes.xml"}.SelectMany(file=>Read(Path.Combine(root,file)).Elements("AbilityDef")).ToArray();
+        if(probes.Length!=5||probes.Any(x=>(string)x.Element("comps").Element("li").Attribute("Class")!="MSKF.AuraProbeProperties")||
+            probes.Select(x=>x.Descendants("category").Single().Value).Distinct().Count()!=5)
+            throw new Exception("Invalid effect probes");
         Console.WriteLine("Active bindings, opt-in, language parity and icons PASS");
     }
 }

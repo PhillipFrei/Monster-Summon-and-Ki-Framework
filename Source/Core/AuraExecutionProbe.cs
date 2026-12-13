@@ -24,13 +24,18 @@ namespace MSKF
 
     internal static class AuraExecutionProbe
     {
-        private static readonly string[] Names={"MSKF_ProbePsychic","MSKF_ProbeMagic","MSKF_ProbeTechnology"};
+        private static readonly string[] Names={"MSKF_ProbePsychic","MSKF_ProbeMagic","MSKF_ProbeTechnology","MSKF_ProbeBiological","MSKF_ProbeSpecial"};
 
         [DebugAction("MSKF","Aura: Run execution probes on selected pawn",allowedGameStates=AllowedGameStates.PlayingOnMap)]
         private static void Run()
         {
             if(!Prefs.DevMode)return;
-            var pawn=Find.Selector.SingleSelectedThing as Pawn;
+            RunFor(Find.Selector.SingleSelectedThing as Pawn);
+        }
+
+        internal static void RunFor(Pawn pawn)
+        {
+            if(!Prefs.DevMode)return;
             if(pawn==null||!pawn.Spawned||pawn.Dead||pawn.Downed||!pawn.RaceProps.Humanlike||pawn.abilities==null)
             {Log.Warning("[MSKF] AURA PROBE refused: select a living standing humanlike pawn in a test save.");return;}
             if(!SuppressionNativeHooks.IsReady)
@@ -79,10 +84,10 @@ namespace MSKF
                         catch(Exception ex){Log.Error("[MSKF] AURA PROBE cleanup failed: "+ex);}
                 }
             }
-            Log.Message("[MSKF] AURA PROBE SUMMARY: "+passed+"/"+completed+" passed; expected 3 completed. "+
+            Log.Message("[MSKF] AURA PROBE SUMMARY: "+passed+"/"+completed+" passed; expected 5 completed. "+
                 "Direct native local Activate + effect counter only; real Psycast and verb timing tested separately.");
-            Messages.Message("MSKF aura probes: "+passed+"/"+completed+" passed (3 expected). See log.",
-                passed==3&&completed==3?MessageTypeDefOf.NeutralEvent:MessageTypeDefOf.RejectInput,false);
+            Messages.Message("MSKF aura probes: "+passed+"/"+completed+" passed (5 expected). See log.",
+                passed==5&&completed==5?MessageTypeDefOf.NeutralEvent:MessageTypeDefOf.RejectInput,false);
         }
     }
 }

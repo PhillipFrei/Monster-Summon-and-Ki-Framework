@@ -33,6 +33,7 @@ namespace MSKF
             if(anchored&&!Anchored)anchored=false;
             if(Anchored&&pather.Moving)pather.StopDead();
             base.Tick();
+            if(Spawned&&guardJob>=0&&ward==null)GuardDuty.Clear(this);
             if(Spawned&&ward!=null&&this.IsHashIntervalTick(45))GuardDuty.Think(this);
             if(Spawned&&autoSkills&&ward==null&&this.IsHashIntervalTick(90))CreatureTactics.Think(this);
         }

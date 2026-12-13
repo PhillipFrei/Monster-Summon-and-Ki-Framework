@@ -1,8 +1,8 @@
 # Monster Summon and Ki Framework
 
-Alpha 15 • Experimental build for RimWorld 1.7.5028, .NET 10 AnyCPU. Use a disposable save.
+Alpha 16 • Experimental build for RimWorld 1.7.5028, .NET 10 AnyCPU. Use a disposable save.
 
-Extract the two mod folders into Mods after removing older copies. Load Harmony, Core, Biotech, optionally Royalty, MSKF Core and MSKF Test Creatures in order. Spawn a new player test golem, draft and select it alone. Try Overrun, Earthquake, Rock throw and Self-reconstruction. The last action needs two granite blocks in a nearby home stockpile. See [test plan](Documentation/TEST-Alpha15.md) and [implementation notes](Documentation/UEBERGABE.md). Runtime verification pending.
+Extract the two mod folders into Mods after removing older copies. Load Harmony, Core, Biotech, optionally Royalty, MSKF Core and MSKF Test Creatures in order. Under Architect → Misc, place Runenplatz and use its creation command. Keep a stack of 30 allowed granite blocks in a home stockpile within 12 cells. Select an open 3×3 area. After 600 ticks, draft the new golem and select it alone. Try Overrun, Earthquake, Rock throw and Self-reconstruction. The last action needs two granite blocks in a nearby home stockpile. New in Alpha 16 are continuous footprint movement, guard and fortress stances, optional combat AI, targeted grab and hurl, injury overlays and optional VEF cast gates. See [test plan](TESTPLAN_AKTUELL.md), [implementation notes](UEBERGABE.md) and [status](ROADMAP.md). Runtime verification pending.
 
 ## Build baseline
 - RimWorld 1.7.5028: Krafs.Rimworld.Ref 1.7.5028.

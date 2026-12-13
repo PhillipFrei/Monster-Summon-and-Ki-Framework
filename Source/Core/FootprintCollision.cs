@@ -157,6 +157,12 @@ namespace MSKF
             return false;
         }
 
+        internal List<Pawn> Registered()
+        {
+            RefreshRegistered();
+            return registered;
+        }
+
         internal void InvalidateRegistry()=>cachedTick=int.MinValue;
 
         internal bool SpaceFree(IntVec3 center,int radius)
