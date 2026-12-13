@@ -44,4 +44,8 @@
   <MSKF_Fortress>Festungsmodus</MSKF_Fortress>
   <MSKF_FortressDesc>Im eingezogenen Zustand verankern. Verringert Kampfschaden und sperrt Bewegung sowie Überroller. Erneut anklicken zum Lösen.</MSKF_FortressDesc>
   <MSKF_Anchored>Zuerst den Festungsmodus beenden.</MSKF_Anchored>
+  <MSKF_Guard>Wächtermodus</MSKF_Guard>
+  <MSKF_GuardDesc>Verbündeten zum Begleiten und Verteidigen wählen. Für automatische Fähigkeiten Kampf-KI einschalten.</MSKF_GuardDesc>
+  <MSKF_Unguard>Schutz beenden</MSKF_Unguard>
+  <MSKF_Lost>Wächtermodus beendet. Keine erreichbare Position.</MSKF_Lost>
 </LanguageData>

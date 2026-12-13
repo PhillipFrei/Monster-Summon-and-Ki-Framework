@@ -44,4 +44,8 @@
   <MSKF_Fortress>Fortress mode</MSKF_Fortress>
   <MSKF_FortressDesc>Anchor while drafted. Reduces incoming combat damage. Stops movement and rolling. Toggle again to release.</MSKF_FortressDesc>
   <MSKF_Anchored>Exit fortress mode first.</MSKF_Anchored>
+  <MSKF_Guard>Guard pawn</MSKF_Guard>
+  <MSKF_GuardDesc>Choose a new allied pawn to follow and defend. Combat skills require Auto skills.</MSKF_GuardDesc>
+  <MSKF_Unguard>End guard duty</MSKF_Unguard>
+  <MSKF_Lost>Guard duty stopped. No accessible position.</MSKF_Lost>
 </LanguageData>

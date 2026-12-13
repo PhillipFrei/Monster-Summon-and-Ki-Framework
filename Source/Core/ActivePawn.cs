@@ -7,6 +7,8 @@ namespace MSKF
     // Only races explicitly opting into this pawn class replace their own draw phases.
     public class ActivePawn : Pawn
     {
+        internal Pawn ward;
+        internal int guardAt,guardMisses,guardJob=-1;
         internal bool autoSkills,anchored;
         internal bool Anchored=>anchored&&Spawned&&!Dead&&!Downed&&Drafted&&Faction==RimWorld.Faction.OfPlayer;
         public override void PreApplyDamage(ref DamageInfo dinfo,out bool absorbed)
@@ -23,6 +25,7 @@ namespace MSKF
             if(jobs.jobQueue.Count!=0)return;
             if(CurJob!=null&&pather.Moving)jobs.EndCurrentJob(Verse.AI.JobCondition.InterruptForced);
             pather.StopDead();
+            GuardDuty.Clear(this);
             anchored=true;
         }
         protected override void Tick()
@@ -30,13 +33,16 @@ namespace MSKF
             if(anchored&&!Anchored)anchored=false;
             if(Anchored&&pather.Moving)pather.StopDead();
             base.Tick();
-            if(Spawned&&autoSkills&&this.IsHashIntervalTick(90))CreatureTactics.Think(this);
+            if(Spawned&&ward!=null&&this.IsHashIntervalTick(45))GuardDuty.Think(this);
+            if(Spawned&&autoSkills&&ward==null&&this.IsHashIntervalTick(90))CreatureTactics.Think(this);
         }
 
         internal Dictionary<string,long> until=new Dictionary<string,long>();
         public override void ExposeData()
         {
             base.ExposeData();
+            Scribe_References.Look(ref ward,"mskfWard");
+            Scribe_Values.Look(ref guardJob,"mskfGuardJob",-1);
             Scribe_Values.Look(ref anchored,"mskfFortress");
             Scribe_Values.Look(ref autoSkills,"mskfAuto");
             Scribe_Collections.Look(ref until,"mskfCooldownV1",LookMode.Value,LookMode.Value);
@@ -51,7 +57,7 @@ namespace MSKF
 
         public override void DeSpawn(DestroyMode mode=DestroyMode.Vanish)
         {
-            anchored=false;
+            anchored=false;ward=null;guardJob=-1;
             Map?.GetComponent<FootprintCollision>()?.InvalidateRegistry();
             base.DeSpawn(mode);
         }

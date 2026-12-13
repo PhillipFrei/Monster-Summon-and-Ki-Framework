@@ -12,6 +12,7 @@ namespace MSKF
         internal static IEnumerable<Gizmo> Commands(Pawn pawn,CreatureProfileDef profile)
         {
             if(!(pawn is ActivePawn p)||Find.Selector.NumSelected!=1||profile.activeSkills.Count==0)yield break;
+            if(profile.guardRange>0)foreach(var g in GuardDuty.Commands(p,profile.activeSkills[0].icon))yield return g;
             if(profile.fortressFactor<1)
                 yield return CreatureGizmos.Toggle("MSKF_Fortress".Translate(),"MSKF_FortressDesc".Translate(),
                     profile.activeSkills[0].icon,()=>p.Anchored,p.ToggleFortress,
@@ -45,7 +46,7 @@ namespace MSKF
                 p.stances.FullBodyBusy||!CreatureGizmos.TryProfile(p,out var profile))return;
             if(p.CurJob!=null&&p.CurJobDef!=JobDefOf.Wait_Combat&&p.CurJobDef!=JobDefOf.Wait&&!p.CurJobDef.isIdle)return;
             var enemies=p.Map.mapPawns.AllPawnsSpawned.Where(v=>v!=p&&!v.Dead&&!v.Downed&&
-                v.HostileTo(p)&&v.Position.InHorDistOf(p.Position,profile.scanRange)&&!v.Position.Fogged(p.Map))
+                v.HostileTo(p)&&(p.ward==null||v.Position.InHorDistOf(p.ward.Position,profile.guardRange))&&v.Position.InHorDistOf(p.Position,profile.scanRange)&&!v.Position.Fogged(p.Map))
                 .OrderBy(v=>v.Position.DistanceToSquared(p.Position)).ThenBy(v=>v.thingIDNumber).Take(12).ToList();
             int best=0;
             ActiveDef choice=null;

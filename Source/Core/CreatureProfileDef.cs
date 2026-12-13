@@ -34,6 +34,7 @@ namespace MSKF
         public bool allowHighFlight;
         public bool allowJump;
         public float fortressFactor=1;
+        public int guardRange=10;
         public int scanRange=25;
         public List<ActiveDef> activeSkills = new List<ActiveDef>();
         public SuppressionAuraSpec suppressionAura;
