@@ -44,6 +44,7 @@ namespace MSKF
                 !profile.activeSkills.Contains(d)||!IndependentPlayerControl.CanIssueOrders(p)||!p.Drafted||
                 p.stances.stunner.Stunned||!SuppressionNativeHooks.IsReady||p.Map==null)
                 return "MSKF_NoControl".Translate();
+            if(a.Anchored&&d.effect==ActiveEffect.Roll)return "MSKF_Anchored".Translate();
             if(profile.activeSkills.Count(x=>x?.job==d.job)!=1)return "MSKF_NoControl".Translate();
             if(running==null)
             {

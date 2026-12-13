@@ -41,4 +41,7 @@
   <MSKF_CreateUnavailable>Requires Biotech, player home and active mech control.</MSKF_CreateUnavailable>
   <MSKF_NoStone>No available granite stack in a nearby stockpile.</MSKF_NoStone>
   <MSKF_CreateStopped>Creation cancelled. No charge.</MSKF_CreateStopped>
+  <MSKF_Fortress>Fortress mode</MSKF_Fortress>
+  <MSKF_FortressDesc>Anchor while drafted. Reduces incoming combat damage. Stops movement and rolling. Toggle again to release.</MSKF_FortressDesc>
+  <MSKF_Anchored>Exit fortress mode first.</MSKF_Anchored>
 </LanguageData>

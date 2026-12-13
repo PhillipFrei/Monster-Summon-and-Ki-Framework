@@ -33,6 +33,7 @@ namespace MSKF
         public bool allowLowFlight;
         public bool allowHighFlight;
         public bool allowJump;
+        public float fortressFactor=1;
         public int scanRange=25;
         public List<ActiveDef> activeSkills = new List<ActiveDef>();
         public SuppressionAuraSpec suppressionAura;
@@ -48,6 +49,7 @@ namespace MSKF
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (var error in base.ConfigErrors()) yield return error;
+            if(!Positive(fortressFactor)||fortressFactor>1)yield return "Invalid fortress damage factor";
             if (!Positive(drawWidth) || !Positive(drawHeight))
                 yield return "draw dimensions must be finite and positive.";
             if (collisionWidth < 1 || collisionLength < 1)

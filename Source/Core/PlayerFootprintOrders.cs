@@ -81,7 +81,7 @@ namespace MSKF
             IsReady && pawn != null && IndependentPlayerControl.CanIssueOrders(pawn) && pawn.Drafted && RadiusFor(pawn.def) > 0;
 
         internal static bool AllowsJob(Pawn pawn, Job job, FootprintCollision state) =>
-            job != null && (job.playerForced ? IsPlayerActor(pawn) : state != null && state.DebugActive);
+            job != null && !(pawn is ActivePawn a&&a.Anchored) && (job.playerForced ? IsPlayerActor(pawn) : state != null && state.DebugActive);
 
         internal static bool AllowsPart(Pawn pawn, Job job, string id)
         {

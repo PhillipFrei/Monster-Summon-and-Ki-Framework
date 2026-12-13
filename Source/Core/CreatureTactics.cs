@@ -12,6 +12,10 @@ namespace MSKF
         internal static IEnumerable<Gizmo> Commands(Pawn pawn,CreatureProfileDef profile)
         {
             if(!(pawn is ActivePawn p)||Find.Selector.NumSelected!=1||profile.activeSkills.Count==0)yield break;
+            if(profile.fortressFactor<1)
+                yield return CreatureGizmos.Toggle("MSKF_Fortress".Translate(),"MSKF_FortressDesc".Translate(),
+                    profile.activeSkills[0].icon,()=>p.Anchored,p.ToggleFortress,
+                    !p.anchored&&(!p.Drafted||p.jobs.curDriver is ActiveJob)?"MSKF_NoControl".Translate().ToString():null);
             yield return CreatureGizmos.Toggle("MSKF_Auto".Translate(),"MSKF_AutoDesc".Translate(),
                 profile.activeSkills[0].icon,()=>p.autoSkills,()=>p.autoSkills=!p.autoSkills);
         }

@@ -41,4 +41,7 @@
   <MSKF_CreateUnavailable>Benötigt Biotech, eine Heimatkarte und aktive Mechsteuerung.</MSKF_CreateUnavailable>
   <MSKF_NoStone>Kein geeigneter Granitstapel in einer nahen Lagerzone.</MSKF_NoStone>
   <MSKF_CreateStopped>Erschaffung abgebrochen. Kein Verbrauch.</MSKF_CreateStopped>
+  <MSKF_Fortress>Festungsmodus</MSKF_Fortress>
+  <MSKF_FortressDesc>Im eingezogenen Zustand verankern. Verringert Kampfschaden und sperrt Bewegung sowie Überroller. Erneut anklicken zum Lösen.</MSKF_FortressDesc>
+  <MSKF_Anchored>Zuerst den Festungsmodus beenden.</MSKF_Anchored>
 </LanguageData>

@@ -128,7 +128,8 @@ namespace MSKF
             string reason;
             try
             {
-                if (___pawn.jobs?.curDriver is FootprintPathJob route && !route.PermitsStep(___nextCell))
+                if(___pawn is ActivePawn anchored&&anchored.Anchored)reason="fortress";
+                else if (___pawn.jobs?.curDriver is FootprintPathJob route && !route.PermitsStep(___nextCell))
                     reason = "native detour outside planned edge";
                 else if (___pawn.jobs?.curDriver is FootprintMeleeJob melee && !melee.PermitsStep(___nextCell))
                     reason = "native detour outside melee approach edge";
