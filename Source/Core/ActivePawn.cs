@@ -15,6 +15,18 @@ namespace MSKF
             if(until==null)until=new Dictionary<string,long>();
         }
 
+        public override void SpawnSetup(Map map,bool respawningAfterLoad)
+        {
+            base.SpawnSetup(map,respawningAfterLoad);
+            map.GetComponent<FootprintCollision>()?.InvalidateRegistry();
+        }
+
+        public override void DeSpawn(DestroyMode mode=DestroyMode.Vanish)
+        {
+            Map?.GetComponent<FootprintCollision>()?.InvalidateRegistry();
+            base.DeSpawn(mode);
+        }
+
         private static Material sphere;
         private static Material Sphere()
         {

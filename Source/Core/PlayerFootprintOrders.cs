@@ -60,6 +60,14 @@ namespace MSKF
             }
         }
 
+        internal static void CollectLarge(Map map,List<Pawn> result)
+        {
+            if(!IsReady)return;
+            foreach(var def in profiles.Keys)
+                foreach(var t in map.listerThings.ThingsOfDef(def))
+                    if(t is Pawn pawn)result.Add(pawn);
+        }
+
         internal static int RadiusFor(ThingDef race) =>
             IsReady && race != null && profiles.TryGetValue(race, out var profile) ? FootprintCollision.RadiusFor(profile) : 0;
 

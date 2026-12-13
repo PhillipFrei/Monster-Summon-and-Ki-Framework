@@ -33,6 +33,12 @@ static class ActiveTests
         Check(ActiveMath.Repair(0,3,10)==0&&ActiveMath.Repair(8,0,10)==0&&ActiveMath.Repair(float.NaN,2,10)==0);
         bool spent=false;
         Check(ActiveMath.Claim(ref spent)&&!ActiveMath.Claim(ref spent));
+        for(int r=1;r<=4;r++)
+        {
+            Check(FootprintMath.BlocksOverlap(r+1,0,r,0,0,0,0,r));
+            Check(!FootprintMath.BlocksOverlap(r,0,r+1,0,0,0,0,r));
+            Check(FootprintMath.BlocksOverlap(2*r+1,1,2*r,1,r,0,0,r));
+        }
         var ids=new HashSet<int>();
         Check(ActiveMath.First(ids,3)&&!ActiveMath.First(ids,3)&&ActiveMath.First(ids,4));
         Check(ActiveMath.Remaining(1300,1299)==1&&ActiveMath.Remaining(1300,1300)==0);

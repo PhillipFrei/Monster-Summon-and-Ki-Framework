@@ -123,9 +123,8 @@ namespace MSKF
             if (___pawn == null || !___pawn.Spawned || ___pawn.Dead || ___pawn.Downed) return true;
             var state = ___pawn.Map?.GetComponent<FootprintCollision>();
             if (state == null || !state.Active || ___nextCell == ___pawn.Position) return true;
-            // Automatic prototype does not replace ordinary AI pathing. Debug mode retains original map-wide scope.
-            if (!state.DebugActive && !(___pawn.jobs?.curDriver is FootprintPathJob) &&
-                !(___pawn.jobs?.curDriver is FootprintMeleeJob)) return true;
+            // Ordinary movers only interact with registered footprints. No ordinary
+            // pawn-vs-pawn, building or terrain checks are replaced here.
             string reason;
             try
             {
@@ -139,7 +138,7 @@ namespace MSKF
             {
                 state.active = false;
                 Log.Error("[MSKF] Footprint cell-entry check failed: " + ex);
-                if (!(___pawn.jobs?.curDriver is FootprintPathJob) && !(___pawn.jobs?.curDriver is FootprintMeleeJob)) return true;
+                if(state.RadiusFor(___pawn)==0)return true;
                 reason = "footprint check exception";
             }
             // Cancel this path instead of pretending the pawn entered the cell.
@@ -149,14 +148,37 @@ namespace MSKF
             return false;
         }
 
+        internal void InvalidateRegistry()=>cachedTick=int.MinValue;
+
+        internal bool SpaceFree(IntVec3 center,int radius)
+        {
+            RefreshRegistered();
+            foreach(var other in registered)
+            {
+                int r=RadiusFor(other);
+                if(r>0&&FootprintMath.Overlap(center.x,center.z,radius,other.Position.x,other.Position.z,r)>0)return false;
+            }
+            foreach(var cell in CellRect.CenteredOn(center,radius).Cells)
+            {
+                if(!cell.InBounds(map)||!cell.Standable(map))return false;
+                foreach(var thing in cell.GetThingList(map))
+                    if(thing is Pawn||thing is Building||thing is RimWorld.Blueprint||thing is RimWorld.Frame)return false;
+            }
+            return true;
+        }
+
         private void RefreshRegistered()
         {
             int tick = Find.TickManager.TicksGame;
             if (tick == cachedTick) return;
             cachedTick = tick;
             registered.Clear();
-            foreach (var pawn in map.mapPawns.AllPawnsSpawned)
-                if (RadiusFor(pawn) > 0) registered.Add(pawn);
+            if(DebugActive)
+            {
+                foreach(var pawn in map.mapPawns.AllPawnsSpawned)
+                    if(RadiusFor(pawn)>0)registered.Add(pawn);
+            }
+            else PlayerFootprintOrders.CollectLarge(map,registered);
             if (lastLog.Count > 256) lastLog.Clear();
         }
 
@@ -222,7 +244,7 @@ namespace MSKF
             int r = RadiusFor(pawn);
             if (r == 0 && registered.Count == 0) return false;
             // Conservative diagonal sweep: both intermediate cardinal placements must fit.
-            if (r > 0 && old.x != next.x && old.z != next.z)
+            if (old.x != next.x && old.z != next.z)
             {
                 if (BlockedAt(pawn, old, new IntVec3(next.x, old.y, old.z), r, out reason) ||
                     BlockedAt(pawn, old, new IntVec3(old.x, old.y, next.z), r, out reason)) return true;
