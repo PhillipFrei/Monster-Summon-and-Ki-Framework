@@ -1,6 +1,8 @@
 # Monster Summon and Ki Framework
 
-Experimental RimWorld creature framework. No playable release yet.
+Alpha 15 • Experimental build for RimWorld 1.7.5028, .NET 10 AnyCPU. Use a disposable save.
+
+Extract the two mod folders into Mods after removing older copies. Load Harmony, Core, Biotech, optionally Royalty, MSKF Core and MSKF Test Creatures in order. Spawn a new player test golem, draft and select it alone. Try Overrun, Earthquake, Rock throw and Self-reconstruction. The last action needs two granite blocks in a nearby home stockpile. See [test plan](Documentation/TEST-Alpha15.md) and [implementation notes](Documentation/UEBERGABE.md). Runtime verification pending.
 
 ## Build baseline
 - RimWorld 1.7.5028: Krafs.Rimworld.Ref 1.7.5028.

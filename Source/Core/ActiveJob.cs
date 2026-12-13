@@ -28,7 +28,7 @@ namespace MSKF
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
             if(!CreatureGizmos.TryProfile(pawn,out var profile))return false;
-            var d=profile.activeSkills.SingleOrDefault(x=>x.job==job.def);
+            var d=profile.activeSkills.FirstOrDefault(x=>x?.job==job.def);
             return d!=null&&(d.effect!=ActiveEffect.Repair||
                 (ActiveOrders.Valid(pawn,d,job.targetA)&&pawn.Reserve(job.targetA,job,1,-1,null,false)));
         }
@@ -57,7 +57,7 @@ namespace MSKF
             if(!started)
             {
                 if(!CreatureGizmos.TryProfile(pawn,out var profile)){Stop("profile");return;}
-                skill=profile.activeSkills.SingleOrDefault(d=>d.job==job.def);
+                skill=profile.activeSkills.FirstOrDefault(d=>d?.job==job.def);
                 map=pawn.Map;expected=pawn.Position;
                 if(skill==null||skill.ConfigErrors().Any()||!Live()||!ActiveOrders.Valid(pawn,skill,job.targetA)||
                     (((ActivePawn)pawn).until.TryGetValue(skill.defName,out long until)&&until>ActiveOrders.Now))
@@ -92,6 +92,7 @@ namespace MSKF
                 }
                 var delta=job.targetA.Cell-expected;
                 route=new Queue<IntVec3>(ActiveMath.Line(delta.x,delta.z).Select(s=>expected+new IntVec3(s.x,0,s.z)));
+                rollSign=delta.x<0||(delta.x==0&&delta.z<0)?-1:1;
                 rolling=true;
             }
             float budget=(ActiveOrders.Now-ready)*skill.speed/60f;
@@ -99,13 +100,14 @@ namespace MSKF
             {
                 var next=route.Peek();
                 float dist=next.DistanceTo(expected);
+                angle=Math.Min(budget,travelled+dist)*40*rollSign;
                 if(budget<travelled+dist)return;
                 if(!Step(next)){Stop("blocked");return;}
                 travelled+=dist;route.Dequeue();
-                angle+=dist*40*(job.targetA.Cell.x<expected.x?-1:1);
             }
             Stop("destination",true);
         }
+        private int rollSign;
         private float travelled;
         internal static IEnumerable<IntVec3> Sweep(IntVec3 a,IntVec3 b)
         {
@@ -125,11 +127,10 @@ namespace MSKF
                 if(!t.Spawned||t.Map!=map)continue;
                 var victim=t as Pawn;
                 if(victim!=null&&victim.Downed)continue;
-                if(victim==null&&t.def.passability!=Traversability.Impassable&&
-                    (!(t is Building_Door door)||door.Open))continue;
-                if(!Allowed(pawn,t,skill)||!ActiveMath.First(hits,t.thingIDNumber))return false;
+                if(victim==null&&(t is Building_Door door?door.Open:t.def.passability!=Traversability.Impassable))continue;
+                if(!Allowed(pawn,t,skill))return false;
                 int damage=victim==null?skill.buildingDamage:skill.damage;
-                if(damage<=0)return false;
+                if(damage<=0||!ActiveMath.First(hits,t.thingIDNumber))return false;
                 var result=t.TakeDamage(new DamageInfo(DamageDefOf.Blunt,damage,skill.penetration,-1,pawn));
                 Log.Message($"[MSKF] roll #{t.thingIDNumber} dealt={result.totalDamageDealt}");
                 if(!Live())return false;
@@ -140,6 +141,8 @@ namespace MSKF
                 }
             }
             if(!Live()||!state.CanStep(pawn,expected,next)||!state.CanOccupy(pawn,next))return false;
+            // 1.7 Position re-registers the region, cover and thing grids. Reset the path
+            // and drawer without interrupting this job, only after both sweep checks.
             pawn.Position=expected=next;
             pawn.Notify_Teleported(false,true);
             return true;
@@ -150,9 +153,12 @@ namespace MSKF
             if(state.RadiusFor(v)!=0||!v.HostileTo(pawn)||v.Dead||v.InBed()||v.CurJob?.def==JobDefOf.LayDown)return false;
             var delta=next-expected;
             var side=new IntVec3(-delta.z,0,delta.x);
-            foreach(var dir in new[]{side,side * -1,delta})
+            var dirs=delta.x!=0&&delta.z!=0
+                ?new[]{new IntVec3(delta.x,0,0),new IntVec3(0,0,delta.z)}
+                :new[]{side,side * -1,delta};
+            foreach(var dir in dirs)
             {
-                if(dir.x!=0&&dir.z!=0)continue;
+                if(dir==IntVec3.Zero)continue;
                 var at=v.Position;
                 for(int i=1;i<=skill.push;i++)
                 {

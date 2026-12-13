@@ -15,3 +15,4 @@ ProtectionTests.Run(args[1]);
 SuppressionTests.Run(args[1]);
 
 ActiveTests.Run();
+ActivePackage.Check(args[1]);

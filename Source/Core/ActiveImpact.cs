@@ -36,6 +36,7 @@ namespace MSKF
 
     public sealed class ActiveRock : Projectile
     {
+        public override int UpdateRateTicks=>1;
         internal ActiveDef skill;
         private bool spent;
         public override void ExposeData()
@@ -49,11 +50,15 @@ namespace MSKF
             if(!ActiveMath.Claim(ref spent))return;
             var map=Map;
             var caster=Launcher as Pawn;
-            var center=hitThing?.Spawned==true&&hitThing.Map==map?hitThing.Position:Position;
+            var center=Position;
+            if(hitThing?.Spawned==true&&hitThing.Map==map)
+                center=hitThing.OccupiedRect().Cells.OrderBy(c=>c.DistanceToSquared(Position)).First();
             base.Impact(hitThing,blockedByShield);
             if(blockedByShield||skill==null||caster==null||map==null||!center.InBounds(map))return;
             // Independent projectile after release. Cancel if its owner is no longer on this side.
-            ActiveImpact.Apply(caster,skill,map,center,()=>caster.Faction==Faction.OfPlayer&&!caster.Destroyed);
+            if(caster.Destroyed||caster.Faction!=Faction.OfPlayer)return;
+            Log.Message($"[MSKF] impact #{thingIDNumber} at {center}");
+            ActiveImpact.Apply(caster,skill,map,center,()=>!caster.Destroyed&&caster.Faction==Faction.OfPlayer);
         }
     }
 }

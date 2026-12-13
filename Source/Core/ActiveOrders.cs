@@ -43,6 +43,7 @@ namespace MSKF
                 !profile.activeSkills.Contains(d)||!IndependentPlayerControl.CanIssueOrders(p)||!p.Drafted||
                 p.stances.stunner.Stunned||!SuppressionNativeHooks.IsReady||p.Map==null)
                 return "MSKF_NoControl".Translate();
+            if(profile.activeSkills.Count(x=>x?.job==d.job)!=1)return "MSKF_NoControl".Translate();
             if(running==null)
             {
                 if(p.jobs.curDriver is ActiveJob||p.stances.FullBodyBusy)return "MSKF_Channel".Translate();
@@ -74,7 +75,7 @@ namespace MSKF
 
         public static bool Order(Pawn p,ActiveDef d,LocalTargetInfo target)
         {
-            if(Gate(p,d)!=null||!Valid(p,d,target))return false;
+            if(Gate(p,d)!=null||d.ConfigErrors().Any()||!Valid(p,d,target))return false;
             return p.jobs.TryTakeOrderedJob(JobMaker.MakeJob(d.job,target),JobTag.Misc,false);
         }
 
@@ -114,16 +115,18 @@ namespace MSKF
             var cells=new HashSet<IntVec3>();
             var last=p.Position;
             var state=p.Map.GetComponent<FootprintCollision>();
+            IntVec3 contact=IntVec3.Invalid;
             bool blocked=false;
             foreach(var step in ActiveMath.Line(delta.x,delta.z))
             {
                 var cell=p.Position+new IntVec3(step.x,0,step.z);
-                blocked|=!state.CanStep(p,last,cell);
+                if(!blocked&&!state.CanStep(p,last,cell)){contact=cell;blocked=true;}
                 foreach(var c in ActiveJob.Sweep(last,cell))cells.Add(c);
                 last=cell;
             }
             GenDraw.DrawFieldEdges(cells.ToList(),blocked?Color.yellow:Color.green);
             GenDraw.DrawFieldEdges(new List<IntVec3>{x.Cell},Color.white);
+            if(blocked)GenDraw.DrawFieldEdges(CellRect.CenteredOn(contact,1).Cells.ToList(),Color.red);
         }
     }
 }
