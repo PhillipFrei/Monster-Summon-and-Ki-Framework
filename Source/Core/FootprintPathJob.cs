@@ -41,6 +41,12 @@ namespace MSKF
             pawn.jobs.StartJob(JobMaker.MakeJob(def, target), JobCondition.InterruptForced);
         }
 
+        private bool loaded;
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            if(Scribe.mode==LoadSaveMode.LoadingVars)loaded=true;
+        }
         public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
 
         protected override IEnumerable<Toil> MakeNewToils()
@@ -48,7 +54,11 @@ namespace MSKF
             var toil = ToilMaker.MakeToil("MSKF footprint travel");
             toil.defaultCompleteMode = ToilCompleteMode.Never;
             toil.tickIntervalAction = delta => Advance();
-            AddFinishAction(condition=>CreatureMotionApi.Finished(pawn,job,condition));
+            AddFinishAction(condition=>
+            {
+                travelling=false;route=null;
+                CreatureMotionApi.Finished(pawn,job,condition);
+            });
             yield return toil;
         }
 
@@ -85,6 +95,13 @@ namespace MSKF
         {
             try
             {
+                if(loaded)
+                {
+                    CreatureMotionApi.CancelLoaded(pawn,job,CreatureMotion.Move);
+                    pawn.pather.StopDead();
+                    EndJobWith(JobCondition.InterruptForced);
+                    return;
+                }
                 var map = pawn.Map;
                 var state = map?.GetComponent<FootprintCollision>();
                 if (state == null || !state.Active || state.RadiusFor(pawn) == 0)

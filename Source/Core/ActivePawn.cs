@@ -45,15 +45,29 @@ namespace MSKF
             if(anchored&&!Anchored)anchored=false;
             if(Anchored&&pather.Moving)pather.StopDead();
             base.Tick();
+            if(Spawned&&reconcileLoaded)
+            {
+                reconcileLoaded=false;
+                // The native job driver cancels loaded custom orders itself.
+                // A stale ledger must not imply that a non-current job succeeded.
+                if(!(jobs?.curDriver is ActiveJob))abilityLifecycle.CloseOutstanding("load: no tracked active job");
+                if(!(jobs?.curDriver is FootprintPathJob)&&!(jobs?.curDriver is FootprintMeleeJob))
+                    motionLifecycle.CloseOutstanding("load: native or no tracked motion");
+                if(ward!=null&&(!ward.Spawned||ward.Map!=Map||ward.Dead))GuardDuty.Clear(this);
+            }
             if(Spawned&&guardJob>=0&&ward==null)GuardDuty.Clear(this);
             if(Spawned&&autoMeleeJob>=0&&!OwnAutoMelee)autoMeleeJob=-1;
             if(OwnAutoMelee&&(!autoSkills||!IndependentPlayerControl.CanIssueOrders(this)||!Drafted||Anchored))
             {jobs.EndCurrentJob(Verse.AI.JobCondition.InterruptForced);autoMeleeJob=-1;}
-            if(Spawned&&ward!=null&&this.IsHashIntervalTick(45))GuardDuty.Think(this);
-            if(Spawned&&autoSkills&&ward==null&&this.IsHashIntervalTick(90))CreatureTactics.Think(this);
+            if(Spawned&&AutomationReady&&ward!=null&&this.IsHashIntervalTick(45))GuardDuty.Think(this);
+            if(Spawned&&AutomationReady&&autoSkills&&ward==null&&this.IsHashIntervalTick(90))CreatureTactics.Think(this);
         }
 
         internal readonly AbilityLifecycle abilityLifecycle=new AbilityLifecycle();
+        internal readonly AbilityLifecycle motionLifecycle=new AbilityLifecycle();
+        internal int resumeAutomationAt;
+        private bool reconcileLoaded;
+        internal bool AutomationReady=>Find.TickManager.TicksGame>=resumeAutomationAt;
         internal Dictionary<string,long> until=new Dictionary<string,long>();
         public override void ExposeData()
         {
@@ -65,16 +79,22 @@ namespace MSKF
             Scribe_Values.Look(ref autoMeleeJob,"mskfAutoMeleeJob",-1);
             Scribe_Collections.Look(ref until,"mskfCooldownV1",LookMode.Value,LookMode.Value);
             if(until==null)until=new Dictionary<string,long>();
+            AbilitySaveState.Expose(abilityLifecycle,"mskfAbilityV1");
+            AbilitySaveState.Expose(motionLifecycle,"mskfMotionV1");
+            if(Scribe.mode==LoadSaveMode.LoadingVars)reconcileLoaded=true;
         }
 
         public override void SpawnSetup(Map map,bool respawningAfterLoad)
         {
             base.SpawnSetup(map,respawningAfterLoad);
             map.GetComponent<FootprintCollision>()?.InvalidateRegistry();
+            if(respawningAfterLoad){reconcileLoaded=true;resumeAutomationAt=Find.TickManager.TicksGame+120;}
         }
 
         public override void DeSpawn(DestroyMode mode=DestroyMode.Vanish)
         {
+            abilityLifecycle.CloseOutstanding("despawn: result untracked");
+            motionLifecycle.CloseOutstanding("despawn: result untracked");
             anchored=false;ward=null;guardJob=-1;autoMeleeJob=-1;
             Map?.GetComponent<FootprintCollision>()?.InvalidateRegistry();
             base.DeSpawn(mode);

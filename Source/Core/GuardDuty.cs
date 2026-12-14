@@ -46,6 +46,7 @@ namespace MSKF
 
         internal static void Think(ActivePawn p)
         {
+            if(!p.AutomationReady)return;
             var w=p.ward;
             if(!Ally(p,w)||!p.Drafted||p.Anchored||!IndependentPlayerControl.CanIssueOrders(p))
             {Clear(p);return;}

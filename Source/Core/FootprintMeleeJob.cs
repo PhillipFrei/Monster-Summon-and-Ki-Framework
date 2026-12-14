@@ -58,13 +58,23 @@ namespace MSKF
             actor.jobs.StartJob(JobMaker.MakeJob(def, victim), JobCondition.InterruptForced);
         }
 
+        private bool loaded;
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            if(Scribe.mode==LoadSaveMode.LoadingVars)loaded=true;
+        }
         public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
         protected override IEnumerable<Toil> MakeNewToils()
         {
             var toil = ToilMaker.MakeToil("MSKF footprint melee");
             toil.defaultCompleteMode = ToilCompleteMode.Never;
             toil.tickIntervalAction = delta => Advance();
-            AddFinishAction(condition=>CreatureMotionApi.Finished(pawn,job,condition));
+            AddFinishAction(condition=>
+            {
+                travelling=false;route=null;
+                CreatureMotionApi.Finished(pawn,job,condition);
+            });
             yield return toil;
         }
 
@@ -120,6 +130,13 @@ namespace MSKF
         {
             try
             {
+                if(loaded)
+                {
+                    CreatureMotionApi.CancelLoaded(pawn,job,CreatureMotion.Melee);
+                    pawn.pather.StopDead();
+                    EndJobWith(JobCondition.InterruptForced);
+                    return;
+                }
                 var target = Victim;
                 if (!Matches(target))
                 {

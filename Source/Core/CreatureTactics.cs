@@ -43,7 +43,7 @@ namespace MSKF
 
         internal static void Think(ActivePawn p)
         {
-            if(!p.autoSkills||!p.Spawned||!p.Drafted||p.Dead||p.Downed||p.InMentalState||
+            if(!p.autoSkills||!p.AutomationReady||!p.Spawned||!p.Drafted||p.Dead||p.Downed||p.InMentalState||
                 p.jobs.jobQueue.Count!=0||p.pather.Moving||
                 p.stances.FullBodyBusy||!IndependentPlayerControl.CanIssueOrders(p)||!CreatureGizmos.TryProfile(p,out var profile))return;
             if(p.CurJob!=null&&p.CurJobDef!=JobDefOf.Wait_Combat&&p.CurJobDef!=JobDefOf.Wait&&!p.CurJobDef.isIdle)return;

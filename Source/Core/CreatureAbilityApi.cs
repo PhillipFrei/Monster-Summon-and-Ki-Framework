@@ -55,7 +55,7 @@ namespace MSKF
             if(block!=AbilityBlock.None)return Result(block,reasonText);
             if(source==AbilitySource.Autonomous)
             {
-                if(!(pawn is ActivePawn auto)||!auto.autoSkills)
+                if(!(pawn is ActivePawn auto)||!auto.autoSkills||!auto.AutomationReady)
                     return Result(AbilityBlock.AutonomousDisabled,"MSKF_NoControl".Translate());
                 if(pawn.jobs.jobQueue.Count!=0||pawn.pather.Moving||
                     (pawn.CurJob!=null&&!pawn.CurJobDef.isIdle&&pawn.CurJobDef!=JobDefOf.Wait&&pawn.CurJobDef!=JobDefOf.Wait_Combat))

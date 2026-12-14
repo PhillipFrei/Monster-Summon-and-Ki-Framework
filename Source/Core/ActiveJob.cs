@@ -77,9 +77,18 @@ namespace MSKF
         private bool Live()=>!finished&&pawn.Map==map&&pawn.Position==expected&&ActiveOrders.Gate(pawn,skill,this)==null;
         private void Advance()
         {
-            if(loaded){Stop("load");return;}
+            if(loaded)
+            {
+                if(pawn is ActivePawn saved)saved.abilityLifecycle.CancelLoaded(job.loadID,job.def.defName);
+                pawn.pather.StopDead();
+                finished=true;reason="load: no replay";
+                EndJobWith(JobCondition.InterruptForced);
+                return;
+            }
             if(!started)
             {
+                if(!job.playerForced&&(!(pawn is ActivePawn auto)||!auto.autoSkills||!auto.AutomationReady))
+                {Stop("AI disabled or load settling");return;}
                 if(!CreatureGizmos.TryProfile(pawn,out var profile)){Stop("profile");return;}
                 skill=profile.activeSkills.FirstOrDefault(d=>d?.job==job.def);
                 map=pawn.Map;expected=pawn.Position;

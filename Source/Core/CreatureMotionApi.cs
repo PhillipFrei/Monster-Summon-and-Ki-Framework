@@ -22,6 +22,17 @@ namespace MSKF
     {
         private static readonly ConditionalWeakTable<Pawn,AbilityLifecycle> executions=
             new ConditionalWeakTable<Pawn,AbilityLifecycle>();
+        private static AbilityLifecycle Ledger(Pawn p)=>p is ActivePawn a?a.motionLifecycle:
+            executions.GetValue(p,_=>new AbilityLifecycle());
+        private static bool TryLedger(Pawn p,out AbilityLifecycle ledger)
+        {
+            ledger=null;
+            if(p==null)return false;
+            if(p is ActivePawn a){ledger=a.motionLifecycle;return true;}
+            return executions.TryGetValue(p,out ledger);
+        }
+        internal static void CancelLoaded(Pawn p,Job job,CreatureMotion kind)=>
+            Ledger(p).CancelLoaded(job.loadID,kind.ToString());
 
         public static MotionAvailability Query(Pawn p,CreatureMotion kind,LocalTargetInfo? target=null)
         {
@@ -87,7 +98,7 @@ namespace MSKF
             // Delegated player movement uses the same scoped repeated-melee job
             // validation as manual movement, not an unrestricted hostile AI path.
             job.playerForced=true;
-            var ledger=executions.GetValue(p,_=>new AbilityLifecycle());
+            var ledger=Ledger(p);
             ledger.Accept(job.loadID,kind.ToString());
             bool ok=false;
             try
@@ -104,28 +115,28 @@ namespace MSKF
 
         public static AbilityExecution LastExecution(Pawn p)
         {
-            if(p==null||!executions.TryGetValue(p,out var l))return new AbilityExecution(null);
+            if(p==null||!TryLedger(p,out var l))return new AbilityExecution(null);
             return new AbilityExecution(l);
         }
         // Native 1x1 job completion is not tracked by this adapter; only acceptance
         // is known. Footprint driver results are recorded exactly once.
         internal static void Running(Pawn p,Job job,CreatureMotion kind)
         {
-            var l=executions.GetValue(p,_=>new AbilityLifecycle());
+            var l=Ledger(p);
             if(l.JobId!=job.loadID)l.Accept(job.loadID,kind.ToString());
             if(l.Stage==AbilityStage.Accepted)l.Advance(job.loadID,AbilityStage.WarmingUp);
             if(l.Stage==AbilityStage.WarmingUp)l.Advance(job.loadID,AbilityStage.Executing);
         }
         internal static void Finished(Pawn p,Job job,JobCondition condition)
         {
-            if(executions.TryGetValue(p,out var l))
+            if(TryLedger(p,out var l))
                 l.Advance(job.loadID,condition==JobCondition.Succeeded?AbilityStage.Succeeded:
                     condition==JobCondition.Errored||condition==JobCondition.Incompletable?AbilityStage.Failed:AbilityStage.Cancelled,
                     condition.ToString());
         }
         public static bool TryCancel(Pawn p,int id)
         {
-            if(!IndependentPlayerControl.CanIssueOrders(p)||!executions.TryGetValue(p,out var l)||
+            if(!IndependentPlayerControl.CanIssueOrders(p)||!TryLedger(p,out var l)||
                 l.JobId!=id||l.Terminal||p.CurJob?.loadID!=id)return false;
             p.pather.StopDead();p.jobs.EndCurrentJob(JobCondition.InterruptForced);
             l.Advance(id,AbilityStage.Cancelled,"cancelled");
