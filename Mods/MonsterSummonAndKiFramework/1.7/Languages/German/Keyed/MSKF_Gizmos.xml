@@ -22,6 +22,11 @@
   <MSKF_Roll>Überroller</MSKF_Roll>
   <MSKF_RollDesc>Bis zu {0} Felder rollen. Überrollt Einheiten, trifft Feinde und wilde Tiere einmal mit {1} Basisschaden. Feste Hindernisse: {3} Schaden und Stopp. Eigene Einheiten bleiben unverletzt. Abklingzeit {2} Ticks.</MSKF_RollDesc>
   <MSKF_NoControl>Erfordert eine eingezogene, einsatzfähige Kreatur mit aktiver Steuerung und Unterdrückungsprüfung.</MSKF_NoControl>
+  <MSKF_NativeDowned>Kreatur ist tot oder kampfunfähig.</MSKF_NativeDowned>
+  <MSKF_NativeMental>Kreatur befindet sich in einem mentalen Zustand.</MSKF_NativeMental>
+  <MSKF_NativeStunned>Kreatur ist betäubt.</MSKF_NativeStunned>
+  <MSKF_ActiveJobBusy>Eine MSKF-Fähigkeit wird gerade ausgeführt.</MSKF_ActiveJobBusy>
+  <MSKF_NativeStanceBusy>Native Kampfaktion oder Erholungsphase läuft.</MSKF_NativeStanceBusy>
   <MSKF_Channel>Bereits beschäftigt.</MSKF_Channel>
   <MSKF_Wait>Bereit in {0} Ticks.</MSKF_Wait>
   <MSKF_Parts>Benötigte Körperteile fehlen oder sind beschädigt.</MSKF_Parts>

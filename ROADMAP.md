@@ -6,6 +6,7 @@ Nutzerentscheidung: zuerst zuverlässige Kreaturen, Bewegung und KI. Eine Kreatu
 | Alpha 17.3 | AP32–33 | Variable Rumpfflächen, Bewegung, Wegfindung, Rotation |
 | Alpha 17.4 | AP37–38 | Universelle Schnittstellen für Bewegung, Angriffe, Fähigkeiten und Bestandsintegration |
 | Alpha 17.5 | AP39–40 | Stabilität, Speicherung, Performance, integrierte Abnahme |
+| Alpha 17.6 | AP40 Korrektur | Maussteuerung, Waffenlosigkeit, Sperrdiagnose, Überroller-Schaden; Repair vertagt |
 | Alpha 18 | Phase 2 | Golem, Monsterwolf, Drache als Referenzen; manuelle Mechaniken |
 | Alpha 19 | Phase 3 | Universelle konfigurierbare Kampf-KI |
 | Alpha 20 | Phase 4 | Individuelle Spezialfähigkeiten und Ausbau der Angriffs-/Bewegungsmechaniken |
@@ -21,3 +22,6 @@ AP37: gemeinsame nebenwirkungsfreie Abfragen und Startpfade für aktive Fähigke
 
 ## Alpha17.5 – AP39/40 Implementierungsstand
 AP39: persistente Job-Ergebnisprotokolle, sichere Abbruchpolitik für laufende eigene Fähigkeiten und Rumpfjobs beim Laden, Automation-Verzögerung nach Load, begrenzte Suchzulassung je Karte, Performance-Messung in DevMode, Golem-Testgruppen und synthetische Regression. AP40: kumulative Spielabnahme vorbereitet, nicht bestanden oder als erledigt markiert. Tatsächlicher RimWorld/M3-Spieltest, Save-Migration, vollständige Modliste und reale TPS/FPS ausstehend. Phase2/Alpha18 erst nach dokumentierter Spielabnahme und Fehlerpriorisierung. Keine neuen Monster oder KI vorgezogen.
+
+## Alpha17.6 – AP40 Korrekturen (Nutzerentscheidung)
+Selbstrekonstruktion einschließlich zerstörter Teile ist zurückgestellt; keine Änderung ihrer Mechanik. Native Anatomie/Gesundheitsfolgen bleiben, keine zusätzlichen geometrischen Treffer- oder Körperteilgates. Rechte Maustaste für eine ausgewählte eingezogene eigene Kreatur über bestehende MotionAPI; Shift-/Mehrfachauswahl und weitere native Kontextaktionen nicht neu implementiert. Waffenlosigkeit explizit nur für Golem und acht Testgrößen, keine globale Waffenregel oder Entwaffnung alter Saves. Überroller Basisschaden Pawns 100, feste Gebäude 200; Rüstung/Penetration und übrige Mechanik unverändert. Log-Diagnose unterscheidet native Kampfunfähigkeit, Mentalzustand, Betäubung, native Kampfstance und laufenden MSKF-Job. Frühere Alpha17.1-Logdiagnose belegt verfügbare Angriffe nach Faustverlust und später Busy nach Roll; echte Alpha17.6-Laufzeit noch zu prüfen. Frostbite-Konfigurationsmeldung (Steinkörper ohne erfrierbare Teile) bleibt offen, keine künstliche Vulnerabilität. Armor Integrity separat mit/ohne Mod prüfen, nicht umgehen. AP40 bleibt offen. Diese Ergänzung hat für AP40 Vorrang vor früherer Repair-Planung.

@@ -22,6 +22,11 @@
   <MSKF_Roll>Overrun</MSKF_Roll>
   <MSKF_RollDesc>Roll up to {0} cells. Pass through units and hit enemies and wild animals once for {1} base damage. Solid obstacles take {3} damage and stop the roll. Friendly units are unharmed. Cooldown {2} ticks.</MSKF_RollDesc>
   <MSKF_NoControl>Requires a drafted, operational creature with active control and suppression hooks.</MSKF_NoControl>
+  <MSKF_NativeDowned>Creature is dead or incapacitated.</MSKF_NativeDowned>
+  <MSKF_NativeMental>Creature is in a mental state.</MSKF_NativeMental>
+  <MSKF_NativeStunned>Creature is stunned.</MSKF_NativeStunned>
+  <MSKF_ActiveJobBusy>An MSKF ability is being executed.</MSKF_ActiveJobBusy>
+  <MSKF_NativeStanceBusy>Native combat action or recovery is in progress.</MSKF_NativeStanceBusy>
   <MSKF_Channel>Already performing an action.</MSKF_Channel>
   <MSKF_Wait>Ready in {0} ticks.</MSKF_Wait>
   <MSKF_Parts>Required body parts are missing or damaged.</MSKF_Parts>

@@ -1,0 +1,12 @@
+# Alpha17.6 – gezielte AP40 Regression
+
+## Alpha17.6 – AP40 Korrekturen (Nutzerentscheidung)
+Selbstrekonstruktion einschließlich zerstörter Teile ist zurückgestellt; keine Änderung ihrer Mechanik. Native Anatomie/Gesundheitsfolgen bleiben, keine zusätzlichen geometrischen Treffer- oder Körperteilgates. Rechte Maustaste für eine ausgewählte eingezogene eigene Kreatur über bestehende MotionAPI; Shift-/Mehrfachauswahl und weitere native Kontextaktionen nicht neu implementiert. Waffenlosigkeit explizit nur für Golem und acht Testgrößen, keine globale Waffenregel oder Entwaffnung alter Saves. Überroller Basisschaden Pawns 100, feste Gebäude 200; Rüstung/Penetration und übrige Mechanik unverändert. Log-Diagnose unterscheidet native Kampfunfähigkeit, Mentalzustand, Betäubung, native Kampfstance und laufenden MSKF-Job. Frühere Alpha17.1-Logdiagnose belegt verfügbare Angriffe nach Faustverlust und später Busy nach Roll; echte Alpha17.6-Laufzeit noch zu prüfen. Frostbite-Konfigurationsmeldung (Steinkörper ohne erfrierbare Teile) bleibt offen, keine künstliche Vulnerabilität. Armor Integrity separat mit/ohne Mod prüfen, nicht umgehen. AP40 bleibt offen. Diese Ergänzung hat für AP40 Vorrang vor früherer Repair-Planung.
+
+## Spieltest
+Beide Ordner vollständig ersetzen; im Startup muss Core 0.0.1-alpha.17.6 stehen. Frischer entbehrlicher Save. Minimalmodliste zuerst, volle Modliste anschließend.
+1. Spieler/neutral/hostile Golem und Testgrößen neu spawnen: weapon=none. Runenplatz; normale menschliche NPCs weiterhin bewaffnet. Alte gespeicherte Golems werden nicht automatisch entwaffnet.
+2. Einen eigenen Golem draften und auf freie Fläche rechtsklicken; feindlichen Pawn rechtsklicken (auch Rumpfzelle); Move/Melee-Gizmo bleibt Fallback. Wand, Engstelle, freundlicher Pawn, Zielmodus, native Pawn-Steuerung, ungedraftet/fremd, Pause/Speed und Save/Load prüfen. Shift und Mehrfachauswahl nutzen weiterhin den nativen Pfad.
+3. Faust zerstören, native Downed/Mental/Stunned/FullBodyBusy/stanceTicks aus Dev-Diagnose prüfen; Quake/Roll/Throw/Hurl soweit nicht anderweitig gesperrt. Beide Beine/Runenkern als echte native Gesundheitsgrenzen separat. Während normalem Nahkampf und nach Ablauf der Erholungsstance prüfen. Kein Selbstrekonstruktions-Abnahmetest.
+4. Überroller auf ungerüsteten Gegner und Wand: Basis 100/200 vor nativer Rüstung; Friendly Fire, Dedup, Stop unverändert. Armor Integrity einzeln vergleichen. Diagnose bei Abbruch mit Gate-/Positionsgrund.
+5. Weiterhin kumulativer AP40-Test; keine Freigabe Phase 2 durch Build allein.

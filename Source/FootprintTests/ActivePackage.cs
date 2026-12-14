@@ -43,6 +43,20 @@ internal static class ActivePackage
            (string)defs.Element("ThingDef").Element("thingClass")!="MSKF.ActiveRock"||
            (string)defs.Element("ThingDef").Element("defName")!=(string)skills["MSKF_Throw"].Element("projectile"))
             throw new Exception("Invalid resource or projectile");
+        var roll=skills["MSKF_Roll"];
+        if((int)roll.Element("damage")!=100||(int)roll.Element("buildingDamage")!=200)
+            throw new Exception("Alpha17.6 Overrun balance drift");
+        var kinds=new[]{"TestGolem.xml","RumpfTestCreatures.xml"}
+            .SelectMany(file=>Read(Path.Combine(root,file)).Elements("PawnKindDef")).ToArray();
+        if(kinds.Length!=9||kinds.Any(k=>(string)k.Element("weaponMoney")!="0~0"||
+            k.Element("weaponTags")==null||k.Element("weaponTags").HasElements))
+            throw new Exception("Weaponless test kind configuration drift");
+        if(!(bool)profile.Element("preventWeaponGeneration")||
+           Read(Path.Combine(root,"RumpfTestCreatures.xml")).Elements("MSKF.CreatureProfileDef")
+               .Any(p=>(bool?)p.Element("preventWeaponGeneration")!=true))
+            throw new Exception("Weaponless test profile opt-in drift");
+        foreach(var key in new[]{"MSKF_NativeDowned","MSKF_NativeMental","MSKF_NativeStunned","MSKF_ActiveJobBusy","MSKF_NativeStanceBusy"})
+            if(!langs[0].Contains(key))throw new Exception("Missing control diagnosis "+key);
         var quake=skills["MSKF_Quake"];
         if((int)quake.Element("damage")!=15||(int)quake.Element("buildingDamage")!=75||
             (int)quake.Element("rockDamage")!=100)

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -46,6 +47,67 @@ namespace MSKF
                 foreach (var method in patched) harmony.Unpatch(method, HarmonyPatchType.All, harmony.Id);
                 Log.Error("[MSKF] Independent control unavailable; native behaviour retained: " + ex);
             }
+        }
+
+        internal static bool MouseReady { get; private set; }
+        // Separate hook: failure must not disable draft and movement gizmos.
+        internal static void InstallMouseOrders()
+        {
+            if (!IsReady || MouseReady) return;
+            var harmony = new Harmony(FrameworkMod.PackageId + ".mouseorders");
+            var method = AccessTools.DeclaredMethod(typeof(Selector), "HandleMapClicks", Type.EmptyTypes);
+            try
+            {
+                if (method == null || method.IsStatic || method.ReturnType != typeof(void))
+                    throw new NotSupportedException("Unsupported native Selector.HandleMapClicks.");
+                harmony.Patch(method, prefix: new HarmonyMethod(typeof(IndependentPlayerControl).GetMethod(
+                    nameof(BeforeMapClicks), BindingFlags.Static | BindingFlags.NonPublic)));
+                MouseReady = true;
+                Log.Message("[MSKF] Scoped single-creature right-click orders installed.");
+            }
+            catch (Exception ex)
+            {
+                if (method != null) harmony.Unpatch(method, HarmonyPatchType.All, harmony.Id);
+                Log.Error("[MSKF] Mouse orders unavailable; movement gizmos retained: " + ex);
+            }
+        }
+
+        // Native selector filters map clicks. Leave other pawns, targeting, multi-selection
+        // and shift orders native. No fake colonist or mech identity.
+        private static bool BeforeMapClicks(Selector __instance)
+        {
+            var e = Event.current;
+            if (e == null || e.type != EventType.MouseDown || e.button != 1 || e.shift ||
+                Find.Targeter.IsTargeting || __instance.NumSelected != 1 ||
+                !(__instance.SingleSelectedThing is Pawn pawn) ||
+                !Ready(pawn, Find.CurrentMap, true)) return true;
+            var map = pawn.Map;
+            var cell = UI.MouseCell();
+            if (!cell.InBounds(map) || cell.Fogged(map)) return true;
+            var victim = cell.GetThingList(map).OfType<Pawn>()
+                .FirstOrDefault(v => v != pawn && v.Spawned && !v.Dead && !v.Downed && pawn.HostileTo(v));
+            if (victim == null)
+            {
+                var state = map.GetComponent<FootprintCollision>();
+                var large = new List<Pawn>();
+                PlayerFootprintOrders.CollectLarge(map, large);
+                var targets = large.Where(v => v != pawn && v.Spawned && !v.Dead && !v.Downed &&
+                    pawn.HostileTo(v) && state != null && state.Shape(v).Contains(cell.x, cell.z)).Take(2).ToArray();
+                if (targets.Length == 1) victim = targets[0];
+            }
+            if (victim == null && (cell.GetThingList(map).OfType<Pawn>().Any(v => v != pawn) || !cell.Standable(map)))
+                return true;
+            var kind = victim == null ? CreatureMotion.Move : CreatureMotion.Melee;
+            LocalTargetInfo target = victim == null ? new LocalTargetInfo(cell) : new LocalTargetInfo(victim);
+            var result = CreatureMotionApi.Query(pawn, kind, target);
+            if (!result.Available)
+                Messages.Message(result.Reason, MessageTypeDefOf.RejectInput, false);
+            else if (!CreatureMotionApi.TryStart(pawn, kind, target, out result))
+                Messages.Message(result.Reason ?? "MSKF_IndependentOrderFailed".Translate().ToString(), MessageTypeDefOf.RejectInput, false);
+            else
+                Log.Message("[MSKF] Mouse order " + pawn.ThingID + " " + kind + " -> " + target);
+            e.Use();
+            return false;
         }
 
         private static void Patch(Harmony harmony, List<MethodInfo> patched, Type type,

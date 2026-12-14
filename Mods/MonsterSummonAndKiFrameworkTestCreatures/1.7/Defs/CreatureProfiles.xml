@@ -16,7 +16,7 @@
     <activeSkills><li>MSKF_Roll</li><li>MSKF_Quake</li><li>MSKF_Throw</li><li>MSKF_Repair</li><li>MSKF_Hurl</li></activeSkills>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>3</collisionLength>
-    <independentPlayerControl>true</independentPlayerControl>
+    <independentPlayerControl>true</independentPlayerControl><preventWeaponGeneration>true</preventWeaponGeneration>
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalMeleeHitZones>false</experimentalMeleeHitZones>

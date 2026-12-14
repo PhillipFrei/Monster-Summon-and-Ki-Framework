@@ -10,7 +10,7 @@ namespace MSKF
     public sealed class FrameworkMod : Mod
     {
         public const string PackageId = "phillipfrei.mskf.core";
-        public const string Version = "0.0.1-alpha.17.5";
+        public const string Version = "0.0.1-alpha.17.6";
 
         public FrameworkMod(ModContentPack content) : base(content)
         {
@@ -40,11 +40,13 @@ namespace MSKF
                 Log.Message("[MSKF] Creature profiles: " + profiles.Count + " loaded, " + valid + " valid.");
                 HitZoneResolver.SelfTest();
                 FootprintMath.SelfTest();
-                Log.Message("[MSKF] Footprint geometry self-test PASS: 16 legacy checks; Alpha17.5: scoped save ledgers, load cancellation, map admission and runtime performance tools.");
+                Log.Message("[MSKF] Footprint geometry self-test PASS: 16 legacy checks; Alpha17.6: scoped map clicks, weapon-generation policy, explicit ability diagnostics and overrun balance.");
                 RunPatchProbe();
                 CreatureLifePolicy.Install(profiles);
                 IndependentPlayerControl.Install(profiles);
+                CreatureWeaponPolicy.Install(profiles);
                 PlayerFootprintOrders.Install(profiles);
+                IndependentPlayerControl.InstallMouseOrders();
                 RumpfCombatContact.Install(profiles);
                 CreatureGizmos.Install(profiles);
                 CreatureGizmos.Register(IndependentPlayerControl.Commands);

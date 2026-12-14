@@ -52,9 +52,16 @@ namespace MSKF
         {
             reason=null;
             if(!(p is ActivePawn a)||!CreatureGizmos.TryProfile(p,out var profile)||d==null||
-                !profile.activeSkills.Contains(d)||!IndependentPlayerControl.CanIssueOrders(p)||!p.Drafted||
-                p.stances.stunner.Stunned||p.Map==null||!SuppressionNativeHooks.IsReady)
+                !profile.activeSkills.Contains(d)||p.Map==null)
             {reason="MSKF_NoControl".Translate();return AbilityBlock.Control;}
+            if(p.Dead||p.Destroyed||p.Downed)
+            {reason="MSKF_NativeDowned".Translate();return AbilityBlock.Control;}
+            if(p.InMentalState)
+            {reason="MSKF_NativeMental".Translate();return AbilityBlock.Control;}
+            if(!IndependentPlayerControl.CanIssueOrders(p)||!p.Drafted||!SuppressionNativeHooks.IsReady)
+            {reason="MSKF_NoControl".Translate();return AbilityBlock.Control;}
+            if(p.stances.stunner.Stunned)
+            {reason="MSKF_NativeStunned".Translate();return AbilityBlock.Control;}
             if(d.effect==ActiveEffect.Roll&&(p.Map.GetComponent<FootprintCollision>()?.RadiusFor(p)??0)==0)
             {reason="MSKF_NoControl".Translate();return AbilityBlock.Control;}
             if(a.Anchored&&d.effect==ActiveEffect.Roll)
@@ -63,8 +70,10 @@ namespace MSKF
             {reason="MSKF_NoControl".Translate();return AbilityBlock.InvalidDefinition;}
             if(running==null)
             {
-                if((p.jobs.curDriver is ActiveJob&&p.CurJob.playerForced)||p.stances.FullBodyBusy)
-                {reason="MSKF_Channel".Translate();return AbilityBlock.Busy;}
+                if(p.jobs.curDriver is ActiveJob&&p.CurJob?.playerForced==true)
+                {reason="MSKF_ActiveJobBusy".Translate();return AbilityBlock.Busy;}
+                if(p.stances.FullBodyBusy)
+                {reason="MSKF_NativeStanceBusy".Translate();return AbilityBlock.Busy;}
                 if(a.until.TryGetValue(d.defName,out long end)&&end>Now)
                 {reason="MSKF_Wait".Translate((int)ActiveMath.Remaining(end,Now));return AbilityBlock.Cooldown;}
             }

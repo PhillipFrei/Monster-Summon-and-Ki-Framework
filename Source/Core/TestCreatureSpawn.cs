@@ -114,6 +114,7 @@ namespace MSKF
                 if(!state.SpaceFree(envelope))
                 {Log.Warning("[MSKF] Test spawn refused: rotation envelope not clear.");return;}
                 var pawn=PawnGenerator.GeneratePawn(kind,faction);
+                CreatureWeaponPolicy.EnsureNewSpawnUnarmed(pawn,profile);
                 if(!state.SpaceFree(envelope))
                 {pawn.Destroy(DestroyMode.Vanish);return;}
                 GenSpawn.Spawn(pawn,cell,map);
@@ -125,7 +126,7 @@ namespace MSKF
                 }
                 Log.Message("[MSKF] Test golem spawned: " + pawn.ThingID + " faction=" + faction.Name +
                     " relation=" + relation + " at " + cell + " playerControlled=" + pawn.IsPlayerControlled +
-                    " drafter=" + (pawn.drafter != null));
+                    " drafter=" + (pawn.drafter != null) + " weapon=" + (pawn.equipment?.Primary?.def.defName ?? "none"));
             }
             catch (Exception ex) { Log.Error("[MSKF] Test golem spawn failed: " + ex); }
         }

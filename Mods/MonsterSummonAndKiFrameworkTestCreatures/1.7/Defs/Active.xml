@@ -3,7 +3,7 @@
   <MSKF.ActiveDef>
     <defName>MSKF_Roll</defName><job>MSKF_RollJob</job><effect>Roll</effect><autoPriority>20</autoPriority><minTargets>1</minTargets>
     <rule>groundMove</rule><category>Movement</category><icon>MSKF/Creatures/Golem/Golem_south</icon>
-    <range>25</range><speed>12</speed><damage>50</damage><buildingDamage>100</buildingDamage>
+    <range>25</range><speed>12</speed><damage>100</damage><buildingDamage>200</buildingDamage>
     <push>3</push><cooldown>1200</cooldown><warmup>15</warmup>
   </MSKF.ActiveDef>
   <JobDef><defName>MSKF_QuakeJob</defName><driverClass>MSKF.ActiveJob</driverClass><reportString>striking the ground.</reportString></JobDef>

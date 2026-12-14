@@ -50,6 +50,7 @@
     <label>MSKF rumpf test 1x1</label>
     <race>MSKF_RumpfTest1x1</race>
     <combatPower>100</combatPower>
+    <weaponMoney>0~0</weaponMoney><weaponTags Inherit="False" />
     <lifeStages>
       <li>
         <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
@@ -64,7 +65,7 @@
     <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>1</collisionWidth><collisionLength>1</collisionLength>
-    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <independentPlayerControl>true</independentPlayerControl><preventWeaponGeneration>true</preventWeaponGeneration><experimentalGroundCollision>true</experimentalGroundCollision>
     <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
@@ -117,6 +118,7 @@
     <label>MSKF rumpf test 2x2</label>
     <race>MSKF_RumpfTest2x2</race>
     <combatPower>100</combatPower>
+    <weaponMoney>0~0</weaponMoney><weaponTags Inherit="False" />
     <lifeStages>
       <li>
         <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
@@ -131,7 +133,7 @@
     <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>2</collisionWidth><collisionLength>2</collisionLength>
-    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <independentPlayerControl>true</independentPlayerControl><preventWeaponGeneration>true</preventWeaponGeneration><experimentalGroundCollision>true</experimentalGroundCollision>
     <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
@@ -184,6 +186,7 @@
     <label>MSKF rumpf test 2x3</label>
     <race>MSKF_RumpfTest2x3</race>
     <combatPower>100</combatPower>
+    <weaponMoney>0~0</weaponMoney><weaponTags Inherit="False" />
     <lifeStages>
       <li>
         <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
@@ -198,7 +201,7 @@
     <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>2</collisionWidth><collisionLength>3</collisionLength>
-    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <independentPlayerControl>true</independentPlayerControl><preventWeaponGeneration>true</preventWeaponGeneration><experimentalGroundCollision>true</experimentalGroundCollision>
     <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
@@ -251,6 +254,7 @@
     <label>MSKF rumpf test 3x4</label>
     <race>MSKF_RumpfTest3x4</race>
     <combatPower>100</combatPower>
+    <weaponMoney>0~0</weaponMoney><weaponTags Inherit="False" />
     <lifeStages>
       <li>
         <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
@@ -265,7 +269,7 @@
     <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>4</collisionLength>
-    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <independentPlayerControl>true</independentPlayerControl><preventWeaponGeneration>true</preventWeaponGeneration><experimentalGroundCollision>true</experimentalGroundCollision>
     <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
@@ -318,6 +322,7 @@
     <label>MSKF rumpf test 3x5</label>
     <race>MSKF_RumpfTest3x5</race>
     <combatPower>100</combatPower>
+    <weaponMoney>0~0</weaponMoney><weaponTags Inherit="False" />
     <lifeStages>
       <li>
         <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
@@ -332,7 +337,7 @@
     <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>5</collisionLength>
-    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <independentPlayerControl>true</independentPlayerControl><preventWeaponGeneration>true</preventWeaponGeneration><experimentalGroundCollision>true</experimentalGroundCollision>
     <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
@@ -385,6 +390,7 @@
     <label>MSKF rumpf test 5x5</label>
     <race>MSKF_RumpfTest5x5</race>
     <combatPower>100</combatPower>
+    <weaponMoney>0~0</weaponMoney><weaponTags Inherit="False" />
     <lifeStages>
       <li>
         <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
@@ -399,7 +405,7 @@
     <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>5</collisionWidth><collisionLength>5</collisionLength>
-    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <independentPlayerControl>true</independentPlayerControl><preventWeaponGeneration>true</preventWeaponGeneration><experimentalGroundCollision>true</experimentalGroundCollision>
     <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
@@ -452,6 +458,7 @@
     <label>MSKF rumpf test 7x7</label>
     <race>MSKF_RumpfTest7x7</race>
     <combatPower>100</combatPower>
+    <weaponMoney>0~0</weaponMoney><weaponTags Inherit="False" />
     <lifeStages>
       <li>
         <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
@@ -466,7 +473,7 @@
     <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>7</collisionWidth><collisionLength>7</collisionLength>
-    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <independentPlayerControl>true</independentPlayerControl><preventWeaponGeneration>true</preventWeaponGeneration><experimentalGroundCollision>true</experimentalGroundCollision>
     <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
@@ -519,6 +526,7 @@
     <label>MSKF rumpf test 9x9</label>
     <race>MSKF_RumpfTest9x9</race>
     <combatPower>100</combatPower>
+    <weaponMoney>0~0</weaponMoney><weaponTags Inherit="False" />
     <lifeStages>
       <li>
         <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
@@ -533,7 +541,7 @@
     <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>9</collisionWidth><collisionLength>9</collisionLength>
-    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <independentPlayerControl>true</independentPlayerControl><preventWeaponGeneration>true</preventWeaponGeneration><experimentalGroundCollision>true</experimentalGroundCollision>
     <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>

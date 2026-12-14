@@ -85,6 +85,7 @@ namespace MSKF
             {
                 if(!Material(stack)||!Free(center))return;
                 created=PawnGenerator.GeneratePawn(Recipe.kind,Faction.OfPlayer);
+                CreatureWeaponPolicy.EnsureNewSpawnUnarmed(created,DefDatabase<CreatureProfileDef>.AllDefsListForReading.FirstOrDefault(p=>p.race==created.def));
                 if(!Free(center)||!Material(stack))return;
                 GenSpawn.Spawn(created,center,Map);
                 reason="native spawn, independent control, footprint or material validation failed";

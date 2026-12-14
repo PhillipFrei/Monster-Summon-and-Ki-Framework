@@ -48,6 +48,7 @@
     <label>MSKF test golem</label>
     <race>MSKF_TestGolem</race>
     <combatPower>100</combatPower>
+    <weaponMoney>0~0</weaponMoney><weaponTags Inherit="False" />
     <lifeStages>
       <li>
         <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>

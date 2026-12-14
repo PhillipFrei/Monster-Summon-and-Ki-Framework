@@ -74,7 +74,14 @@ namespace MSKF
             finished=true;reason=why;rolling=false;
             EndJobWith(success?JobCondition.Succeeded:JobCondition.Incompletable);
         }
-        private bool Live()=>!finished&&pawn.Map==map&&pawn.Position==expected&&ActiveOrders.Gate(pawn,skill,this)==null;
+        private string LiveReason()
+        {
+            if(finished)return "finished";
+            if(pawn.Map!=map)return "map changed";
+            if(pawn.Position!=expected)return "position changed";
+            return ActiveOrders.Gate(pawn,skill,this);
+        }
+        private bool Live()=>LiveReason()==null;
         private void Advance()
         {
             if(loaded)
@@ -112,7 +119,8 @@ namespace MSKF
                 Log.Message($"[MSKF] start {skill.defName} #{pawn.thingIDNumber} {expected} -> {job.targetA}");
             }
             if(!job.playerForced&&!((ActivePawn)pawn).autoSkills){Stop("AI disabled");return;}
-            if(!Live()){Stop("control, position, parts or suppression");return;}
+            var liveReason=LiveReason();
+            if(liveReason!=null){Stop(liveReason);return;}
             if(grip!=null&&!grip.Attached){Stop("grip lost");return;}
             if(ActiveOrders.Now<ready)return;
             if(route==null)
@@ -159,7 +167,7 @@ namespace MSKF
                 float dist=next.DistanceTo(expected);
                 angle=Math.Min(budget,travelled+dist)*40*rollSign;
                 if(budget<travelled+dist)return;
-                if(!Step(next)){Stop("blocked");return;}
+                if(!Step(next)){Stop(LiveReason()??"blocked");return;}
                 travelled+=dist;route.Dequeue();
             }
             Stop("destination",true);

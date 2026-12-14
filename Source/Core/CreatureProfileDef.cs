@@ -27,6 +27,8 @@ namespace MSKF
         public int collisionWidth = 1;
         public int collisionLength = 1;
         public bool independentPlayerControl;
+        // Explicit opt-in; future weapon-using creatures keep native generation.
+        public bool preventWeaponGeneration;
         public bool experimentalGroundCollision;
         // Ground body contact only; never selects an anatomical hit part.
         public bool rumpfCombatContact;

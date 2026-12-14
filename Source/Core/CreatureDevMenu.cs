@@ -157,13 +157,17 @@ namespace MSKF
             {
                 s.AppendLine("race="+p.def.defName+" mech="+p.RaceProps.IsMechanoid+" organic="+p.RaceProps.IsFlesh+
                     " faction="+p.Faction?.Name+" drafted="+p.Drafted+" downed="+p.Downed+" mental="+p.InMentalState+
-                    " control="+IndependentPlayerControl.CanIssueOrders(p)+" position="+p.Position+
+                    " control="+IndependentPlayerControl.CanIssueOrders(p)+" stunned="+(p.stances?.stunner?.Stunned==true)+
+                    " fullBodyBusy="+(p.stances?.FullBodyBusy==true)+" stance="+p.stances?.curStance?.GetType().Name+
+                    " stanceTicks="+(p.stances?.curStance is Stance_Busy busy?busy.ticksLeft:0)+
+                    " weapon="+(p.equipment?.Primary?.def.defName??"none")+" position="+p.Position+
                     " job="+p.CurJobDef+" moving="+(p.pather?.Moving==true)+" path nodes="+(p.pather?.curPath?.NodesLeftCount??0));
                 if(p is ActivePawn active)
                     s.AppendLine("fortress="+active.Anchored+" auto="+active.autoSkills+" ward="+active.ward?.ThingID);
                 s.AppendLine("food tracker="+(p.needs?.food!=null)+" energy tracker="+(p.needs?.energy!=null)+" rest tracker="+(p.needs?.rest!=null)+
                     " life hooks="+CreatureLifePolicy.IsReady+" independent hooks="+IndependentPlayerControl.IsReady+
-                    " footprint hooks="+PlayerFootprintOrders.IsReady+" aura hooks="+SuppressionNativeHooks.IsReady);
+                    " footprint hooks="+PlayerFootprintOrders.IsReady+" mouse hooks="+IndependentPlayerControl.MouseReady+
+                    " weapon hooks="+CreatureWeaponPolicy.IsReady+" aura hooks="+SuppressionNativeHooks.IsReady);
                 foreach(var part in p.RaceProps.body.AllParts)
                     s.AppendLine(PartLabel(part)+" HP "+p.health.hediffSet.GetPartHealth(part).ToString("F1")+
                         "/"+part.def.GetMaxHealth(p).ToString("F1")+" missing="+p.health.hediffSet.PartIsMissing(part));
