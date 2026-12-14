@@ -93,6 +93,15 @@ namespace MSKF
             return true;
         }
 
+        internal bool HasPlannedFacing => route!=null;
+        internal IEnumerable<IntVec3> PreviewRoute()
+        {
+            if(route==null||pawn.Map==null)yield break;
+            bool oriented=pawn.Map.GetComponent<FootprintCollision>()?.NeedsFacing(pawn)==true;
+            for(int i=index;i<route.Count;i++)
+                yield return FootprintNavigation.Cell(route[i],pawn.Map.Size.x,oriented);
+        }
+
         internal bool PermitsStep(IntVec3 next) => travelling && next == expected &&
             (Gate?.NeedsFacing(pawn)!=true||pawn.Rotation.AsInt==expectedFacing);
         public override void Notify_PatherFailed() => Replan("native path failed or blocked");
@@ -161,6 +170,7 @@ namespace MSKF
                 {
                     if (pawn.stances.FullBodyBusy || now < nextAttackAt) return;
                     pawn.pather.StopDead();
+                    route=null;travelling=false;
                     if (pawn.meleeVerbs.TryMeleeAttack(target))
                     {
                         submitted = true;
@@ -179,10 +189,16 @@ namespace MSKF
                 {
                     targetAt = target.Position;
                     targetFacing=target.Rotation.AsInt;
-                    var status = FootprintNavigation.Find(pawn,Gate,(cell,face)=>Contact(cell,face,out _,out _),
+                    var status = FootprintNavigation.Find(pawn,Gate,(cell,goalFacing)=>Contact(cell,goalFacing,out _,out _),
                         Budget,true,out route);
                     if (status != FootprintPathSearch.Status.Found)
-                    { route=null; Log.Message("[MSKF] Footprint melee approach refused: " + status); EndJobWith(JobCondition.Incompletable); return; }
+                    {
+                        route=null;
+                        if(status==FootprintPathSearch.Status.BudgetExceeded)
+                        {Log.Message("[MSKF] Footprint melee approach refused: " + status);EndJobWith(JobCondition.Incompletable);}
+                        else Replan("no approach");
+                        return;
+                    }
                     index=0;
                     Log.Message("[MSKF] Footprint melee approach planned: " + route.Count + " steps.");
                 }

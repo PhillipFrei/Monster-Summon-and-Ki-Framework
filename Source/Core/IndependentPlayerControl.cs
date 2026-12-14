@@ -120,7 +120,9 @@ namespace MSKF
                 target.IsValid && target.Cell.InBounds(map) && !target.Cell.Fogged(map) &&
                 (attack ? target.Pawn != null && target.Pawn != pawn && target.Pawn.Spawned &&
                     target.Pawn.Map == map && !target.Pawn.Dead && !target.Pawn.Downed && pawn.HostileTo(target.Pawn) :
-                    !target.HasThing && target.Cell.Standable(map));
+                    !target.HasThing && target.Cell.Standable(map) &&
+                    (!profile.experimentalGroundCollision||profile.collisionWidth==1&&profile.collisionLength==1||
+                    map.GetComponent<FootprintCollision>()?.CanOccupyAny(pawn,target.Cell)==true));
             if (!Ready(pawn, map, true)) return;
             Find.Targeter.BeginTargeting(new TargetingParameters
             {

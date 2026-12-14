@@ -68,6 +68,15 @@ namespace MSKF
         }
 
         // Cell-entry guard prevents a native detour from departing from a planned edge.
+        internal bool HasPlannedFacing => route!=null;
+        internal IEnumerable<IntVec3> PreviewRoute()
+        {
+            if(route==null||pawn.Map==null)yield break;
+            bool oriented=pawn.Map.GetComponent<FootprintCollision>()?.NeedsFacing(pawn)==true;
+            for(int i=index;i<route.Count;i++)
+                yield return FootprintNavigation.Cell(route[i],pawn.Map.Size.x,oriented);
+        }
+
         internal bool PermitsStep(IntVec3 next) => travelling && next == expected &&
             (pawn.Map?.GetComponent<FootprintCollision>()?.NeedsFacing(pawn)!=true||pawn.Rotation.AsInt==expectedFacing);
 
@@ -112,19 +121,20 @@ namespace MSKF
                     }
                 }
                 if (!state.CanOccupyAny(pawn, goal))
-                { Log.Message("[MSKF] Footprint route refused: invalid destination."); EndJobWith(JobCondition.Incompletable); return; }
+                { Invalidate("destination blocked"); return; }
                 if (pawn.Position == goal && state.CanOccupy(pawn,goal))
                 { Log.Message("[MSKF] Footprint route arrived: " + goal); EndJobWith(JobCondition.Succeeded); return; }
                 int width = map.Size.x;
                 if (route == null)
                 {
-                    var status = FootprintNavigation.Find(pawn,state,(cell,face)=>cell==goal&&state.CanOccupy(pawn,cell,face),
+                    var status = FootprintNavigation.Find(pawn,state,(cell,goalFacing)=>cell==goal&&state.CanOccupy(pawn,cell,goalFacing),
                         SearchBudget,false,out route,goal);
                     if (status != FootprintPathSearch.Status.Found)
                     {
                         route = null;
-                        Log.Message("[MSKF] Footprint route refused: " + status);
-                        EndJobWith(JobCondition.Incompletable);
+                        if(status==FootprintPathSearch.Status.BudgetExceeded)
+                        {Log.Message("[MSKF] Footprint route refused: " + status);EndJobWith(JobCondition.Incompletable);}
+                        else Invalidate("no route");
                         return;
                     }
                     index = 0;

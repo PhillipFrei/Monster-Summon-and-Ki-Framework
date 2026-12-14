@@ -24,6 +24,8 @@ namespace MSKF
         }
         private bool active;
         private static bool patchInstalled;
+        private Pawn permittedTurn;
+        private int permittedFacing=-1;
         private readonly Dictionary<ThingDef, CreatureProfileDef> radii = new Dictionary<ThingDef, CreatureProfileDef>();
         private readonly List<Pawn> registered = new List<Pawn>();
         private int cachedTick = int.MinValue;
@@ -167,8 +169,9 @@ namespace MSKF
             // While executing an oriented edge, preserve the planned facing. Turns
             // are separate nodes executed when stationary; no native visual turn may
             // change the occupied rectangle during translation.
-            if(pawn.pather?.Moving==true&&(pawn.jobs?.curDriver is FootprintPathJob||pawn.jobs?.curDriver is FootprintMeleeJob))
-                return false;
+            bool planned=pawn.jobs?.curDriver is FootprintPathJob move&&move.HasPlannedFacing||
+                pawn.jobs?.curDriver is FootprintMeleeJob melee&&melee.HasPlannedFacing;
+            if(planned&&(state.permittedTurn!=pawn||state.permittedFacing!=__0.AsInt))return false;
             try{return state.CanTurn(pawn,pawn.Position,pawn.Rotation.AsInt,__0.AsInt);}
             catch(Exception ex){Log.ErrorOnce("[MSKF] Rumpf rotation refused: "+ex,8764512);return false;}
         }
@@ -329,8 +332,13 @@ namespace MSKF
         internal bool TryTurn(Pawn pawn,int facing)
         {
             if(pawn==null||pawn.pather?.Moving==true||!CanTurn(pawn,pawn.Position,pawn.Rotation.AsInt,facing))return false;
-            pawn.Rotation=new Rot4(facing);
-            return pawn.Rotation.AsInt==facing;
+            permittedTurn=pawn;permittedFacing=facing;
+            try
+            {
+                pawn.Rotation=new Rot4(facing);
+                return pawn.Rotation.AsInt==facing;
+            }
+            finally{permittedTurn=null;permittedFacing=-1;}
         }
 
         private bool BlockedFrom(Pawn pawn,IntVec3 old,IntVec3 next,out string reason)=>

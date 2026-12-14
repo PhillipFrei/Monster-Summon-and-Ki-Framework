@@ -64,6 +64,9 @@ internal sealed class MeleeApiCheck : ISignatureTypeProvider<string, object>
         CheckMethod(md,provider,"StunHandler","Notify_DamageApplied",false,"Void","Verse.DamageInfo");
         CheckMethod(md,provider,"Pawn","Notify_Teleported",false,"Void","Boolean","Boolean");
         CheckMethod(md,provider,"Thing","set_Position",false,"Void","Verse.IntVec3");
+        CheckMethod(md,provider,"Thing","set_Rotation",false,"Void","Verse.Rot4");
+        CheckMethod(md,provider,"Rot4",".ctor",false,"Void","Int32");
+        Console.WriteLine("AP32 native rotation setter and Rot4 constructor reference signatures PASS.");
         CheckMethod(md,provider,"Pawn","DynamicDrawPhaseAt",false,"Void","Verse.DrawPhase","UnityEngine.Vector3","Boolean");
         CheckMethod(md,provider,"Pawn_PathFollower","SetupMoveIntoNextCell",false,"Void");
         CheckMethod(md,provider,"PawnPath","BacktrackNode",false,"Boolean");
