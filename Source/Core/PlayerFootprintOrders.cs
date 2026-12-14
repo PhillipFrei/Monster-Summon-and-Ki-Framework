@@ -18,12 +18,12 @@ namespace MSKF
 
         internal static void Install(IEnumerable<CreatureProfileDef> definitions)
         {
-            if (IsReady || !IndependentPlayerControl.IsReady) return;
+            if (IsReady) return;
             foreach (var group in definitions.Where(p => p.race != null).GroupBy(p => p.race))
             {
                 if (group.Count() != 1) continue;
                 var profile = group.Single();
-                if (profile.independentPlayerControl && FootprintCollision.RadiusFor(profile) > 0 && !profile.ConfigErrors().Any())
+                if (FootprintCollision.RadiusFor(profile) > 0 && !profile.ConfigErrors().Any())
                     profiles.Add(profile.race, profile);
             }
             if (profiles.Count == 0) return;
@@ -78,7 +78,7 @@ namespace MSKF
         }
 
         internal static bool IsPlayerActor(Pawn pawn) =>
-            IsReady && pawn != null && IndependentPlayerControl.CanIssueOrders(pawn) && pawn.Drafted && RadiusFor(pawn.def) > 0;
+            IsReady && pawn != null && IndependentPlayerControl.CanIssueOrders(pawn) && pawn.Drafted && profiles.TryGetValue(pawn.def,out var profile) && profile.independentPlayerControl;
 
         internal static bool AllowsJob(Pawn pawn, Job job, FootprintCollision state) =>
             job != null && !(pawn is ActivePawn a&&a.Anchored) && (job.playerForced ? IsPlayerActor(pawn) : state != null && state.DebugActive);

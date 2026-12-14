@@ -82,7 +82,7 @@ namespace MSKF
         private static bool Ready(Pawn pawn, Map map, bool requireDraft) =>
             CanIssueOrders(pawn) && pawn.Map == map && map == Find.CurrentMap && (!requireDraft || pawn.Drafted);
         private static bool LargeReady(Pawn pawn, CreatureProfileDef profile) =>
-            !profile.experimentalGroundCollision || PlayerFootprintOrders.IsReady && PlayerFootprintOrders.RadiusFor(pawn.def) > 0;
+            !profile.experimentalGroundCollision || profile.collisionWidth==1&&profile.collisionLength==1 || PlayerFootprintOrders.IsReady && PlayerFootprintOrders.RadiusFor(pawn.def) > 0;
         private static bool Allowed(Pawn pawn, CreatureProfileDef profile, string id)
         {
             var result = PartAbilityRules.Evaluate(pawn, profile, id, out _);

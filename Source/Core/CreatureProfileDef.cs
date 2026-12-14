@@ -82,9 +82,9 @@ namespace MSKF
                 yield return "draw dimensions must be finite and positive.";
             if (collisionWidth < 1 || collisionLength < 1)
                 yield return "collision dimensions must be positive.";
-            if (experimentalGroundCollision && (race == null || !FootprintMath.ValidSize(collisionWidth, collisionLength) ||
+            if (experimentalGroundCollision && (race == null || !RumpfRect.ValidSize(collisionWidth, collisionLength) ||
                 !allowGround || allowLowFlight || allowHighFlight || allowJump))
-                yield return "experimental collision requires a bound ground-only profile and an odd square (3, 5, 7 or 9 cells wide).";
+                yield return "ground collision requires a bound ground-only profile and dimensions from 1 to 9 cells.";
             if (experimentalMeleeHitZones && (race == null || hitZones == null || hitZones.Count == 0))
                 yield return "experimental melee routing requires a race and mapped hit zones.";
             if (experimentalProjectileHitZones && (race == null || hitZones == null || hitZones.Count == 0))
