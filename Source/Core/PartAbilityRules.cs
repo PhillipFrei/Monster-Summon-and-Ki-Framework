@@ -68,6 +68,15 @@ namespace MSKF
             reason="";
             if(profile==null||profile.partAbilityRules==null||string.IsNullOrWhiteSpace(id))
             {reason="invalid profile/rule ID";return PartAbilityStatus.Invalid;}
+            // Native consciousness, movement, tool availability and other gates remain.
+            if(!profile.experimentalAnatomyEffects)
+            {
+                if(pawn==null||pawn.def!=profile.race||pawn.health?.hediffSet==null)
+                {reason="invalid pawn binding";return PartAbilityStatus.Invalid;}
+                if(pawn.Dead){reason="dead";return PartAbilityStatus.Blocked;}
+                reason="custom anatomical effects deferred";
+                return PartAbilityStatus.Available;
+            }
             var matches=profile.partAbilityRules.Where(r=>r!=null&&r.id==id).ToArray();
             if(matches.Length==0)return PartAbilityStatus.NotConfigured;
             if(matches.Length!=1||pawn==null||pawn.def!=profile.race||pawn.health?.hediffSet==null)

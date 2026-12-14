@@ -45,7 +45,7 @@ namespace MSKF
                 if (DefDatabase<JobDef>.GetNamedSilentFail("MSKF_FootprintMelee") == null)
                     throw new NotSupportedException("Missing footprint melee job.");
                 MeleeReachHooks.Ensure();
-                MeleeHitRouting.EnsurePatch();
+                if(profiles.Values.Any(p=>p.experimentalMeleeHitZones)) MeleeHitRouting.EnsurePatch();
                 harmony.Patch(target, prefix: new HarmonyMethod(typeof(PlayerFootprintOrders).GetMethod(nameof(BeforeOrder),
                     BindingFlags.Static | BindingFlags.NonPublic)));
                 IsReady = true;

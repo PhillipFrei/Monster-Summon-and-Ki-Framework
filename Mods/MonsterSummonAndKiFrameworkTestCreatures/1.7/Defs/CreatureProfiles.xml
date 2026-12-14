@@ -9,7 +9,8 @@
       <nutrition>None</nutrition><energy>None</energy><healing>Repair</healing>
       <aging>None</aging><bleeding>None</bleeding>
     </life>
-    <partVisuals>true</partVisuals>
+    <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
+    <partVisuals>false</partVisuals>
     <scanRange>25</scanRange><guardRange>10</guardRange>
     <fortressFactor>0.70</fortressFactor>
     <activeSkills><li>MSKF_Roll</li><li>MSKF_Quake</li><li>MSKF_Throw</li><li>MSKF_Repair</li><li>MSKF_Hurl</li></activeSkills>
@@ -17,9 +18,9 @@
     <collisionWidth>3</collisionWidth><collisionLength>3</collisionLength>
     <independentPlayerControl>true</independentPlayerControl>
     <experimentalGroundCollision>true</experimentalGroundCollision>
-    <experimentalMeleeHitZones>true</experimentalMeleeHitZones>
-    <experimentalProjectileHitZones>true</experimentalProjectileHitZones>
-    <experimentalExplosionHitZones>true</experimentalExplosionHitZones>
+    <experimentalMeleeHitZones>false</experimentalMeleeHitZones>
+    <experimentalProjectileHitZones>false</experimentalProjectileHitZones>
+    <experimentalExplosionHitZones>false</experimentalExplosionHitZones>
     <requireDistinctBodyPartMappings>true</requireDistinctBodyPartMappings>
     <suppressionAura>
       <radius>30</radius>

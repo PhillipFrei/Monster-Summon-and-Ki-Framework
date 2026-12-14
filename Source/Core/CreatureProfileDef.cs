@@ -36,7 +36,11 @@ namespace MSKF
         public bool allowLowFlight;
         public bool allowHighFlight;
         public bool allowJump;
+        // Deferred anatomical effects are opt-in, independent from the native BodyDef.
+        public bool experimentalAnatomyEffects;
         public bool partVisuals;
+        internal bool UsesGeometricHitZones => experimentalMeleeHitZones ||
+            experimentalProjectileHitZones || experimentalExplosionHitZones;
         public float fortressFactor=1;
         public int guardRange=10;
         public int scanRange=25;
@@ -67,7 +71,7 @@ namespace MSKF
                 if (props.IsMechanoid && !life.UsesNativePolicies)
                     yield return "native mechanoids may only declare native life policies.";
                 if (life.energy == CreatureEnergy.Custom)
-                    yield return "custom energy has no registered implementation in Alpha17.1.";
+                    yield return "custom energy has no registered implementation in Alpha17.2.";
                 if (life.healing == CreatureHealing.Biological && !props.IsFlesh)
                     yield return "biological healing requires an organic native flesh type.";
                 if (life.bleeding == CreatureBleeding.Biological && (!props.IsFlesh || props.bleedRateFactor <= 0))

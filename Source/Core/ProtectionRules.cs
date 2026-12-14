@@ -30,7 +30,7 @@ namespace MSKF
         internal CompiledProtection(CreatureProfileDef profile)
         {
             foreach(var r in profile.damageResistances)global.Add(r.damageDef,r.multiplier);
-            foreach(var r in profile.partProtectionRules)
+            if(profile.experimentalAnatomyEffects) foreach(var r in profile.partProtectionRules)
                 local.Add((BodyPartMapping.Resolve(profile.race,r.bodyPart,r.bodyPartIndex),r.damageDef),r);
         }
 

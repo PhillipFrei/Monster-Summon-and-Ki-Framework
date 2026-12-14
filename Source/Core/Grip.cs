@@ -68,7 +68,7 @@ namespace MSKF
         private Grip(ActiveJob job,Pawn p,ActiveDef d,Pawn v,BodyPartRecord part)
         {
             owner=job;actor=p;skill=d;victim=v;origin=v.Position;map=p.Map;
-            arm=part;health=p.health.hediffSet.GetPartHealth(part);
+            arm=part;health=part==null?0:p.health.hediffSet.GetPartHealth(part);
             deadline=Find.TickManager.TicksGame+d.warmup+60;
         }
 
@@ -78,10 +78,15 @@ namespace MSKF
             if(!Lane(p,d,v,order.targetB.Cell))return null;
             var state=p.Map.GetComponent<FootprintCollision>();
             if(state.Held(v))return null;
-            var part=new[]{d.gripPart,d.secondGripPart}.Where(x=>x!=null)
-                .Select(x=>BodyPartMapping.Resolve(p.def,x,0)).FirstOrDefault(x=>x!=null&&
-                    !p.health.hediffSet.PartIsMissing(x)&&PartAbilityMath.Usable(p.health.hediffSet.GetPartHealth(x),x.def.GetMaxHealth(p),.25f));
-            if(part==null)return null;
+            if(!CreatureGizmos.TryProfile(p,out var profile))return null;
+            BodyPartRecord part=null;
+            if(profile.experimentalAnatomyEffects)
+            {
+                part=new[]{d.gripPart,d.secondGripPart}.Where(x=>x!=null)
+                    .Select(x=>BodyPartMapping.Resolve(p.def,x,0)).FirstOrDefault(x=>x!=null&&
+                        !p.health.hediffSet.PartIsMissing(x)&&PartAbilityMath.Usable(p.health.hediffSet.GetPartHealth(x),x.def.GetMaxHealth(p),.25f));
+                if(part==null)return null;
+            }
             var grip=new Grip(job,p,d,v,part);
             state.grips[v]=grip;
             return grip;
@@ -90,7 +95,7 @@ namespace MSKF
         internal bool Attached=>actor.Spawned&&actor.Map==map&&actor.jobs.curDriver==owner&&
             Find.TickManager.TicksGame<=deadline&&!actor.Dead&&!actor.Downed&&actor.Drafted&&
             victim.Spawned&&victim.Map==map&&victim.Position==origin&&!victim.Dead&&!victim.Downed&&
-            actor.health.hediffSet.GetPartHealth(arm)>=health&&!actor.health.hediffSet.PartIsMissing(arm);
+            (arm==null||actor.health.hediffSet.GetPartHealth(arm)>=health&&!actor.health.hediffSet.PartIsMissing(arm));
         internal void Release()
         {
             var grips=map.GetComponent<FootprintCollision>().grips;

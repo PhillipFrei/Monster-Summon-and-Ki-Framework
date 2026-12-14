@@ -32,7 +32,7 @@ namespace MSKF
             {
                 foreach(var p in DefDatabase<CreatureProfileDef>.AllDefsListForReading)
                     if(p.race!=null&&p.damageResistances!=null&&p.partProtectionRules!=null&&
-                        (p.damageResistances.Count>0||p.partProtectionRules.Count>0)&&!p.ConfigErrors().Any())
+                        (p.damageResistances.Count>0||p.experimentalAnatomyEffects&&p.partProtectionRules.Count>0)&&!p.ConfigErrors().Any())
                         state.profiles.Add(p.race,new CompiledProtection(p));
                 if(state.profiles.Count==0)
                 {Log.Warning("[MSKF] No valid protection profiles.");return;}

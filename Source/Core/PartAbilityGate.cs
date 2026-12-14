@@ -34,7 +34,7 @@ namespace MSKF
             try
             {
                 foreach(var p in DefDatabase<CreatureProfileDef>.AllDefsListForReading)
-                    if(p.race!=null&&p.partAbilityRules!=null&&p.partAbilityRules.Count>0&&!p.ConfigErrors().Any())
+                    if(p.experimentalAnatomyEffects&&p.race!=null&&p.partAbilityRules!=null&&p.partAbilityRules.Count>0&&!p.ConfigErrors().Any())
                         state.profiles.Add(p.race,p);
                 if(state.profiles.Count==0)
                 {Log.Warning("[MSKF] No valid part ability profiles.");return;}
