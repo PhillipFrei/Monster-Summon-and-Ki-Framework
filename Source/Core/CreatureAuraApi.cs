@@ -7,11 +7,11 @@ namespace MSKF
     {
         public readonly SuppressionMode Current,Requested;
         public readonly string Reason;
-        public readonly int Radius;
+        public readonly float Radius;
         public readonly long CooldownTicks;
         public readonly bool Functioning;
         public bool Available=>Reason==null;
-        internal AuraAvailability(SuppressionMode current,SuppressionMode requested,string reason,int radius,long cooldown,bool functioning)
+        internal AuraAvailability(SuppressionMode current,SuppressionMode requested,string reason,float radius,long cooldown,bool functioning)
         {Current=current;Requested=requested;Reason=reason;Radius=radius;CooldownTicks=cooldown;Functioning=functioning;}
     }
 
