@@ -18,6 +18,7 @@ namespace MSKF
         private long ready;
         private bool loaded,started,finished,claimed;
         internal bool rolling;
+        internal bool LocksRollFacing=>rolling;
         internal float angle;
         private string reason="interrupted";
 
@@ -58,7 +59,7 @@ namespace MSKF
             if(rolling&&pawn.Spawned&&pawn.Map==map)
             {
                 var state=map.GetComponent<FootprintCollision>();
-                var resting=CellRect.CenteredOn(pawn.Position,1).Cells;
+                var resting=state.Cells(pawn);
                 int overlaps=Contacts(map,resting,pawn).OfType<Pawn>().Count(v=>v.Spawned&&!v.Dead&&!v.Downed);
                 if(overlaps>0)Log.Message($"[MSKF] roll ended with {overlaps} pawn contact(s); normal movement may separate existing overlap");
             }
@@ -128,6 +129,7 @@ namespace MSKF
                     rock.Launch(pawn,job.targetA,job.targetA,ProjectileHitFlags.All,!skill.friendlyFire);
                     Stop("released",true);return;
                 }
+                rollFacing=pawn.Rotation.AsInt;
                 var delta=job.targetA.Cell-expected;
                 route=new Queue<IntVec3>(ActiveMath.Line(delta.x,delta.z).Select(s=>expected+new IntVec3(s.x,0,s.z)));
                 rollSign=delta.x<0||(delta.x==0&&delta.z<0)?-1:1;
@@ -145,11 +147,16 @@ namespace MSKF
             }
             Stop("destination",true);
         }
-        private int rollSign;
+        private int rollSign, rollFacing;
         private float travelled;
-        internal static IEnumerable<IntVec3> Sweep(IntVec3 a,IntVec3 b)
+        internal static IEnumerable<IntVec3> Sweep(Pawn p,IntVec3 a,IntVec3 b,int? facing=null)
         {
-            foreach(var s in ActiveMath.Sweep(a.x,a.z,b.x-a.x,b.z-a.z,1))yield return new IntVec3(s.x,0,s.z);
+            var state=p.Map.GetComponent<FootprintCollision>();
+            int face=facing??p.Rotation.AsInt;
+            // The swept rectangle is the union bounding box of adjacent placements;
+            // diagonal sweep includes both intermediate cardinal placements.
+            var rect=state.Shape(p,a,face).Union(state.Shape(p,b,face));
+            foreach(var c in rect.Cells())yield return new IntVec3(c.x,0,c.z);
         }
 
         // Roll-specific sweep: ordinary pawns are contacts, not solid obstacles.
@@ -164,10 +171,10 @@ namespace MSKF
         internal static bool TerrainBlocked(Map m,IntVec3 c)=>
             !c.InBounds(m)||c.GetTerrain(m).passability==Traversability.Impassable;
 
-        internal static bool RollBlocked(Pawn p,IntVec3 from,IntVec3 to)
+        internal static bool RollBlocked(Pawn p,IntVec3 from,IntVec3 to,int? facing=null)
         {
             var m=p.Map;
-            var cells=Sweep(from,to).ToArray();
+            var cells=Sweep(p,from,to,facing).ToArray();
             return cells.Any(c=>TerrainBlocked(m,c))||
                 cells.Any(c=>c.GetThingList(m).Any(t=>t!=p&&Solid(t)));
         }
@@ -175,8 +182,8 @@ namespace MSKF
         private bool Step(IntVec3 next)
         {
             var state=map.GetComponent<FootprintCollision>();
-            if(!Live()||!state.Active||!state.IsThreeByThree(pawn))return false;
-            var cells=Sweep(expected,next).ToArray();
+            if(!Live()||!state.Active||state.RadiusFor(pawn)==0||pawn.Rotation.AsInt!=rollFacing)return false;
+            var cells=Sweep(pawn,expected,next,rollFacing).ToArray();
             if(cells.Any(c=>!c.InBounds(map)))return false;
             var contacts=Contacts(map,cells,pawn).OrderBy(t=>t.thingIDNumber).ToArray();
             // Always stop at a solid structure, even when the impact destroys it.
@@ -213,7 +220,7 @@ namespace MSKF
                 // the pawn without forcing it into a wall or stopping the roller.
                 if(v.Spawned&&v.Map==map&&!v.Dead&&!v.Downed)Push(v,next,state);
             }
-            if(!Live()||RollBlocked(pawn,expected,next))return false;
+            if(!Live()||RollBlocked(pawn,expected,next,rollFacing))return false;
             pawn.Position=expected=next;
             pawn.Notify_Teleported(false,true);
             return true;
@@ -236,7 +243,7 @@ namespace MSKF
                     at+=dir;
                     if(!at.InBounds(map)||!at.Standable(map)||at.GetFirstPawn(map)!=null||
                         at.GetEdifice(map)!=null||at.GetDangerFor(v,map)!=Danger.None||state.Registered().Any(other=>other!=pawn&&state.RadiusFor(other)>0&&state.Shape(other).Contains(at.x,at.z)))break;
-                    if(Sweep(expected,next).Contains(at))continue;
+                    if(Sweep(pawn,expected,next,rollFacing).Contains(at))continue;
                     v.pather.StopDead();v.Position=at;v.Notify_Teleported();return true;
                 }
             }

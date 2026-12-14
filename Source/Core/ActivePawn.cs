@@ -130,7 +130,8 @@ namespace MSKF
             }
             if(phase==DrawPhase.Draw)
                 Graphics.DrawMesh(MeshPool.plane10,Matrix4x4.TRS(drawLoc,Quaternion.AngleAxis(driver.angle,Vector3.up),
-                    new Vector3(3,1,3)),Sphere(),0);
+                    new Vector3(PlayerFootprintOrders.TryProfile(def,out var rollProfile)?rollProfile.drawWidth:3,1,
+                        rollProfile!=null?rollProfile.drawHeight:3)),Sphere(),0);
         }
     }
 }

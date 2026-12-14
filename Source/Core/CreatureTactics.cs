@@ -28,7 +28,9 @@ namespace MSKF
             foreach(var step in ActiveMath.Line(diff.x,diff.z))
             {
                 var cell=p.Position+new IntVec3(step.x,0,step.z);
-                foreach(var c in ActiveJob.Sweep(last,cell))
+                var sweep=ActiveJob.Sweep(p,last,cell).ToArray();
+                if(ActiveJob.Contacts(p.Map,sweep,p).OfType<Pawn>().Any(other=>!other.HostileTo(p)))return false;
+                foreach(var c in sweep)
                 {
                     if(!c.InBounds(p.Map)||!c.Standable(p.Map)||c.GetEdifice(p.Map)!=null)return false;
                     foreach(var t in c.GetThingList(p.Map))

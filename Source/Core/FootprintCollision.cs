@@ -171,6 +171,7 @@ namespace MSKF
             // While executing an oriented edge, preserve the planned facing. Turns
             // are separate nodes executed when stationary; no native visual turn may
             // change the occupied rectangle during translation.
+            if(pawn.jobs?.curDriver is ActiveJob roll&&roll.LocksRollFacing)return false;
             bool planned=pawn.jobs?.curDriver is FootprintPathJob move&&move.HasPlannedFacing||
                 pawn.jobs?.curDriver is FootprintMeleeJob melee&&melee.HasPlannedFacing;
             if(planned&&(state.permittedTurn!=pawn||state.permittedFacing!=__0.AsInt))return false;

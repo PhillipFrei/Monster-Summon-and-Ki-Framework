@@ -63,7 +63,8 @@ namespace MSKF
                 if(!ActiveRepair.Valid(pawn,material,ability))
                     return Result(AbilityBlock.NoMaterial,"MSKF_NoRepairMaterial".Translate(ability.cost,ability.range));
             }
-            if(target.HasValue&&!ActiveOrders.Valid(pawn,ability,target.Value))
+            if(target.HasValue&&(!ActiveOrders.Valid(pawn,ability,target.Value)||ability.effect==ActiveEffect.Hurl&&
+                pawn.Map.GetComponent<FootprintCollision>().IsHeld(target.Value.Pawn)))
                 return Result(AbilityBlock.InvalidTarget,"MSKF_AbilityInvalidTarget".Translate(),material);
             if(destination.HasValue&&(ability.effect!=ActiveEffect.Hurl||!target.HasValue||
                 destination.Value.HasThing||!Grip.Lane(pawn,ability,target.Value.Pawn,destination.Value.Cell)))

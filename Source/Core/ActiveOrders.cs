@@ -92,8 +92,8 @@ namespace MSKF
             if(d.effect==ActiveEffect.Throw)return !target.HasThing&&diff!=IntVec3.Zero&&
                 !p.Position.Roofed(p.Map)&&!target.Cell.Roofed(p.Map)&&GenSight.LineOfSight(p.Position,target.Cell,p.Map,true);
             var state=p.Map.GetComponent<FootprintCollision>();
-            return !target.HasThing&&diff!=IntVec3.Zero&&state.Active&&state.IsThreeByThree(p)&&!ActiveJob.RollBlocked(p,p.Position,p.Position)
-                &&CellRect.CenteredOn(target.Cell,1).Cells.All(c=>c.InBounds(p.Map));
+            return !target.HasThing&&diff!=IntVec3.Zero&&state.Active&&state.RadiusFor(p)>0&&!ActiveJob.RollBlocked(p,p.Position,p.Position)
+                &&state.Shape(p,target.Cell,p.Rotation.AsInt).Fits(p.Map.Size.x,p.Map.Size.z);
         }
 
         public static bool Order(Pawn p,ActiveDef d,LocalTargetInfo target)
@@ -152,12 +152,12 @@ namespace MSKF
             {
                 var cell=p.Position+new IntVec3(step.x,0,step.z);
                 if(!blocked&&ActiveJob.RollBlocked(p,last,cell)){contact=cell;blocked=true;}
-                foreach(var c in ActiveJob.Sweep(last,cell))cells.Add(c);
+                foreach(var c in ActiveJob.Sweep(p,last,cell))cells.Add(c);
                 last=cell;
             }
             GenDraw.DrawFieldEdges(cells.ToList(),blocked?Color.yellow:Color.green);
             GenDraw.DrawFieldEdges(new List<IntVec3>{x.Cell},Color.white);
-            if(blocked)GenDraw.DrawFieldEdges(CellRect.CenteredOn(contact,1).Cells.ToList(),Color.red);
+            if(blocked)GenDraw.DrawFieldEdges(state.Shape(p,contact,p.Rotation.AsInt).Cells().Select(c=>new IntVec3(c.x,0,c.z)).Where(c=>c.InBounds(p.Map)).ToList(),Color.red);
         }
     }
 }
