@@ -18,6 +18,7 @@
     <collisionWidth>3</collisionWidth><collisionLength>3</collisionLength>
     <independentPlayerControl>true</independentPlayerControl>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalMeleeHitZones>false</experimentalMeleeHitZones>
     <experimentalProjectileHitZones>false</experimentalProjectileHitZones>
     <experimentalExplosionHitZones>false</experimentalExplosionHitZones>

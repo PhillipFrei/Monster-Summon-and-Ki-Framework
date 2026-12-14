@@ -30,7 +30,13 @@ namespace MSKF
                 int damage=t is Pawn?d.damage:
                     t.def.building?.isNaturalRock==true&&d.rockDamage>0?d.rockDamage:d.buildingDamage;
                 if(damage<=0)continue;
-                if(d.effect==ActiveEffect.Throw&&!GenSight.LineOfSight(center,t.Position,map,true))continue;
+                if(d.effect==ActiveEffect.Throw)
+                {
+                    bool visible=t is Pawn body&&map.GetComponent<FootprintCollision>() is FootprintCollision collision?
+                        collision.Cells(body).Any(c=>cells.Contains(c)&&GenSight.LineOfSight(center,c,map,true)):
+                        GenSight.LineOfSight(center,t.Position,map,true);
+                    if(!visible)continue;
+                }
                 var result=t.TakeDamage(new DamageInfo(DamageDefOf.Blunt,damage,d.penetration,-1,source));
                 var victim=t as Pawn;
                 if(d.stun>0&&result.totalDamageDealt>0&&victim!=null&&victim.Spawned&&!victim.Downed&&

@@ -123,7 +123,8 @@ namespace MSKF
                 var r=collision.Shape(p);
                 s.AppendLine("rumpf profile="+profile.collisionWidth+"x"+profile.collisionLength+" facing="+p.Rotation.AsInt+
                     " active rect="+r.MinX+","+r.MinZ+".."+r.MaxX+","+r.MaxZ+" cells="+r.Area+
-                    " orientation-aware="+collision.NeedsFacing(p));
+                    " orientation-aware="+collision.NeedsFacing(p)+" rumpf combat="+profile.rumpfCombatContact+
+                    " contact hooks="+RumpfCombatContact.IsReady);
             }
             if(profile.experimentalAnatomyEffects) foreach(var rule in profile.partAbilityRules)
             {
@@ -145,6 +146,8 @@ namespace MSKF
                 if(d.effect==ActiveEffect.Repair)
                     s.AppendLine("  repair "+ActiveRepair.Diagnose(p,d)+" (stock check not a reservation)");
             }
+            var motion=CreatureMotionApi.LastExecution(p);
+            s.AppendLine("last motion="+motion.Ability+" job="+motion.JobId+" stage="+motion.Stage+" reason="+motion.Reason);
             var last=CreatureAbilityApi.LastExecution(p);
             s.AppendLine("last ability="+last.Ability+" job="+last.JobId+" stage="+last.Stage+" reason="+last.Reason);
             if(profile.suppressionAura!=null)

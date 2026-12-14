@@ -28,6 +28,8 @@ namespace MSKF
         public int collisionLength = 1;
         public bool independentPlayerControl;
         public bool experimentalGroundCollision;
+        // Ground body contact only; never selects an anatomical hit part.
+        public bool rumpfCombatContact;
         public bool experimentalMeleeHitZones;
         public bool experimentalProjectileHitZones;
         public bool experimentalExplosionHitZones;
@@ -85,6 +87,8 @@ namespace MSKF
             if (experimentalGroundCollision && (race == null || !RumpfRect.ValidSize(collisionWidth, collisionLength) ||
                 !allowGround || allowLowFlight || allowHighFlight || allowJump))
                 yield return "ground collision requires a bound ground-only profile and dimensions from 1 to 9 cells.";
+            if(rumpfCombatContact&&(!experimentalGroundCollision||UsesGeometricHitZones))
+                yield return "rumpf combat contact requires ground collision and no geometric hit-zone routing.";
             if (experimentalMeleeHitZones && (race == null || hitZones == null || hitZones.Count == 0))
                 yield return "experimental melee routing requires a race and mapped hit zones.";
             if (experimentalProjectileHitZones && (race == null || hitZones == null || hitZones.Count == 0))

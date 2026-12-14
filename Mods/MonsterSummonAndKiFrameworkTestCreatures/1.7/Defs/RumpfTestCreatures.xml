@@ -65,6 +65,7 @@
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>1</collisionWidth><collisionLength>1</collisionLength>
     <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
 
@@ -131,6 +132,7 @@
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>2</collisionWidth><collisionLength>2</collisionLength>
     <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
 
@@ -197,6 +199,7 @@
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>2</collisionWidth><collisionLength>3</collisionLength>
     <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
 
@@ -263,6 +266,7 @@
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>4</collisionLength>
     <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
 
@@ -329,6 +333,7 @@
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>5</collisionLength>
     <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
 
@@ -395,6 +400,7 @@
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>5</collisionWidth><collisionLength>5</collisionLength>
     <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
 
@@ -461,6 +467,7 @@
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>7</collisionWidth><collisionLength>7</collisionLength>
     <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
 
@@ -527,6 +534,7 @@
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>9</collisionWidth><collisionLength>9</collisionLength>
     <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <rumpfCombatContact>true</rumpfCombatContact>
     <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
   </MSKF.CreatureProfileDef>
 </Defs>
