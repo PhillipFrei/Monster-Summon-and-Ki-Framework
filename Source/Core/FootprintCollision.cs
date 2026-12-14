@@ -207,6 +207,7 @@ namespace MSKF
             // Cancel this path instead of pretending the pawn entered the cell.
             __instance.StopDead();
             ___pawn.jobs?.curDriver?.Notify_PatherFailed();
+            state.map.GetComponent<CreaturePerformance>()?.Block();
             state.ReportBlocked(___pawn, ___nextCell, reason);
             return false;
         }
@@ -242,6 +243,7 @@ namespace MSKF
             if (tick == cachedTick) return;
             cachedTick = tick;
             registered.Clear();
+            map.GetComponent<CreaturePerformance>()?.Registry();
             if(DebugActive)
             {
                 foreach(var pawn in map.mapPawns.AllPawnsSpawned)

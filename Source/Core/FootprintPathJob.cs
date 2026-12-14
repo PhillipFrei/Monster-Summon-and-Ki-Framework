@@ -74,6 +74,7 @@ namespace MSKF
             route = null;
             travelling = false;
             failures++; totalFailures++;
+            pawn.Map?.GetComponent<CreaturePerformance>()?.Replan();
             retryAt = Find.TickManager.TicksGame + 30;
             Log.Message("[MSKF] Footprint route replan " + failures + "/" + MaxFailures + ": " + reason);
         }
@@ -147,6 +148,12 @@ namespace MSKF
                 {
                     var status = FootprintNavigation.Find(pawn,state,(cell,goalFacing)=>cell==goal&&state.CanOccupy(pawn,cell,goalFacing),
                         SearchBudget,false,out route,goal);
+                    if(status==FootprintPathSearch.Status.Deferred)
+                    {
+                        route=null;
+                        retryAt=now+PathAdmission.Delay(pawn.thingIDNumber);
+                        return;
+                    }
                     if (status != FootprintPathSearch.Status.Found)
                     {
                         route = null;

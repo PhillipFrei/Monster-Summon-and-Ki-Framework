@@ -122,6 +122,7 @@ namespace MSKF
             if (route == null && !travelling && retryAt > Find.TickManager.TicksGame) return;
             route = null; travelling = false;
             failures++;totalFailures++;
+            pawn.Map?.GetComponent<CreaturePerformance>()?.Replan();
             retryAt = Find.TickManager.TicksGame + 30;
             Log.Message("[MSKF] Footprint melee replan " + failures + "/3: " + reason);
         }
@@ -209,6 +210,12 @@ namespace MSKF
                     targetFacing=target.Rotation.AsInt;
                     var status = FootprintNavigation.Find(pawn,Gate,(cell,goalFacing)=>Contact(cell,goalFacing,out _,out _),
                         Budget,true,out route);
+                    if(status==FootprintPathSearch.Status.Deferred)
+                    {
+                        route=null;
+                        retryAt=now+PathAdmission.Delay(pawn.thingIDNumber);
+                        return;
+                    }
                     if (status != FootprintPathSearch.Status.Found)
                     {
                         route=null;

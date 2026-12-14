@@ -7,7 +7,7 @@ namespace MSKF
     // No persistent map cache, no mutation of native path grids.
     public static class FootprintPathSearch
     {
-        public enum Status { Found, NoPath, BudgetExceeded }
+        public enum Status { Found, NoPath, BudgetExceeded, Deferred }
         private static readonly int[] Dx = { 0, 1, 0, -1, 1, 1, -1, -1 };
         private static readonly int[] Dz = { 1, 0, -1, 0, 1, -1, -1, 1 };
         public static Status Find(int width, int height, int start, int goal,

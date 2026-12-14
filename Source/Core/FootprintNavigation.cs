@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using Verse;
 
 namespace MSKF
@@ -17,6 +18,18 @@ namespace MSKF
             oriented?OrientedFootprintSearch.Facing(node):p.Rotation.AsInt;
         internal static FootprintPathSearch.Status Find(Pawn p,FootprintCollision state,
             Func<IntVec3,int,bool> goal,int budget,bool melee,out List<int> route,IntVec3? exact=null)
+        {
+            var perf=p.Map.GetComponent<CreaturePerformance>();
+            if(perf!=null&&!perf.Acquire(Find.TickManager.TicksGame))
+            {route=null;return FootprintPathSearch.Status.Deferred;}
+            long startTime=perf?.Measuring==true?Stopwatch.GetTimestamp():0;
+            var status=FindCore(p,state,goal,budget,melee,out route,exact);
+            if(startTime!=0)perf.Search(status,(Stopwatch.GetTimestamp()-startTime)*1000.0/Stopwatch.Frequency);
+            return status;
+        }
+
+        private static FootprintPathSearch.Status FindCore(Pawn p,FootprintCollision state,
+            Func<IntVec3,int,bool> goal,int budget,bool melee,out List<int> route,IntVec3? exact)
         {
             int w=p.Map.Size.x,h=p.Map.Size.z;
             int start=p.Position.z*w+p.Position.x;
