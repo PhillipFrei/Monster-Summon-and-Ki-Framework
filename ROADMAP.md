@@ -18,3 +18,6 @@ AP32/33: Rumpf-Rechteck (1–9 je Achse), Anker und Richtungen, Flächenkontakt,
 
 ## Alpha17.4 – Implementierungsstand
 AP37: gemeinsame nebenwirkungsfreie Abfragen und Startpfade für aktive Fähigkeiten, Bewegung/Nahkampf und Aura, jobbezogene Ergebnisse und Abbruch. AP38: Reparaturdiagnose und beobachtungsbasierte Materialabrechnung, Roll-Sweep auf tatsächlicher Rumpffläche, Rumpf-Kontakt für begrenzte native Geschossendpunkte/Explosionszellen; Runenplatz- und Bestandsintegration. Reale Abnahme der bisherigen Alpha17.2–17.4 bleibt offen. Frostbite-Warnung und ursprüngliche Ursache der Selbstrekonstruktion nicht als behoben deklarieren. AP39–40 nächste geplante Version; Fehlerreproduktion und Laufzeitprüfung vor Referenzkreaturen/KI.
+
+## Alpha17.5 – AP39/40 Implementierungsstand
+AP39: persistente Job-Ergebnisprotokolle, sichere Abbruchpolitik für laufende eigene Fähigkeiten und Rumpfjobs beim Laden, Automation-Verzögerung nach Load, begrenzte Suchzulassung je Karte, Performance-Messung in DevMode, Golem-Testgruppen und synthetische Regression. AP40: kumulative Spielabnahme vorbereitet, nicht bestanden oder als erledigt markiert. Tatsächlicher RimWorld/M3-Spieltest, Save-Migration, vollständige Modliste und reale TPS/FPS ausstehend. Phase2/Alpha18 erst nach dokumentierter Spielabnahme und Fehlerpriorisierung. Keine neuen Monster oder KI vorgezogen.

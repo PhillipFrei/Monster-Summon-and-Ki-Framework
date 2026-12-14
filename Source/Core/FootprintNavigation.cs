@@ -20,7 +20,7 @@ namespace MSKF
             Func<IntVec3,int,bool> goal,int budget,bool melee,out List<int> route,IntVec3? exact=null)
         {
             var perf=p.Map.GetComponent<CreaturePerformance>();
-            if(perf!=null&&!perf.Acquire(Find.TickManager.TicksGame))
+            if(perf!=null&&!perf.Acquire(Verse.Find.TickManager.TicksGame))
             {route=null;return FootprintPathSearch.Status.Deferred;}
             long startTime=perf?.Measuring==true?Stopwatch.GetTimestamp():0;
             var status=FindCore(p,state,goal,budget,melee,out route,exact);
