@@ -57,8 +57,9 @@ namespace MSKF
         internal bool NeedsFacing(Pawn pawn)=>TryGround(pawn,out var p)&&RumpfRect.NeedsFacing(p.collisionWidth,p.collisionLength);
         internal RumpfRect Shape(Pawn pawn,IntVec3 center,int facing)
         {
-            if(TryGround(pawn,out var p)&&facing>=0&&facing<4)
-                return RumpfRect.At(center.x,center.z,p.collisionWidth,p.collisionLength,facing);
+            if(TryGround(pawn,out var p))
+                return facing>=0&&facing<4?RumpfRect.At(center.x,center.z,p.collisionWidth,p.collisionLength,facing):
+                    SpawnEnvelope(p,center);
             return RumpfRect.At(center.x,center.z,1,1,0);
         }
         internal RumpfRect Shape(Pawn pawn)=>Shape(pawn,pawn.Position,pawn.Rotation.AsInt);

@@ -16,7 +16,8 @@ namespace MSKF
         private bool travelling;
         private int failures;
         private int retryAt;
-        private int deadline;
+        private int deadline, startedAt, totalFailures, expectedFacing;
+        private bool started;
         private const int SearchBudget = 12000;
         private const int MaxFailures = 3;
 
@@ -61,13 +62,14 @@ namespace MSKF
             if (route == null && !travelling && retryAt > Find.TickManager.TicksGame) return;
             route = null;
             travelling = false;
-            failures++;
+            failures++; totalFailures++;
             retryAt = Find.TickManager.TicksGame + 30;
             Log.Message("[MSKF] Footprint route replan " + failures + "/" + MaxFailures + ": " + reason);
         }
 
         // Cell-entry guard prevents a native detour from departing from a planned edge.
-        internal bool PermitsStep(IntVec3 next) => travelling && next == expected;
+        internal bool PermitsStep(IntVec3 next) => travelling && next == expected &&
+            (pawn.Map?.GetComponent<FootprintCollision>()?.NeedsFacing(pawn)!=true||pawn.Rotation.AsInt==expectedFacing);
 
         private void Advance()
         {
@@ -80,8 +82,10 @@ namespace MSKF
                 if (!PlayerFootprintOrders.AllowsJob(pawn, job, state) || !PlayerFootprintOrders.AllowsPart(pawn, job, "groundMove"))
                 { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 int now = Find.TickManager.TicksGame;
-                if (failures >= MaxFailures)
-                { Log.Message("[MSKF] Footprint route stopped: retry limit."); EndJobWith(JobCondition.Incompletable); return; }
+                if(!started){started=true;startedAt=now;}
+                bool oriented=state.NeedsFacing(pawn);
+                if (failures >= MaxFailures || totalFailures>=12 || now-startedAt>30000)
+                { pawn.pather.StopDead(); Log.Message("[MSKF] Footprint route stopped: retry/time limit."); EndJobWith(JobCondition.Incompletable); return; }
                 if (now < retryAt) return;
                 var goal = job.targetA.Cell;
                 if (!goal.InBounds(map))
@@ -93,8 +97,9 @@ namespace MSKF
                         failures=0;
                         index++;
                         deadline=now+600;
-                        if(index==route.Count) travelling=false;
-                        else expected=Cell(route[index],pawn.Map.Size.x);
+                        if(oriented){pawn.pather.StopDead();travelling=false;}
+                        else if(index==route.Count) travelling=false;
+                        else expected=FootprintNavigation.Cell(route[index],pawn.Map.Size.x,false);
                     }
                     if(travelling)
                     {
@@ -106,17 +111,15 @@ namespace MSKF
                         return;
                     }
                 }
-                if (!state.CanOccupy(pawn, goal))
+                if (!state.CanOccupyAny(pawn, goal))
                 { Log.Message("[MSKF] Footprint route refused: invalid destination."); EndJobWith(JobCondition.Incompletable); return; }
-                if (pawn.Position == goal)
+                if (pawn.Position == goal && state.CanOccupy(pawn,goal))
                 { Log.Message("[MSKF] Footprint route arrived: " + goal); EndJobWith(JobCondition.Succeeded); return; }
                 int width = map.Size.x;
                 if (route == null)
                 {
-                    int start = pawn.Position.z * width + pawn.Position.x;
-                    int end = goal.z * width + goal.x;
-                    var status = FootprintPathSearch.Find(width, map.Size.z, start, end,
-                        (a,b) => state.CanStep(pawn, Cell(a,width), Cell(b,width)), SearchBudget, out route);
+                    var status = FootprintNavigation.Find(pawn,state,(cell,face)=>cell==goal&&state.CanOccupy(pawn,cell,face),
+                        SearchBudget,false,out route,goal);
                     if (status != FootprintPathSearch.Status.Found)
                     {
                         route = null;
@@ -129,15 +132,24 @@ namespace MSKF
                 }
                 if (index >= route.Count)
                 { Invalidate("route exhausted"); return; }
-                var next = Cell(route[index], width);
-                if (Math.Abs(next.x - pawn.Position.x) > 1 || Math.Abs(next.z - pawn.Position.z) > 1 ||
+                var next = FootprintNavigation.Cell(route[index],width,oriented);
+                int face=FootprintNavigation.Facing(route[index],pawn,oriented);
+                if(oriented&&next==pawn.Position)
+                {
+                    if(pawn.stances.FullBodyBusy)return;
+                    pawn.pather.StopDead();
+                    if(!state.TryTurn(pawn,face)){Invalidate("turn blocked");return;}
+                    index++;return;
+                }
+                if (face!=pawn.Rotation.AsInt||Math.Abs(next.x - pawn.Position.x) > 1 || Math.Abs(next.z - pawn.Position.z) > 1 ||
                     !state.CanStep(pawn, pawn.Position, next))
                 { Invalidate("next footprint changed"); return; }
                 if (pawn.stances.FullBodyBusy) return;
                 expected = next;
+                expectedFacing=face;
                 travelling = true;
                 deadline = now + 600;
-                if(!PlannedWalk.Begin(pawn,route,width))
+                if(!FootprintNavigation.Begin(pawn,route,index,width,oriented))
                 {
                     pawn.pather.StopDead();
                     Invalidate("native path refused");

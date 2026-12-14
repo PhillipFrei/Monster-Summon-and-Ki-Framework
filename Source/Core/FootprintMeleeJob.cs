@@ -13,7 +13,7 @@ namespace MSKF
     {
         private List<int> route;
         private IntVec3 targetAt, expected;
-        private int index, failures, retryAt, deadline, startedAt, nextAttackAt;
+        private int index, failures, retryAt, deadline, startedAt, nextAttackAt, totalFailures, expectedFacing, targetFacing;
         private bool travelling, submitted, started;
         private const int Budget = 12000;
         private Pawn Victim => job.targetA.Thing as Pawn;
@@ -37,7 +37,7 @@ namespace MSKF
             {
                 if (other == actor || other.Dead || other.Downed ||
                     (gate.RadiusFor(actor) == 0 && gate.RadiusFor(other) == 0)) continue;
-                if (!FootprintMath.Contains(other.Position.x, other.Position.z, x, z, gate.RadiusFor(other))) continue;
+                if (!gate.Shape(other).Contains(x,z)) continue;
                 if (victim != null)
                 { Log.Warning("[MSKF] Ambiguous footprint target; choose an unambiguous cell."); return; }
                 victim = other;
@@ -77,29 +77,31 @@ namespace MSKF
                 (gate.RadiusFor(pawn) > 0 || gate.RadiusFor(target) > 0);
         }
 
-        internal bool Contact(IntVec3 center, out IntVec3 from, out IntVec3 to)
+        internal bool Contact(IntVec3 center, out IntVec3 from, out IntVec3 to)=>
+            Contact(center,pawn.Rotation.AsInt,out from,out to);
+
+        private bool Contact(IntVec3 center,int face,out IntVec3 from,out IntVec3 to)
         {
             from = to = IntVec3.Invalid;
             var target = Victim;
             if (!Matches(target)) return false;
-            var b = target.Position;
             var gate = Gate;
-            if (!MeleeReachMath.TryContact(center.x, center.z, gate.RadiusFor(pawn),
-                b.x, b.z, gate.RadiusFor(target),
+            if (!gate.Shape(pawn,center,face).TryContact(gate.Shape(target),
                 (x,z) => gate.ClearMeleeCell(new IntVec3(x,0,z), pawn, target),
                 out int sx, out int sz, out int tx, out int tz)) return false;
             from = new IntVec3(sx,0,sz); to = new IntVec3(tx,0,tz);
             return true;
         }
 
-        internal bool PermitsStep(IntVec3 next) => travelling && next == expected;
+        internal bool PermitsStep(IntVec3 next) => travelling && next == expected &&
+            (Gate?.NeedsFacing(pawn)!=true||pawn.Rotation.AsInt==expectedFacing);
         public override void Notify_PatherFailed() => Replan("native path failed or blocked");
 
         private void Replan(string reason)
         {
             if (route == null && !travelling && retryAt > Find.TickManager.TicksGame) return;
             route = null; travelling = false;
-            failures++;
+            failures++;totalFailures++;
             retryAt = Find.TickManager.TicksGame + 30;
             Log.Message("[MSKF] Footprint melee replan " + failures + "/3: " + reason);
         }
@@ -119,8 +121,10 @@ namespace MSKF
                 { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 int now = Find.TickManager.TicksGame;
                 if (!started) { started = true; startedAt = now; }
-                if (failures >= 3 || now - startedAt > 7200)
-                { Log.Message("[MSKF] Footprint melee stopped: retry/time limit."); EndJobWith(JobCondition.Incompletable); return; }
+                bool oriented=Gate.NeedsFacing(pawn);
+                bool targetChanged=target.Position!=targetAt||Gate.NeedsFacing(target)&&target.Rotation.AsInt!=targetFacing;
+                if (failures >= 3 || totalFailures>=12 || now - startedAt > 7200)
+                { pawn.pather.StopDead(); Log.Message("[MSKF] Footprint melee stopped: retry/time limit."); EndJobWith(JobCondition.Incompletable); return; }
                 // Respect the native stance and verb cooldown; repeat only explicit player attacks.
                 if (submitted)
                 {
@@ -139,12 +143,13 @@ namespace MSKF
                         failures=0;
                         index++;
                         deadline=now+600;
-                        if(index==route.Count) travelling=false;
-                        else expected=Cell(route[index],pawn.Map.Size.x);
+                        if(oriented){pawn.pather.StopDead();travelling=false;}
+                        else if(index==route.Count) travelling=false;
+                        else expected=FootprintNavigation.Cell(route[index],pawn.Map.Size.x,false);
                     }
                     if(travelling)
                     {
-                        if(!pawn.pather.Moving||now>=deadline||target.Position!=targetAt)
+                        if(!pawn.pather.Moving||now>=deadline||targetChanged)
                         {
                             pawn.pather.StopDead();
                             Replan("route changed");
@@ -160,7 +165,7 @@ namespace MSKF
                     {
                         submitted = true;
                         nextAttackAt = now + 30;
-                        failures = 0;
+                        failures = 0;totalFailures=0;
                         startedAt = now;
                         Log.Message("[MSKF] Native melee submitted at footprint contact " + from + " -> " + to);
                     }
@@ -168,28 +173,35 @@ namespace MSKF
                     else Replan("native melee refused");
                     return;
                 }
-                if (target.Position != targetAt) route = null;
+                if (targetChanged) route = null;
                 int width = pawn.Map.Size.x;
                 if (route == null)
                 {
                     targetAt = target.Position;
-                    int start = pawn.Position.z * width + pawn.Position.x;
-                    var status = FootprintPathSearch.FindAny(width, pawn.Map.Size.z, start,
-                        c => Contact(Cell(c,width),out _,out _),
-                        (a,b) => Gate.CanStepForMelee(pawn,Cell(a,width),Cell(b,width)), Budget, out route);
+                    targetFacing=target.Rotation.AsInt;
+                    var status = FootprintNavigation.Find(pawn,Gate,(cell,face)=>Contact(cell,face,out _,out _),
+                        Budget,true,out route);
                     if (status != FootprintPathSearch.Status.Found)
                     { route=null; Log.Message("[MSKF] Footprint melee approach refused: " + status); EndJobWith(JobCondition.Incompletable); return; }
                     index=0;
                     Log.Message("[MSKF] Footprint melee approach planned: " + route.Count + " steps.");
                 }
                 if (index >= route.Count) { Replan("contact changed"); return; }
-                var next = Cell(route[index],width);
-                if (Math.Abs(next.x-pawn.Position.x)>1 || Math.Abs(next.z-pawn.Position.z)>1 ||
+                var next = FootprintNavigation.Cell(route[index],width,oriented);
+                int face=FootprintNavigation.Facing(route[index],pawn,oriented);
+                if(oriented&&next==pawn.Position)
+                {
+                    if(pawn.stances.FullBodyBusy)return;
+                    pawn.pather.StopDead();
+                    if(!Gate.TryTurn(pawn,face)){Replan("turn blocked");return;}
+                    index++;return;
+                }
+                if (face!=pawn.Rotation.AsInt||Math.Abs(next.x-pawn.Position.x)>1 || Math.Abs(next.z-pawn.Position.z)>1 ||
                     !Gate.CanStepForMelee(pawn,pawn.Position,next))
                 { Replan("next step blocked"); return; }
                 if (pawn.stances.FullBodyBusy) return;
-                expected=next; travelling=true; deadline=now+600;
-                if(!PlannedWalk.Begin(pawn,route,width))
+                expected=next;expectedFacing=face; travelling=true; deadline=now+600;
+                if(!FootprintNavigation.Begin(pawn,route,index,width,oriented))
                 {
                     pawn.pather.StopDead();
                     Replan("native path refused");
