@@ -57,6 +57,8 @@ namespace MSKF
 
         public static long Expiry(long now,int duration)=>duration==0?long.MaxValue:now+duration;
         public static bool IsLive(long now,long expiry)=>now<expiry;
+        internal static SuppressionMode ResetCooldownMode(SuppressionMode mode,long now,long expiry) =>
+            IsActive(mode,now,expiry)?mode:SuppressionMode.Off;
         public static bool IsActive(SuppressionMode mode,long now,long expiry)=>
             mode>=SuppressionMode.PsychicOnly&&mode<=SuppressionMode.AllSupported&&IsLive(now,expiry);
     }

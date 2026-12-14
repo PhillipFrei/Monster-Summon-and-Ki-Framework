@@ -49,7 +49,8 @@ namespace MSKF
             var pawn = Find.Selector.SingleSelectedThing as Pawn;
             if (pawn == null || !pawn.Spawned || pawn.Map != map || pawn.Dead)
             {
-                tracked = null;
+                tracked = debugPawn = null;
+                zones = footprintVisible = pathVisible = false;
                 return;
             }
             if (debugPawn != pawn) { debugPawn = null; zones = footprintVisible = pathVisible = false; }

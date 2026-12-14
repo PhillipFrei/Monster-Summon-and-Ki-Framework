@@ -69,8 +69,7 @@ namespace MSKF
             if(!Prefs.DevMode || Find.Selector.SingleSelectedThing!=pawn) return;
             var state=CurrentState;
             if(state?.records==null || !state.records.TryGetValue(pawn,out var record) || record==null) return;
-            if(record.mode!=SuppressionMode.Off && !IsOn(record,Now))
-                record.mode=SuppressionMode.Off;
+            record.mode=SuppressionMath.ResetCooldownMode(record.mode,Now,record.expiry);
             record.cooldownUntil=0;
         }
 

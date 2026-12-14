@@ -25,6 +25,7 @@ namespace MSKF
             spent=true;return true;
         }
         public static long Remaining(long until,long now)=>Math.Max(0,until-now);
+        internal static void ResetCooldowns(IDictionary<string,long> selected) => selected?.Clear();
         public static bool Within(int x,int z,int range)=>x*x+z*z<=range*range;
         public static bool First(HashSet<int> hits,int id)=>hits.Add(id);
         public static IEnumerable<(int x,int z)> Line(int x,int z)

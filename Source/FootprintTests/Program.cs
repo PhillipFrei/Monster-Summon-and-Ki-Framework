@@ -2,6 +2,7 @@ MSKF.FootprintMath.SelfTest();
 System.Console.WriteLine("Footprint geometry: 16/16 checks passed.");
 
 CreatureLifeTests.Run();
+DevMenuTests.Run();
 FootprintPathTests.Run();
 
 HitRayTests.Run();

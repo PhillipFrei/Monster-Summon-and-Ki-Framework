@@ -27,7 +27,7 @@ namespace MSKF
             { if (Eligible(p, profile)) action(); }));
             Add("MSKF_DevReset", () =>
             {
-                if (p is ActivePawn active) active.until.Clear();
+                if (p is ActivePawn active) ActiveMath.ResetCooldowns(active.until);
                 PlayerAuraState.DebugResetCooldown(p);
                 Log.Message("[MSKF] DEV cooldown reset only for " + p.ThingID);
             });
@@ -149,7 +149,7 @@ namespace MSKF
                     s.AppendLine("hediff "+h.def.defName+" severity="+h.Severity+" part="+h.Part?.Label);
             }
             Log.Message(s.ToString());
-            Find.WindowStack.Add(new Dialog_MessageBox(s.ToString()));
+            Find.WindowStack.Add(new Dialog_MessageBox(full ? "MSKF: "+p.ThingID+" – Player.log" : s.ToString()));
         }
     }
 }
