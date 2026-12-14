@@ -41,7 +41,15 @@ namespace MSKF
         {
             var toil=ToilMaker.MakeToil("MSKF active skill");
             toil.defaultCompleteMode=ToilCompleteMode.Never;
-            toil.tickIntervalAction=delta=>Advance();
+            toil.tickIntervalAction=delta=>
+            {
+                try{Advance();}
+                catch(Exception ex)
+                {
+                    Log.Error("[MSKF] active execution aborted; no automatic replay: "+ex);
+                    Stop("execution exception");
+                }
+            };
             AddFinishAction(condition=>{
                 grip?.Release();
                 rolling=false;

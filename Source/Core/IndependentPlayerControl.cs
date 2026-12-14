@@ -100,29 +100,22 @@ namespace MSKF
                     if (Ready(pawn, map, false)) pawn.drafter.Drafted = !pawn.Drafted;
                 }, Ready(pawn, map, false) ? null : "MSKF_NoControl".Translate().ToString());
             if (!pawn.Drafted || Find.Selector.NumSelected != 1) yield break;
-            bool available = Ready(pawn, map, true) && LargeReady(pawn, profile) &&
-                !(pawn is ActivePawn active && active.Anchored);
+            var move=CreatureMotionApi.Query(pawn,CreatureMotion.Move);
+            var melee=CreatureMotionApi.Query(pawn,CreatureMotion.Melee);
             yield return CreatureGizmos.Action("MSKF_IndependentMove".Translate(),
                 "MSKF_IndependentMoveDesc".Translate(), "UI/Commands/ForbidOff",
                 () => Target(pawn, profile, map, false),
-                available && Allowed(pawn, profile, "groundMove") ? null : "MSKF_NoControl".Translate().ToString());
+                move.Reason);
             yield return CreatureGizmos.Action("MSKF_IndependentAttack".Translate(),
                 "MSKF_IndependentAttackDesc".Translate(), "UI/Commands/Attack",
                 () => Target(pawn, profile, map, true),
-                available && Allowed(pawn, profile, "melee") ? null : "MSKF_NoControl".Translate().ToString());
+                melee.Reason);
         }
 
         private static void Target(Pawn pawn, CreatureProfileDef profile, Map map, bool attack)
         {
-            bool Valid(LocalTargetInfo target) => Ready(pawn, map, true) && LargeReady(pawn, profile) &&
-                !(pawn is ActivePawn active && active.Anchored) &&
-                Allowed(pawn, profile, attack ? "melee" : "groundMove") &&
-                target.IsValid && target.Cell.InBounds(map) && !target.Cell.Fogged(map) &&
-                (attack ? target.Pawn != null && target.Pawn != pawn && target.Pawn.Spawned &&
-                    target.Pawn.Map == map && !target.Pawn.Dead && !target.Pawn.Downed && pawn.HostileTo(target.Pawn) :
-                    !target.HasThing && target.Cell.Standable(map) &&
-                    (!profile.experimentalGroundCollision||profile.collisionWidth==1&&profile.collisionLength==1||
-                    map.GetComponent<FootprintCollision>()?.CanOccupyAny(pawn,target.Cell)==true));
+            var kind=attack?CreatureMotion.Melee:CreatureMotion.Move;
+            bool Valid(LocalTargetInfo target)=>pawn.Map==map&&map==Find.CurrentMap&&CreatureMotionApi.Query(pawn,kind,target).Available;
             if (!Ready(pawn, map, true)) return;
             Find.Targeter.BeginTargeting(new TargetingParameters
             {
@@ -131,8 +124,7 @@ namespace MSKF
             }, target =>
             {
                 if (!Valid(target)) return;
-                var job = JobMaker.MakeJob(attack ? JobDefOf.AttackMelee : JobDefOf.Goto, target);
-                if (!pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, false))
+                if (!CreatureMotionApi.TryStart(pawn,kind,target,out _))
                     Messages.Message("MSKF_IndependentOrderFailed".Translate(), MessageTypeDefOf.RejectInput, false);
             }, null, Valid, pawn);
         }

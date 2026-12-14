@@ -39,12 +39,9 @@ namespace MSKF
 
         private static void Start(ActivePawn p,string name,LocalTargetInfo target)
         {
-            var j=JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed(name),target);
-            j.playerForced=true; // explicit delegated order, not the debug movement branch
-            p.guardJob=j.loadID;
-            Log.Message($"[MSKF] guard #{p.thingIDNumber} {name} -> {target}");
-            p.jobs.StartJob(j,JobCondition.InterruptForced);
-            p.guardJob=p.CurJob==j?j.loadID:-1;
+            var kind=name=="MSKF_FootprintMelee"?CreatureMotion.Melee:CreatureMotion.Move;
+            p.guardJob=CreatureMotionApi.TryDelegated(p,kind,target,true,out var j)?j.loadID:-1;
+            if(p.guardJob>=0)Log.Message($"[MSKF] guard #{p.thingIDNumber} {name} -> {target}");
         }
 
         internal static void Think(ActivePawn p)

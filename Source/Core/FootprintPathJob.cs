@@ -48,6 +48,7 @@ namespace MSKF
             var toil = ToilMaker.MakeToil("MSKF footprint travel");
             toil.defaultCompleteMode = ToilCompleteMode.Never;
             toil.tickIntervalAction = delta => Advance();
+            AddFinishAction(condition=>CreatureMotionApi.Finished(pawn,job,condition));
             yield return toil;
         }
 
@@ -91,7 +92,7 @@ namespace MSKF
                 if (!PlayerFootprintOrders.AllowsJob(pawn, job, state) || !PlayerFootprintOrders.AllowsPart(pawn, job, "groundMove"))
                 { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 int now = Find.TickManager.TicksGame;
-                if(!started){started=true;startedAt=now;}
+                if(!started){started=true;startedAt=now;CreatureMotionApi.Running(pawn,job,CreatureMotion.Move);}
                 bool oriented=state.NeedsFacing(pawn);
                 if (failures >= MaxFailures || totalFailures>=12 || now-startedAt>30000)
                 { pawn.pather.StopDead(); Log.Message("[MSKF] Footprint route stopped: retry/time limit."); EndJobWith(JobCondition.Incompletable); return; }

@@ -64,6 +64,7 @@ namespace MSKF
             var toil = ToilMaker.MakeToil("MSKF footprint melee");
             toil.defaultCompleteMode = ToilCompleteMode.Never;
             toil.tickIntervalAction = delta => Advance();
+            AddFinishAction(condition=>CreatureMotionApi.Finished(pawn,job,condition));
             yield return toil;
         }
 
@@ -129,7 +130,7 @@ namespace MSKF
                 if (!PlayerFootprintOrders.AllowsPart(pawn,job,"melee"))
                 { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 int now = Find.TickManager.TicksGame;
-                if (!started) { started = true; startedAt = now; }
+                if(!started){started=true;startedAt=now;CreatureMotionApi.Running(pawn,job,CreatureMotion.Melee);}
                 bool oriented=Gate.NeedsFacing(pawn);
                 bool targetChanged=target.Position!=targetAt||Gate.NeedsFacing(target)&&target.Rotation.AsInt!=targetFacing;
                 if (failures >= 3 || totalFailures>=12 || now - startedAt > 7200)
