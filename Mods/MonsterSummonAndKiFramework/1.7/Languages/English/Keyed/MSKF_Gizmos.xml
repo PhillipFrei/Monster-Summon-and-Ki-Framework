@@ -59,4 +59,17 @@
   <MSKF_IndependentAttack>Attack hostile</MSKF_IndependentAttack>
   <MSKF_IndependentAttackDesc>Attack a standing hostile pawn.</MSKF_IndependentAttackDesc>
   <MSKF_IndependentOrderFailed>Creature order rejected.</MSKF_IndependentOrderFailed>
+  <MSKF_DevMenu>MSKF: Dev menu</MSKF_DevMenu>
+  <MSKF_DevMenuDesc>Debug selected framework creature only. Test saves only.</MSKF_DevMenuDesc>
+  <MSKF_DevReset>Reset framework cooldowns</MSKF_DevReset>
+  <MSKF_DevHeal>Heal fully and restore missing parts</MSKF_DevHeal>
+  <MSKF_DevDamage>Damage body part (5 HP)</MSKF_DevDamage>
+  <MSKF_DevDestroy>Destroy body part</MSKF_DevDestroy>
+  <MSKF_DevZones>Toggle hit zones</MSKF_DevZones>
+  <MSKF_DevFootprint>Toggle collision footprint</MSKF_DevFootprint>
+  <MSKF_DevPath>Toggle current path</MSKF_DevPath>
+  <MSKF_DevStatus>Ability status and reasons</MSKF_DevStatus>
+  <MSKF_DevReport>Full diagnosis (Player.log)</MSKF_DevReport>
+  <MSKF_DevHealConfirm>DEBUG: heal this creature and restore missing parts? Beneficial health effects are retained.</MSKF_DevHealConfirm>
+  <MSKF_DevDamageConfirm>DEBUG: alter this body part? May kill the creature.</MSKF_DevDamageConfirm>
 </LanguageData>

@@ -59,4 +59,17 @@
   <MSKF_IndependentAttack>Feind angreifen</MSKF_IndependentAttack>
   <MSKF_IndependentAttackDesc>Einen stehenden Feind angreifen.</MSKF_IndependentAttackDesc>
   <MSKF_IndependentOrderFailed>Kreaturenbefehl abgelehnt.</MSKF_IndependentOrderFailed>
+  <MSKF_DevMenu>MSKF: Dev-Menü</MSKF_DevMenu>
+  <MSKF_DevMenuDesc>Debug nur für die gewählte Framework-Kreatur. Nur Testspielstände.</MSKF_DevMenuDesc>
+  <MSKF_DevReset>Framework-Abklingzeiten zurücksetzen</MSKF_DevReset>
+  <MSKF_DevHeal>Vollständig heilen und fehlende Teile ersetzen</MSKF_DevHeal>
+  <MSKF_DevDamage>Körperteil beschädigen (5 LP)</MSKF_DevDamage>
+  <MSKF_DevDestroy>Körperteil zerstören</MSKF_DevDestroy>
+  <MSKF_DevZones>Trefferzonen ein-/ausblenden</MSKF_DevZones>
+  <MSKF_DevFootprint>Kollisionsfläche ein-/ausblenden</MSKF_DevFootprint>
+  <MSKF_DevPath>Aktuellen Pfad ein-/ausblenden</MSKF_DevPath>
+  <MSKF_DevStatus>Fähigkeitsstatus und Sperrgründe</MSKF_DevStatus>
+  <MSKF_DevReport>Vollständige Diagnose (Player.log)</MSKF_DevReport>
+  <MSKF_DevHealConfirm>DEBUG: Kreatur heilen und fehlende Teile wiederherstellen? Positive Gesundheitseffekte bleiben erhalten.</MSKF_DevHealConfirm>
+  <MSKF_DevDamageConfirm>DEBUG: Körperteil verändern? Kann die Kreatur töten.</MSKF_DevDamageConfirm>
 </LanguageData>

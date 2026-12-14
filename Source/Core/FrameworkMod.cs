@@ -10,7 +10,7 @@ namespace MSKF
     public sealed class FrameworkMod : Mod
     {
         public const string PackageId = "phillipfrei.mskf.core";
-        public const string Version = "0.0.1-alpha.16.1";
+        public const string Version = "0.0.1-alpha.17.1";
 
         public FrameworkMod(ModContentPack content) : base(content)
         {
@@ -50,7 +50,6 @@ namespace MSKF
                 CreatureGizmos.Register(ActiveOrders.Commands);
                 CreatureGizmos.Register(CreatureTactics.Commands);
                 CreatureGizmos.Register(PlayerAuraGizmos.Build);
-                CreatureGizmos.Register(HitZoneOverlay.BuildGizmos);
                 if(profiles.Any(p=>p.independentPlayerControl&&p.suppressionAura!=null&&!p.ConfigErrors().Any()))
                 {
                     try { SuppressionNativeHooks.Ensure(); AbilityAdapters.Ensure(); }

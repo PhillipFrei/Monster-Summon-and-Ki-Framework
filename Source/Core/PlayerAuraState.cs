@@ -52,6 +52,28 @@ namespace MSKF
             return record.mode;
         }
 
+        // Reset only the requested pawn's cooldown. Do not refresh an active aura's expiry.
+        internal static long DebugCooldown(Pawn pawn)
+        {
+            var state=CurrentState;
+            if (state?.records==null || !state.records.TryGetValue(pawn,out var record) || record==null ||
+                !Profile(pawn,out var profile)) return 0;
+            long end=record.cooldownUntil;
+            if(record.mode!=SuppressionMode.Off&&!IsOn(record,Now)&&record.expiry!=long.MaxValue)
+                end=Math.Max(end,record.expiry+profile.suppressionAura.cooldownTicks);
+            return ActiveMath.Remaining(end,Now);
+        }
+
+        internal static void DebugResetCooldown(Pawn pawn)
+        {
+            if(!Prefs.DevMode || Find.Selector.SingleSelectedThing!=pawn) return;
+            var state=CurrentState;
+            if(state?.records==null || !state.records.TryGetValue(pawn,out var record) || record==null) return;
+            if(record.mode!=SuppressionMode.Off && !IsOn(record,Now))
+                record.mode=SuppressionMode.Off;
+            record.cooldownUntil=0;
+        }
+
         internal static string Unavailable(Pawn pawn)
         {
             if(!Profile(pawn,out var profile)||!pawn.Spawned) return "MSKF_AuraUnavailable".Translate();

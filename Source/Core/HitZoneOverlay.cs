@@ -11,7 +11,18 @@ namespace MSKF
     public sealed class HitZoneOverlay : MapComponent
     {
         private static bool enabled;
-        private bool playerEnabled;
+        private Pawn debugPawn;
+        private bool zones, footprintVisible, pathVisible;
+        internal bool Visible(Pawn pawn, int kind) => debugPawn == pawn &&
+            (kind == 0 ? zones : kind == 1 ? footprintVisible : pathVisible);
+        internal void ToggleFor(Pawn pawn, int kind)
+        {
+            if (!Prefs.DevMode || Find.Selector.SingleSelectedThing != pawn || pawn.Map != map) return;
+            if (debugPawn != pawn) { debugPawn = pawn; zones = footprintVisible = pathVisible = false; }
+            if (kind == 0) zones = !zones;
+            else if (kind == 1) footprintVisible = !footprintVisible;
+            else pathVisible = !pathVisible;
+        }
         private Pawn tracked;
         private Vector3 previous;
         private Vector3 movement;
@@ -26,21 +37,13 @@ namespace MSKF
             Log.Message("[MSKF] Hit-zone overlay " + (enabled ? "ON" : "OFF") + ". Select a registered pawn.");
         }
 
-        internal static IEnumerable<Gizmo> BuildGizmos(Pawn pawn,CreatureProfileDef profile)
-        {
-            if(profile.hitZones==null||profile.hitZones.Count==0||pawn.Map==null)yield break;
-            var overlay=pawn.Map.GetComponent<HitZoneOverlay>();
-            if(overlay==null)yield break;
-            yield return CreatureGizmos.Toggle("MSKF_HitZones".Translate(),"MSKF_HitZonesDesc".Translate(),
-                "UI/Commands/ViewRange",()=>overlay.playerEnabled,()=>overlay.playerEnabled=!overlay.playerEnabled);
-        }
-
         public override void MapComponentUpdate()
         {
             base.MapComponentUpdate();
-            if (Find.CurrentMap != map || (!(enabled && Prefs.DevMode) && !playerEnabled))
+            if (Find.CurrentMap != map || !Prefs.DevMode)
             {
-                tracked = null;
+                tracked = debugPawn = null;
+                zones = footprintVisible = pathVisible = false;
                 return;
             }
             var pawn = Find.Selector.SingleSelectedThing as Pawn;
@@ -49,8 +52,10 @@ namespace MSKF
                 tracked = null;
                 return;
             }
-            if (!(enabled && Prefs.DevMode) && !CreatureGizmos.TryProfile(pawn,out _))
-            { tracked=null; return; }
+            if (debugPawn != pawn) { debugPawn = null; zones = footprintVisible = pathVisible = false; }
+            bool drawZones = enabled || Visible(pawn, 0), drawFootprint = enabled || Visible(pawn, 1);
+            bool drawPath = Visible(pawn, 2);
+            if (!drawZones && !drawFootprint && !drawPath) { tracked = null; return; }
             var profile = DefDatabase<CreatureProfileDef>.AllDefsListForReading.FirstOrDefault(p => p.race == pawn.def);
             if (profile == null || profile.hitZones == null) { tracked = null; return; }
             var pos = pawn.DrawPos;
@@ -73,7 +78,7 @@ namespace MSKF
             pos.y = AltitudeLayer.MetaOverlays.AltitudeFor();
             int rotation = pawn.Rotation.AsInt;
             if (rotation < 0 || rotation > 3) return;
-            foreach (var zone in profile.hitZones)
+            if (drawZones) foreach (var zone in profile.hitZones)
             {
                 if (zone == null || !float.IsFinite(zone.radius) || zone.radius <= 0 ||
                     !float.IsFinite(zone.offsetX) || !float.IsFinite(zone.offsetZ)) continue;
@@ -89,7 +94,7 @@ namespace MSKF
                 }
             }
             int radius = FootprintCollision.RadiusFor(profile);
-            if (radius > 0)
+            if (drawFootprint)
             {
                 var footprint = map.GetComponent<FootprintCollision>();
                 var color = footprint != null && footprint.Active ? SimpleColor.Yellow : SimpleColor.White;
@@ -101,6 +106,20 @@ namespace MSKF
                     GenDraw.DrawLineBetween(new Vector3(x0, pos.y, z0 + i), new Vector3(x1, pos.y, z0 + i), color, .025f);
                 }
             }
+            if (drawPath && pawn.pather?.curPath != null)
+            {
+                var route = pawn.pather.curPath;
+                var prev = pawn.Position.ToVector3Shifted(); prev.y = pos.y;
+                for (int i = 0; i < route.NodesLeftCount; i++)
+                {
+                    var cell = route.Peek(i);
+                    if (!cell.InBounds(map)) break;
+                    var next = cell.ToVector3Shifted(); next.y = pos.y;
+                    GenDraw.DrawLineBetween(prev, next, SimpleColor.Green, .065f);
+                    prev = next;
+                }
+            }
+            if (!drawZones) return;
             var front = HitZoneResolver.ToWorld(0, 1, rotation);
             Arrow(pos, new Vector3(front.x, 0, front.y), 1.65f, SimpleColor.Red);
             // DrawPos displacement, not path destination. Expire after 12 rendered frames.

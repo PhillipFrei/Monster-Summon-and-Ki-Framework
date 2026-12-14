@@ -31,7 +31,7 @@ namespace MSKF
             {
                 if (group.Count() != 1) continue;
                 var profile = group.Single();
-                if (profile.independentPlayerControl && !profile.ConfigErrors().Any())
+                if (!profile.ConfigErrors().Any())
                     profiles.Add(profile.race, profile);
             }
             if (profiles.Count == 0) return;
@@ -60,18 +60,22 @@ namespace MSKF
         {
             profile = null;
             return installed && pawn != null && !pawn.Dead && !pawn.Destroyed &&
-                pawn.Faction == Faction.OfPlayer && profiles.TryGetValue(pawn.def, out profile);
+                pawn.Faction == Faction.OfPlayer && profiles.TryGetValue(pawn.def, out profile) && profile.independentPlayerControl;
         }
 
         private static void AfterGizmos(Pawn __instance, ref IEnumerable<Gizmo> __result)
         {
-            if (__instance == null || !__instance.Spawned || !TryProfile(__instance, out var profile)) return;
+            if (__instance == null || !__instance.Spawned || __instance.Dead || __instance.Destroyed ||
+                !profiles.TryGetValue(__instance.def, out var profile)) return;
             __result = Append(__result, __instance, profile);
         }
 
         private static IEnumerable<Gizmo> Append(IEnumerable<Gizmo> original, Pawn pawn, CreatureProfileDef profile)
         {
             if (original != null) foreach (var gizmo in original) yield return gizmo;
+            if (CreatureDevMenu.Eligible(pawn, profile))
+                yield return CreatureDevMenu.Command(pawn, profile);
+            if (!TryProfile(pawn, out _)) yield break;
             foreach (var provider in providers.ToArray())
             {
                 Gizmo[] result;
