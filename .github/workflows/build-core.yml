@@ -60,6 +60,11 @@ jobs:
           if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalAnatomyEffects -ne 'false' -or $profiles.Defs.'MSKF.CreatureProfileDef'[0].partVisuals -ne 'false') { throw 'Custom anatomy must stay off' }
           if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].experimentalGroundCollision -ne 'true') { throw 'Missing rump collision' }
           if ($profiles.Defs.'MSKF.CreatureProfileDef'[0].suppressionAura.radius -ne '30') { throw 'Missing 30-cell aura' }
+          [xml]$rumpfTests = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/RumpfTestCreatures.xml' -Raw
+          if ($rumpfTests.Defs.'MSKF.CreatureProfileDef'.Count -ne 8 -or $rumpfTests.Defs.ThingDef.Count -ne 8 -or $rumpfTests.Defs.PawnKindDef.Count -ne 8) { throw 'Missing rumpf test variants' }
+          foreach ($p in $rumpfTests.Defs.'MSKF.CreatureProfileDef') {
+            if ($p.independentPlayerControl -ne 'true' -or $p.experimentalGroundCollision -ne 'true' -or $p.experimentalAnatomyEffects -ne 'false') { throw 'Invalid rumpf test profile' }
+          }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
           if ($golem.Defs.PawnKindDef.defName -ne 'MSKF_TestGolem') { throw 'Missing test golem' }
           if ($golem.Defs.ThingDef.race.body -ne 'MSKF_GolemBody') { throw 'Incorrect golem body binding' }
@@ -92,38 +97,38 @@ jobs:
             }
           }
           $all = Get-ChildItem dist -Recurse -File
-          if ($all.Count -ne 22) { throw "Unexpected package count $($all.Count)" }
+          if ($all.Count -ne 23) { throw "Unexpected package count $($all.Count)" }
           foreach ($file in $all) {
             if ($file.Extension -eq '.xml') { [xml]$doc = Get-Content $file.FullName -Raw }
             elseif ($file.Extension -ne '.png' -and $file.Name -ne 'MSKF.Core.dll' -and $file.FullName -notlike '*MonsterSummonAndKiFramework*Documentation*Archiv*Trefferzonenerkennung.md') { throw "Unexpected file $file" }
           }
-          $version = '0.0.1-alpha.17.2'
+          $version = '0.0.1-alpha.17.3'
           foreach ($mod in Get-ChildItem dist -Directory) {
             [xml]$meta = Get-Content "$($mod.FullName)/About/About.xml" -Raw
             if ($meta.ModMetaData.modVersion -ne $version) { throw 'Version drift' }
           }
           $dll = Get-Item "$core/1.7/Assemblies/MSKF.Core.dll"
           if ($dll.VersionInfo.ProductVersion -notlike "$version*") { throw 'Assembly version drift' }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.17.2.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.17.3.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.17.2
-          path: dist/MSKF_0.0.1-alpha.17.2.zip
+          name: MSKF-0.0.1-alpha.17.3
+          path: dist/MSKF_0.0.1-alpha.17.3.zip
           if-no-files-found: error
 
       - name: Verify the downloaded installer
         uses: actions/download-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.17.2
+          name: MSKF-0.0.1-alpha.17.3
           path: checked
       - name: Check installer hash and export the requested release
         shell: pwsh
         run: |
-          $zip = 'MSKF_0.0.1-alpha.17.2.zip'
+          $zip = 'MSKF_0.0.1-alpha.17.3.zip'
           $digest = (Get-FileHash "checked/$zip").Hash
           if ((Get-FileHash "dist/$zip").Hash -ne $digest) { throw 'Artifact mismatch' }
           Write-Host "MSKF-SHA256 $digest"
-          if ($env:GITHUB_REF_NAME -eq 'dev/alpha17.2-simple-creatures' -and (git log -1 --format=%s) -match 'Alpha 17.2.*delivery') {
+          if ($env:GITHUB_REF_NAME -eq 'dev/alpha17.3-rumpf-movement' -and (git log -1 --format=%s) -match 'Alpha 17.3.*delivery') {
             # Transport the verified mod ZIP through the text-only Actions reader.
             $encoded = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path "checked/$zip").Path))
             for ($n=0; $n -lt $encoded.Length; $n+=2048) {

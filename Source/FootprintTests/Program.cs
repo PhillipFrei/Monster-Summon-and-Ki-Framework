@@ -13,6 +13,7 @@ AreaHitTests.Run();
 if (args.Length != 2) throw new System.ArgumentException("Pass reference Assembly-CSharp.dll and Test Creatures Defs directory.");
 MeleeApiCheck.Run(args[0]);
 GolemAnatomyTests.Run(args[1]);
+RumpfPackageTests.Run(args[1]);
 PartAbilityTests.Run(args[1]);
 ProtectionTests.Run(args[1]);
 SuppressionTests.Run(args[1]);

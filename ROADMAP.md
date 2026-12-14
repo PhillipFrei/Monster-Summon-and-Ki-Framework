@@ -12,3 +12,6 @@ Nutzerentscheidung: zuerst zuverlässige Kreaturen, Bewegung und KI. Eine Kreatu
 | Später | AP34–36 (vertagt) | Optionale präzise Trefferzonen, Anatomie/Funktionsverlust und Schadensdarstellung |
 | Danach | Folgephase | Missionen und Kreaturenbegegnungen (Monsterjagden, Rudel, Drachenhöhlen, Bosskämpfe) |
 Nach jeder Teilversion GitHub-Build, installierbare ZIP, Spieltest. Alpha17.4/17.5 erhalten die bereits vereinbarten Schnittstellen- und Stabilitätspakete; AP34–36 behalten ihre IDs, werden nicht als erledigt gewertet. Wolf-/Drachenwerte bleiben vorläufig. Keine neuen Monsterassets in Alpha17.2. Details: ARBEITSPAKETE_AKTUELL.md. Alte Planungen bleiben historische Quellen, diese Revision hat Vorrang. Keine Änderungen an main oder privaten Referenzen.
+
+## Alpha17.3 – Implementierungsstand
+AP32/33: Rumpf-Rechteck (1–9 je Achse), Anker und Richtungen, Flächenkontakt, konservative Drehhülle, diagonale Sweeps, orientierte bounded A*-Suche für explizite Bewegung/Nahkampf, acht feste Testvarianten mit vorhandener Grafik. Native Laufzeitprüfung und vorherige Alpha17.2-Spielabnahme bleiben offen. Alpha17.4/AP37–38 erst nach Test und Fehlerauswertung. Siehe TESTPLAN_AKTUELL.md.
