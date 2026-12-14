@@ -1,0 +1,33 @@
+name: Handoff Alpha17.5 source
+on:
+  push:
+    branches: ['handoff/alpha17.5-source-export']
+    paths: ['.github/workflows/handoff-alpha17.5.yml']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Export exact tracked trees and evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p handoff-export
+          for pair in "Alpha17.5 000f7cd252f70b1046d56dea9d5c4327fb585535" "Alpha17.1-hit-zones 2eabc31942602f2826f8933ed472a6f6c4d96ee4"; do
+            read -r name sha <<< "$pair"
+            git archive --format=zip --output="handoff-export/Source_${name}.zip" "$sha"
+            git ls-tree -r "$sha" > "handoff-export/GIT_TREE_${name}.txt"
+            git show -s --format=fuller "$sha" > "handoff-export/COMMIT_${name}.txt"
+          done
+          git log --format='%H %s' 316f5023375d03dd7aab1ca33d1ec294b33be74e..000f7cd252f70b1046d56dea9d5c4327fb585535 > handoff-export/HISTORY_Alpha17.txt
+          git diff --stat 316f5023375d03dd7aab1ca33d1ec294b33be74e 000f7cd252f70b1046d56dea9d5c4327fb585535 > handoff-export/DIFFSTAT_Alpha17.txt
+          (cd handoff-export && sha256sum *.zip > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MSKF-Alpha17.5-source-handoff
+          path: handoff-export/
+          if-no-files-found: error
