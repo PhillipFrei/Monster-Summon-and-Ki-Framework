@@ -15,3 +15,6 @@ Nach jeder Teilversion GitHub-Build, installierbare ZIP, Spieltest. Alpha17.4/17
 
 ## Alpha17.3 – Implementierungsstand
 AP32/33: Rumpf-Rechteck (1–9 je Achse), Anker und Richtungen, Flächenkontakt, konservative Drehhülle, diagonale Sweeps, orientierte bounded A*-Suche für explizite Bewegung/Nahkampf, acht feste Testvarianten mit vorhandener Grafik. Native Laufzeitprüfung und vorherige Alpha17.2-Spielabnahme bleiben offen. Alpha17.4/AP37–38 erst nach Test und Fehlerauswertung. Siehe TESTPLAN_AKTUELL.md.
+
+## Alpha17.4 – Implementierungsstand
+AP37: gemeinsame nebenwirkungsfreie Abfragen und Startpfade für aktive Fähigkeiten, Bewegung/Nahkampf und Aura, jobbezogene Ergebnisse und Abbruch. AP38: Reparaturdiagnose und beobachtungsbasierte Materialabrechnung, Roll-Sweep auf tatsächlicher Rumpffläche, Rumpf-Kontakt für begrenzte native Geschossendpunkte/Explosionszellen; Runenplatz- und Bestandsintegration. Reale Abnahme der bisherigen Alpha17.2–17.4 bleibt offen. Frostbite-Warnung und ursprüngliche Ursache der Selbstrekonstruktion nicht als behoben deklarieren. AP39–40 nächste geplante Version; Fehlerreproduktion und Laufzeitprüfung vor Referenzkreaturen/KI.
