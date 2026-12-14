@@ -79,7 +79,13 @@ namespace MSKF
                             p.health.AddHediff(HediffDefOf.MissingBodyPart,chosen);
                         else
                         {
-                            var injury=HediffMaker.MakeHediff(HediffDefOf.Bruise,p,chosen);
+                            var bruise=DefDatabase<HediffDef>.GetNamedSilentFail("Bruise");
+                            if(bruise==null)
+                            {
+                                Log.Warning("[MSKF] DEV damage refused: native Bruise definition unavailable.");
+                                return;
+                            }
+                            var injury=HediffMaker.MakeHediff(bruise,p,chosen);
                             injury.Severity=Math.Min(5f,Math.Max(0.1f,set.GetPartHealth(chosen)));
                             p.health.AddHediff(injury,chosen);
                         }
