@@ -53,6 +53,7 @@ namespace MSKF
             if(Spawned&&autoSkills&&ward==null&&this.IsHashIntervalTick(90))CreatureTactics.Think(this);
         }
 
+        internal readonly AbilityLifecycle abilityLifecycle=new AbilityLifecycle();
         internal Dictionary<string,long> until=new Dictionary<string,long>();
         public override void ExposeData()
         {

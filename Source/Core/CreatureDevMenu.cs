@@ -139,13 +139,15 @@ namespace MSKF
             }
             foreach(var d in profile.activeSkills.Where(d=>d!=null))
             {
-                long remaining=p is ActivePawn a && a.until.TryGetValue(d.defName,out long end)?ActiveMath.Remaining(end,ActiveOrders.Now):0;
-                s.AppendLine(d.defName+" cooldown="+remaining+" gate="+(ActiveOrders.Gate(p,d)??"ready")+
-                    " range="+d.range+" cost="+d.cost);
+                var availability=CreatureAbilityApi.Query(p,d);
+                s.AppendLine(d.defName+" cooldown="+availability.CooldownTicks+" gate="+availability.Block+" "+availability.Reason+
+                    " range="+availability.Range+" cost="+availability.Cost);
                 if(d.effect==ActiveEffect.Repair)
                     s.AppendLine("  repair wound="+ActiveRepair.Wound(p,d)?.Label+" eligible stock="+ActiveRepair.FindMaterial(p,d)?.ThingID+
                         " material="+d.material?.defName+" (stock check not a reservation)");
             }
+            var last=CreatureAbilityApi.LastExecution(p);
+            s.AppendLine("last ability="+last.Ability+" job="+last.JobId+" stage="+last.Stage+" reason="+last.Reason);
             if(profile.suppressionAura!=null)
                 s.AppendLine("aura="+PlayerAuraState.ModeFor(p)+" cooldown="+PlayerAuraState.DebugCooldown(p)+
                     " gate="+(PlayerAuraState.Unavailable(p)??"ready"));

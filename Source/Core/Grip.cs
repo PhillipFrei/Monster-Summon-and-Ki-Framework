@@ -28,7 +28,7 @@ namespace MSKF
                 &&GenSight.LineOfSight(p.Position,v.Position,p.Map,true);
         }
 
-        private static bool Lane(Pawn p,ActiveDef d,Pawn v,IntVec3 dest)
+        internal static bool Lane(Pawn p,ActiveDef d,Pawn v,IntVec3 dest)
         {
             if(!Eligible(p,d,v)||!dest.IsValid||!dest.InBounds(p.Map))return false;
             var diff=dest-v.Position;
@@ -54,14 +54,14 @@ namespace MSKF
                 var v=a.Pawn;
                 Find.Targeter.BeginTargeting(new TargetingParameters{canTargetLocations=true,canTargetPawns=false,canTargetBuildings=false},
                     b=>{
-                        if(ActiveOrders.Gate(p,d)==null&&Lane(p,d,v,b.Cell))
-                            p.jobs.TryTakeOrderedJob(JobMaker.MakeJob(d.job,a,b));
+                        if(p.Map==Find.CurrentMap)
+                            CreatureAbilityApi.TryStart(p,d,a,out _,AbilitySource.Manual,b);
                     },b=>{
                         if(!v.Spawned||v.Map!=Find.CurrentMap||!b.IsValid)return;
                         GenDraw.DrawRadiusRing(v.Position,d.range);
                         if(b.Cell.InBounds(v.Map))GenDraw.DrawFieldEdges(new List<IntVec3>{b.Cell},Lane(p,d,v,b.Cell)?Color.green:Color.red);
-                    },b=>p.Map==Find.CurrentMap&&Lane(p,d,v,b.Cell),p);
-            },null,a=>p.Map==Find.CurrentMap&&Eligible(p,d,a.Pawn),p);
+                    },b=>p.Map==Find.CurrentMap&&CreatureAbilityApi.Query(p,d,AbilitySource.Manual,a,b).Available,p);
+            },null,a=>p.Map==Find.CurrentMap&&CreatureAbilityApi.Query(p,d,AbilitySource.Manual,a).Available,p);
         }
 
         private Grip(ActiveJob job,Pawn p,ActiveDef d,Pawn v,BodyPartRecord part)

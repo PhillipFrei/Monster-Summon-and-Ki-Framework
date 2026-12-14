@@ -44,32 +44,46 @@ namespace MSKF
         internal static long Now=>Find.TickManager.TicksGame;
         internal static string Gate(Pawn p,ActiveDef d,ActiveJob running=null)
         {
+            CheckGate(p,d,out string reason,running);
+            return reason;
+        }
+
+        internal static AbilityBlock CheckGate(Pawn p,ActiveDef d,out string reason,ActiveJob running=null)
+        {
+            reason=null;
             if(!(p is ActivePawn a)||!CreatureGizmos.TryProfile(p,out var profile)||d==null||
                 !profile.activeSkills.Contains(d)||!IndependentPlayerControl.CanIssueOrders(p)||!p.Drafted||
-                p.stances.stunner.Stunned||!SuppressionNativeHooks.IsReady||p.Map==null)
-                return "MSKF_NoControl".Translate();
-            if(d.effect==ActiveEffect.Roll&&p.Map.GetComponent<FootprintCollision>()?.IsThreeByThree(p)!=true)
-                return "MSKF_NoControl".Translate();
-            if(a.Anchored&&d.effect==ActiveEffect.Roll)return "MSKF_Anchored".Translate();
-            if(profile.activeSkills.Count(x=>x?.job==d.job)!=1)return "MSKF_NoControl".Translate();
+                p.stances.stunner.Stunned||p.Map==null||!SuppressionNativeHooks.IsReady)
+            {reason="MSKF_NoControl".Translate();return AbilityBlock.Control;}
+            if(d.effect==ActiveEffect.Roll&&(p.Map.GetComponent<FootprintCollision>()?.RadiusFor(p)??0)==0)
+            {reason="MSKF_NoControl".Translate();return AbilityBlock.Control;}
+            if(a.Anchored&&d.effect==ActiveEffect.Roll)
+            {reason="MSKF_Anchored".Translate();return AbilityBlock.Anchored;}
+            if(profile.activeSkills.Count(x=>x?.job==d.job)!=1)
+            {reason="MSKF_NoControl".Translate();return AbilityBlock.InvalidDefinition;}
             if(running==null)
             {
-                if((p.jobs.curDriver is ActiveJob&&p.CurJob.playerForced)||p.stances.FullBodyBusy)return "MSKF_Channel".Translate();
+                if((p.jobs.curDriver is ActiveJob&&p.CurJob.playerForced)||p.stances.FullBodyBusy)
+                {reason="MSKF_Channel".Translate();return AbilityBlock.Busy;}
                 if(a.until.TryGetValue(d.defName,out long end)&&end>Now)
-                    return "MSKF_Wait".Translate((int)ActiveMath.Remaining(end,Now));
+                {reason="MSKF_Wait".Translate((int)ActiveMath.Remaining(end,Now));return AbilityBlock.Cooldown;}
             }
-            else if(p.jobs.curDriver!=running)return "MSKF_Channel".Translate();
+            else if(p.jobs.curDriver!=running)
+            {reason="MSKF_Channel".Translate();return AbilityBlock.Busy;}
             if(PartAbilityRules.Evaluate(p,profile,d.rule,out _)!=PartAbilityStatus.Available&&
                 (d.alternateRule==null||PartAbilityRules.Evaluate(p,profile,d.alternateRule,out _)!=PartAbilityStatus.Available))
-                return "MSKF_Parts".Translate();
-            if(d.effect==ActiveEffect.Repair&&ActiveRepair.Wound(p,d)==null)return "MSKF_NoWound".Translate();
-            if(SuppressionAura.IsSuppressed(p,d.category,out _))return "MSKF_Suppressed".Translate();
-            return null;
+            {reason="MSKF_Parts".Translate();return AbilityBlock.Anatomy;}
+            if(d.effect==ActiveEffect.Repair&&ActiveRepair.Wound(p,d)==null)
+            {reason="MSKF_NoWound".Translate();return AbilityBlock.NoWound;}
+            if(SuppressionAura.IsSuppressed(p,d.category,out _))
+            {reason="MSKF_Suppressed".Translate();return AbilityBlock.Suppressed;}
+            return AbilityBlock.None;
         }
 
         internal static bool Valid(Pawn p,ActiveDef d,LocalTargetInfo target)
         {
-            if(!target.IsValid||!target.Cell.InBounds(p.Map))return false;
+            if(p==null||d==null||!p.Spawned||p.Map==null||!target.IsValid||!target.Cell.InBounds(p.Map)||
+                target.HasThing&&(!target.Thing.Spawned||target.Thing.Map!=p.Map))return false;
             var diff=target.Cell-p.Position;
             if(!ActiveMath.Within(diff.x,diff.z,d.range))return false;
             if(d.effect==ActiveEffect.Hurl)return Grip.Eligible(p,d,target.Pawn);
@@ -84,8 +98,7 @@ namespace MSKF
 
         public static bool Order(Pawn p,ActiveDef d,LocalTargetInfo target)
         {
-            if(Gate(p,d)!=null||d.effect==ActiveEffect.Hurl||d.ConfigErrors().Any()||!Valid(p,d,target))return false;
-            return p.jobs.TryTakeOrderedJob(JobMaker.MakeJob(d.job,target),JobTag.Misc,false);
+            return CreatureAbilityApi.TryStart(p,d,target,out _);
         }
 
         internal static IEnumerable<Gizmo> Commands(Pawn p,CreatureProfileDef profile)
@@ -96,20 +109,21 @@ namespace MSKF
                 if(d==null||d.ConfigErrors().Any())continue;
                 string desc=(d.defName+"Desc").Translate(d.range,d.damage,d.cooldown,d.buildingDamage,d.radius,d.stun,d.cost,d.heal);
                 yield return CreatureGizmos.Action(d.defName.Translate(),desc,d.icon,()=>{
-                    if(Gate(p,d)!=null)return;
+                    var available=CreatureAbilityApi.Query(p,d);
+                    if(!available.Available){Messages.Message(available.Reason,MessageTypeDefOf.RejectInput,false);return;}
                     if(d.effect==ActiveEffect.Hurl){Grip.Target(p,d);return;}
                     if(d.effect==ActiveEffect.Quake){Order(p,d,p.Position);return;}
                     if(d.effect==ActiveEffect.Repair)
                     {
-                        var material=ActiveRepair.FindMaterial(p,d);
+                        var material=available.SuggestedMaterial;
                         if(material==null){Messages.Message("MSKF_NoRepairMaterial".Translate(d.cost,d.range),MessageTypeDefOf.RejectInput,false);return;}
                         if(!Order(p,d,material))Messages.Message("MSKF_RepairOrderFailed".Translate(),MessageTypeDefOf.RejectInput,false);
                         return;
                     }
                     Find.Targeter.BeginTargeting(new TargetingParameters{canTargetLocations=d.effect!=ActiveEffect.Repair,canTargetPawns=false,
                         mapObjectTargetsMustBeAutoAttackable=false,canTargetBuildings=false,canTargetItems=d.effect==ActiveEffect.Repair},x=>Order(p,d,x),
-                        x=>Preview(p,d,x),x=>p.Map==Find.CurrentMap&&Gate(p,d)==null&&Valid(p,d,x),p);
-                },Gate(p,d));
+                        x=>Preview(p,d,x),x=>p.Map==Find.CurrentMap&&CreatureAbilityApi.Query(p,d,AbilitySource.Manual,x).Available,p);
+                },CreatureAbilityApi.Query(p,d).Reason);
             }
         }
 

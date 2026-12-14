@@ -54,11 +54,11 @@ namespace MSKF
             var aim=IntVec3.Invalid;
             foreach(var d in profile.activeSkills)
             {
-                if(d==null||d.effect==ActiveEffect.Hurl||d.effect==ActiveEffect.Repair||d.autoPriority<=0||d.friendlyFire||ActiveOrders.Gate(p,d)!=null||d.ConfigErrors().Any())continue;
+                if(d==null||d.effect==ActiveEffect.Hurl||d.effect==ActiveEffect.Repair||d.autoPriority<=0||d.friendlyFire||!CreatureAbilityApi.Query(p,d,AbilitySource.Autonomous).Available)continue;
                 foreach(var target in enemies)
                 {
                     var point=d.effect==ActiveEffect.Quake?p.Position:target.Position;
-                    if(!ActiveOrders.Valid(p,d,point))continue;
+                    if(!CreatureAbilityApi.Query(p,d,AbilitySource.Autonomous,point).Available)continue;
                     bool roll=d.effect==ActiveEffect.Roll;
                     if(roll&&!SafeLane(p,point))continue;
                     if(d.effect==ActiveEffect.Quake&&ActiveJob.Contacts(p.Map,ActiveImpact.Circle(p.Map,point,d.radius),p)
@@ -88,7 +88,7 @@ namespace MSKF
                 return;
             }
             Log.Message($"[MSKF] auto #{p.thingIDNumber} {choice.defName} at {aim} score={best}");
-            p.jobs.StartJob(JobMaker.MakeJob(choice.job,aim),JobCondition.InterruptForced);
+            CreatureAbilityApi.TryStart(p,choice,aim,out _,AbilitySource.Autonomous);
         }
     }
 }

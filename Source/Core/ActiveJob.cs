@@ -41,6 +41,9 @@ namespace MSKF
             AddFinishAction(condition=>{
                 grip?.Release();
                 rolling=false;
+                if(pawn is ActivePawn active)
+                    active.abilityLifecycle.Advance(job.loadID,condition==JobCondition.Succeeded?AbilityStage.Succeeded:
+                        condition==JobCondition.Incompletable||condition==JobCondition.Errored?AbilityStage.Failed:AbilityStage.Cancelled,reason);
                 Log.Message($"[MSKF] active {job.def.defName} #{pawn.thingIDNumber} {condition} {reason}, hits={hits.Count}");
             });
             yield return toil;
@@ -68,6 +71,8 @@ namespace MSKF
                 if(!CreatureGizmos.TryProfile(pawn,out var profile)){Stop("profile");return;}
                 skill=profile.activeSkills.FirstOrDefault(d=>d?.job==job.def);
                 map=pawn.Map;expected=pawn.Position;
+                if(pawn is ActivePawn actor&&actor.abilityLifecycle.JobId!=job.loadID)
+                    actor.abilityLifecycle.Accept(job.loadID,skill?.defName??job.def.defName);
                 if(skill==null||skill.ConfigErrors().Any()||!Live()||!ActiveOrders.Valid(pawn,skill,job.targetA)||
                     (((ActivePawn)pawn).until.TryGetValue(skill.defName,out long until)&&until>ActiveOrders.Now))
                 {Stop("invalid start");return;}
@@ -78,6 +83,7 @@ namespace MSKF
                 }
                 pawn.pather.StopDead();
                 started=true;ready=ActiveOrders.Now+skill.warmup;
+                ((ActivePawn)pawn).abilityLifecycle.Advance(job.loadID,AbilityStage.WarmingUp);
                 ((ActivePawn)pawn).until[skill.defName]=ActiveOrders.Now+skill.cooldown;
                 Log.Message($"[MSKF] start {skill.defName} #{pawn.thingIDNumber} {expected} -> {job.targetA}");
             }
@@ -89,6 +95,7 @@ namespace MSKF
             {
                 if(!ActiveOrders.Valid(pawn,skill,job.targetA)){Stop("target");return;}
                 if(!ActiveMath.Claim(ref claimed)){Stop("duplicate");return;}
+                ((ActivePawn)pawn).abilityLifecycle.Advance(job.loadID,AbilityStage.Executing);
                 if(grip!=null)
                 {
                     bool ok=grip.Throw(job.targetB.Cell);
