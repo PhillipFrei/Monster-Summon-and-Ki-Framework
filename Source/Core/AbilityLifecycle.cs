@@ -19,7 +19,8 @@ namespace MSKF
         {
             if(id!=JobId||Terminal||next==AbilityStage.None||next==AbilityStage.Accepted)return false;
             if(next==AbilityStage.WarmingUp&&Stage!=AbilityStage.Accepted||
-               next==AbilityStage.Executing&&Stage!=AbilityStage.WarmingUp)return false;
+               next==AbilityStage.Executing&&Stage!=AbilityStage.WarmingUp||
+               next==AbilityStage.Succeeded&&Stage!=AbilityStage.Executing)return false;
             Stage=next;Reason=reason;return true;
         }
     }

@@ -93,9 +93,9 @@ namespace MSKF
             return false;
         }
 
-        private static void BeforeOrder(Pawn ___pawn, Job __0)
+        private static bool BeforeOrder(Pawn ___pawn, Job __0,ref bool __result)
         {
-            if (!IsPlayerActor(___pawn) || __0 == null) return;
+            if (!IsPlayerActor(___pawn) || __0 == null) return true;
             string replacement;
             if (__0.def == JobDefOf.Goto && !__0.targetA.HasThing && __0.targetA.Cell.InBounds(___pawn.Map))
                 replacement = "MSKF_FootprintMove";
@@ -103,11 +103,15 @@ namespace MSKF
                 victim != ___pawn && victim.Spawned && !victim.Dead && !victim.Downed &&
                 victim.Map == ___pawn.Map && ___pawn.HostileTo(victim))
                 replacement = "MSKF_FootprintMelee";
-            else return;
+            else return true;
+            var kind=replacement=="MSKF_FootprintMove"?CreatureMotion.Move:CreatureMotion.Melee;
+            if(!CreatureMotionApi.Query(___pawn,kind,__0.targetA).Available)
+            {__result=false;return false;}
             var def = DefDatabase<JobDef>.GetNamedSilentFail(replacement);
-            if (def == null) return;
+            if (def == null) {__result=false;return false;}
             __0.def = def;
             Log.Message("[MSKF] Player footprint order: " + ___pawn.ThingID + " " + replacement + " -> " + __0.targetA);
+            return true;
         }
     }
 }

@@ -72,4 +72,10 @@
   <MSKF_DevReport>Full diagnosis (Player.log)</MSKF_DevReport>
   <MSKF_DevHealConfirm>DEBUG: heal this creature and restore missing parts? Beneficial health effects are retained.</MSKF_DevHealConfirm>
   <MSKF_DevDamageConfirm>DEBUG: alter this body part? May kill the creature.</MSKF_DevDamageConfirm>
+  <MSKF_AbilityInvalidTarget>Invalid ability target or destination.</MSKF_AbilityInvalidTarget>
+  <MSKF_AbilityOrderFailed>The native job system rejected the order.</MSKF_AbilityOrderFailed>
+  <MSKF_AbilityCancel>Cancel ability</MSKF_AbilityCancel>
+  <MSKF_AbilityCancelDesc>Cancel this exact running ability. Cooldown is not refunded; released projectiles remain.</MSKF_AbilityCancelDesc>
+  <MSKF_MotionCancel>Stop movement / attack</MSKF_MotionCancel>
+  <MSKF_MotionCancelDesc>Cancel this exact running movement or melee order.</MSKF_MotionCancelDesc>
 </LanguageData>

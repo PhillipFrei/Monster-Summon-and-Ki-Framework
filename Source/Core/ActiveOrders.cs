@@ -104,6 +104,12 @@ namespace MSKF
         internal static IEnumerable<Gizmo> Commands(Pawn p,CreatureProfileDef profile)
         {
             if(Find.Selector.NumSelected!=1)yield break;
+            if(p.jobs?.curDriver is ActiveJob)
+            {
+                int id=p.CurJob.loadID;
+                yield return CreatureGizmos.Action("MSKF_AbilityCancel".Translate(),"MSKF_AbilityCancelDesc".Translate(),
+                    "UI/Commands/ForbidOff",()=>CreatureAbilityApi.TryCancel(p,id));
+            }
             foreach(var d in profile.activeSkills)
             {
                 if(d==null||d.ConfigErrors().Any())continue;

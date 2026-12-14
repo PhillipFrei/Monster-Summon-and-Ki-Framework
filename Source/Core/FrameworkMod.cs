@@ -51,7 +51,7 @@ namespace MSKF
                 CreatureGizmos.Register(ActiveOrders.Commands);
                 CreatureGizmos.Register(CreatureTactics.Commands);
                 CreatureGizmos.Register(PlayerAuraGizmos.Build);
-                if(profiles.Any(p=>p.independentPlayerControl&&p.suppressionAura!=null&&!p.ConfigErrors().Any()))
+                if(profiles.Any(p=>p.independentPlayerControl&&(p.suppressionAura!=null||p.activeSkills.Count>0)&&!p.ConfigErrors().Any()))
                 {
                     try { SuppressionNativeHooks.Ensure(); AbilityAdapters.Ensure(); }
                     catch(Exception ex) { Log.Error("[MSKF] Aura hooks unavailable: "+ex); }

@@ -11,7 +11,9 @@ namespace MSKF
         public readonly AbilityBlock Block;
         public readonly string Reason;
         public readonly long CooldownTicks;
-        public readonly int Range, Cost, WarmupTicks;
+        public readonly int Range, Cost, WarmupTicks, Damage, Radius;
+        public readonly ActiveEffect? Effect;
+        public readonly string Category, Description, RequiredRule, AlternativeRule;
         public readonly ThingDef Material;
         public readonly Thing SuggestedMaterial;
         public bool Available=>Block==AbilityBlock.None;
@@ -19,6 +21,9 @@ namespace MSKF
         {
             Block=block;Reason=reason;CooldownTicks=cooldown;Range=d?.range??0;Cost=d?.cost??0;
             WarmupTicks=d?.warmup??0;Material=d?.material;SuggestedMaterial=stock;
+            Damage=d?.damage??0;Radius=d?.radius??0;Effect=d?.effect;Category=d?.category;
+            RequiredRule=d?.rule;AlternativeRule=d?.alternateRule;
+            Description=d==null?null:(d.defName+"Desc").Translate(d.range,d.damage,d.cooldown,d.buildingDamage,d.radius,d.stun,d.cost,d.heal).ToString();
         }
     }
 

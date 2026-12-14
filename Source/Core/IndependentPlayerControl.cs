@@ -100,6 +100,10 @@ namespace MSKF
                     if (Ready(pawn, map, false)) pawn.drafter.Drafted = !pawn.Drafted;
                 }, Ready(pawn, map, false) ? null : "MSKF_NoControl".Translate().ToString());
             if (!pawn.Drafted || Find.Selector.NumSelected != 1) yield break;
+            var last=CreatureMotionApi.LastExecution(pawn);
+            if(last.JobId>=0&&pawn.CurJob?.loadID==last.JobId)
+                yield return CreatureGizmos.Action("MSKF_MotionCancel".Translate(),"MSKF_MotionCancelDesc".Translate(),
+                    "UI/Commands/ForbidOff",()=>CreatureMotionApi.TryCancel(pawn,last.JobId));
             var move=CreatureMotionApi.Query(pawn,CreatureMotion.Move);
             var melee=CreatureMotionApi.Query(pawn,CreatureMotion.Melee);
             yield return CreatureGizmos.Action("MSKF_IndependentMove".Translate(),
