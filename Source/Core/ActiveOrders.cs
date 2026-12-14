@@ -48,6 +48,8 @@ namespace MSKF
                 !profile.activeSkills.Contains(d)||!IndependentPlayerControl.CanIssueOrders(p)||!p.Drafted||
                 p.stances.stunner.Stunned||!SuppressionNativeHooks.IsReady||p.Map==null)
                 return "MSKF_NoControl".Translate();
+            if(d.effect==ActiveEffect.Roll&&p.Map.GetComponent<FootprintCollision>()?.IsThreeByThree(p)!=true)
+                return "MSKF_NoControl".Translate();
             if(a.Anchored&&d.effect==ActiveEffect.Roll)return "MSKF_Anchored".Translate();
             if(profile.activeSkills.Count(x=>x?.job==d.job)!=1)return "MSKF_NoControl".Translate();
             if(running==null)
@@ -76,7 +78,7 @@ namespace MSKF
             if(d.effect==ActiveEffect.Throw)return !target.HasThing&&diff!=IntVec3.Zero&&
                 !p.Position.Roofed(p.Map)&&!target.Cell.Roofed(p.Map)&&GenSight.LineOfSight(p.Position,target.Cell,p.Map,true);
             var state=p.Map.GetComponent<FootprintCollision>();
-            return !target.HasThing&&diff!=IntVec3.Zero&&state.Active&&state.RadiusFor(p)==1&&!ActiveJob.RollBlocked(p,p.Position,p.Position)
+            return !target.HasThing&&diff!=IntVec3.Zero&&state.Active&&state.IsThreeByThree(p)&&!ActiveJob.RollBlocked(p,p.Position,p.Position)
                 &&CellRect.CenteredOn(target.Cell,1).Cells.All(c=>c.InBounds(p.Map));
         }
 

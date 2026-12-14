@@ -26,16 +26,17 @@ namespace MSKF
         private bool Ready=>Spawned&&Map.IsPlayerHome&&Faction==Faction.OfPlayer&&
             IndependentPlayerControl.IsReady&&PlayerFootprintOrders.IsReady&&Recipe?.kind?.race!=null&&
             Recipe.delay>0&&Recipe.range>0&&Recipe.range<=50&&Recipe.cost>0;
-        private int Radius=>PlayerFootprintOrders.RadiusFor(Recipe.kind.race);
+        private CreatureProfileDef Profile=>PlayerFootprintOrders.TryProfile(Recipe.kind.race,out var p)?p:null;
+        private RumpfRect Envelope(IntVec3 center)=>FootprintCollision.SpawnEnvelope(Profile,center);
 
         private bool Material(Thing t)=>Ready&&t!=null&&t.Spawned&&t.Map==Map&&t.def==Recipe.material&&
             (t.Faction==null||t.Faction==Faction.OfPlayer)&&ActiveMath.Enough(t.stackCount,Recipe.cost)&&
             t.Position.InHorDistOf(Position,Recipe.range)&&t.GetSlotGroup()?.parent is Zone_Stockpile&&
             t.IsInValidStorage()&&!t.IsForbidden(Faction.OfPlayer)&&!t.IsBurning()&&!Map.reservationManager.IsReserved(t);
 
-        private bool Free(IntVec3 c)=>Ready&&Radius>0&&c.IsValid&&c.InBounds(Map)&&
+        private bool Free(IntVec3 c)=>Ready&&Profile!=null&&c.IsValid&&c.InBounds(Map)&&
             c.InHorDistOf(Position,Recipe.range)&&!c.Fogged(Map)&&
-            Map.GetComponent<FootprintCollision>().SpaceFree(c,Radius);
+            Map.GetComponent<FootprintCollision>().SpaceFree(Envelope(c));
 
         public override IEnumerable<Gizmo> GetGizmos()
         {
@@ -53,7 +54,7 @@ namespace MSKF
                         x=>Begin(x.Cell),x=>{
                             if(!Ready||Map!=Find.CurrentMap||!x.IsValid)return;
                             GenDraw.DrawRadiusRing(Position,Recipe.range);
-                            GenDraw.DrawFieldEdges(CellRect.CenteredOn(x.Cell,Radius).Cells.Where(c=>c.InBounds(Map)).ToList(),
+                            GenDraw.DrawFieldEdges(Envelope(x.Cell).Cells().Select(c=>new IntVec3(c.x,0,c.z)).Where(c=>c.InBounds(Map)).ToList(),
                                 Free(x.Cell)?Color.green:Color.red);
                         },x=>Ready&&Map==Find.CurrentMap&&Free(x.Cell));
                 },Ready?null:"MSKF_CreateUnavailable".Translate().ToString());

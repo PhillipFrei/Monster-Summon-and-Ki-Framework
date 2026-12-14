@@ -158,7 +158,7 @@ namespace MSKF
         private bool Step(IntVec3 next)
         {
             var state=map.GetComponent<FootprintCollision>();
-            if(!Live()||!state.Active||state.RadiusFor(pawn)!=1)return false;
+            if(!Live()||!state.Active||!state.IsThreeByThree(pawn))return false;
             var cells=Sweep(expected,next).ToArray();
             if(cells.Any(c=>!c.InBounds(map)))return false;
             var contacts=Contacts(map,cells,pawn).OrderBy(t=>t.thingIDNumber).ToArray();
@@ -218,7 +218,7 @@ namespace MSKF
                 {
                     at+=dir;
                     if(!at.InBounds(map)||!at.Standable(map)||at.GetFirstPawn(map)!=null||
-                        at.GetEdifice(map)!=null||at.GetDangerFor(v,map)!=Danger.None||state.Registered().Any(other=>other!=pawn&&state.RadiusFor(other)>0&&CellRect.CenteredOn(other.Position,state.RadiusFor(other)).Contains(at)))break;
+                        at.GetEdifice(map)!=null||at.GetDangerFor(v,map)!=Danger.None||state.Registered().Any(other=>other!=pawn&&state.RadiusFor(other)>0&&state.Shape(other).Contains(at.x,at.z)))break;
                     if(Sweep(expected,next).Contains(at))continue;
                     v.pather.StopDead();v.Position=at;v.Notify_Teleported();return true;
                 }
@@ -241,7 +241,7 @@ namespace MSKF
             {
                 if(p==caster)continue;
                 int r=map.GetComponent<FootprintCollision>().RadiusFor(p);
-                if(r>0&&CellRect.CenteredOn(p.Position,r).Cells.Any(cells.Contains))results.Add(p);
+                if(r>0&&map.GetComponent<FootprintCollision>().Cells(p).Any(cells.Contains))results.Add(p);
             }
             return results;
         }

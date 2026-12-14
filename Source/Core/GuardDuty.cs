@@ -83,7 +83,7 @@ namespace MSKF
                 Clear(p);return;
             }
             var cells=CellRect.CenteredOn(w.Position,spacing).Cells.Where(x=>x.InBounds(p.Map)&&x.InHorDistOf(w.Position,spacing+1)&&
-                state.CanOccupy(p,x)&&x.Standable(p.Map)).OrderBy(x=>x.DistanceToSquared(p.Position)).ToList();
+                state.CanOccupyAny(p,x)&&x.Standable(p.Map)).OrderBy(x=>x.DistanceToSquared(p.Position)).ToList();
             if(cells.Count>0)Start(p,"MSKF_FootprintMove",cells[(p.guardMisses-1)%cells.Count]);
         }
     }

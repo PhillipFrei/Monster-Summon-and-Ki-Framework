@@ -1,0 +1,532 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Isolated AP32/33 test variants. Same native body, same existing artwork, no new attacks or AI.
+       Stable definitions instead of runtime resizing, so saves cannot silently change size. -->
+  <ThingDef ParentName="BasePawn">
+    <thingClass>MSKF.ActivePawn</thingClass>
+    <defName>MSKF_RumpfTest1x1</defName>
+    <label>MSKF rumpf test 1x1</label>
+    <description>Temporary magical stone construct, not a mechanoid. Existing Runenwaechter art and native health records.</description>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>1200</MarketValue>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <ToxicResistance>1</ToxicResistance>
+      <ToxicEnvironmentResistance>1</ToxicEnvironmentResistance>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>250</ComfyTemperatureMax>
+      <MeatAmount>0</MeatAmount>
+      <MoveSpeed>2</MoveSpeed>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+    </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
+    <race>
+      <body>MSKF_GolemBody</body>
+      <fleshType>MSKF_StoneConstruct</fleshType>
+      <intelligence>ToolUser</intelligence>
+      <foodType>None</foodType><needsRest>false</needsRest>
+      <hasGenders>false</hasGenders><lifeExpectancy>2500</lifeExpectancy>
+      <bleedRateFactor>0</bleedRateFactor>
+      <thinkTreeMain>MSKF_ConstructMain</thinkTreeMain>
+      <lifeStageAges>
+        <li><def>MSKF_ConstructAdult</def><minAge>0</minAge></li>
+        <li MayRequire="Ludeon.RimWorld.Biotech"><def>MSKF_ConstructAdult</def><minAge>100</minAge></li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+      <baseBodySize>2</baseBodySize>
+      <baseHealthScale>2</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef>
+    <defName>MSKF_RumpfTest1x1</defName>
+    <label>MSKF rumpf test 1x1</label>
+    <race>MSKF_RumpfTest1x1</race>
+    <combatPower>100</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_RumpfTest1x1Profile</defName><label>MSKF rumpf test 1x1 profile</label><race>MSKF_RumpfTest1x1</race>
+    <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
+    <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
+    <collisionWidth>1</collisionWidth><collisionLength>1</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
+  </MSKF.CreatureProfileDef>
+
+  <ThingDef ParentName="BasePawn">
+    <thingClass>MSKF.ActivePawn</thingClass>
+    <defName>MSKF_RumpfTest2x2</defName>
+    <label>MSKF rumpf test 2x2</label>
+    <description>Temporary magical stone construct, not a mechanoid. Existing Runenwaechter art and native health records.</description>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>1200</MarketValue>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <ToxicResistance>1</ToxicResistance>
+      <ToxicEnvironmentResistance>1</ToxicEnvironmentResistance>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>250</ComfyTemperatureMax>
+      <MeatAmount>0</MeatAmount>
+      <MoveSpeed>2</MoveSpeed>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+    </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
+    <race>
+      <body>MSKF_GolemBody</body>
+      <fleshType>MSKF_StoneConstruct</fleshType>
+      <intelligence>ToolUser</intelligence>
+      <foodType>None</foodType><needsRest>false</needsRest>
+      <hasGenders>false</hasGenders><lifeExpectancy>2500</lifeExpectancy>
+      <bleedRateFactor>0</bleedRateFactor>
+      <thinkTreeMain>MSKF_ConstructMain</thinkTreeMain>
+      <lifeStageAges>
+        <li><def>MSKF_ConstructAdult</def><minAge>0</minAge></li>
+        <li MayRequire="Ludeon.RimWorld.Biotech"><def>MSKF_ConstructAdult</def><minAge>100</minAge></li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+      <baseBodySize>2</baseBodySize>
+      <baseHealthScale>2</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef>
+    <defName>MSKF_RumpfTest2x2</defName>
+    <label>MSKF rumpf test 2x2</label>
+    <race>MSKF_RumpfTest2x2</race>
+    <combatPower>100</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_RumpfTest2x2Profile</defName><label>MSKF rumpf test 2x2 profile</label><race>MSKF_RumpfTest2x2</race>
+    <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
+    <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
+    <collisionWidth>2</collisionWidth><collisionLength>2</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
+  </MSKF.CreatureProfileDef>
+
+  <ThingDef ParentName="BasePawn">
+    <thingClass>MSKF.ActivePawn</thingClass>
+    <defName>MSKF_RumpfTest2x3</defName>
+    <label>MSKF rumpf test 2x3</label>
+    <description>Temporary magical stone construct, not a mechanoid. Existing Runenwaechter art and native health records.</description>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>1200</MarketValue>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <ToxicResistance>1</ToxicResistance>
+      <ToxicEnvironmentResistance>1</ToxicEnvironmentResistance>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>250</ComfyTemperatureMax>
+      <MeatAmount>0</MeatAmount>
+      <MoveSpeed>2</MoveSpeed>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+    </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
+    <race>
+      <body>MSKF_GolemBody</body>
+      <fleshType>MSKF_StoneConstruct</fleshType>
+      <intelligence>ToolUser</intelligence>
+      <foodType>None</foodType><needsRest>false</needsRest>
+      <hasGenders>false</hasGenders><lifeExpectancy>2500</lifeExpectancy>
+      <bleedRateFactor>0</bleedRateFactor>
+      <thinkTreeMain>MSKF_ConstructMain</thinkTreeMain>
+      <lifeStageAges>
+        <li><def>MSKF_ConstructAdult</def><minAge>0</minAge></li>
+        <li MayRequire="Ludeon.RimWorld.Biotech"><def>MSKF_ConstructAdult</def><minAge>100</minAge></li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+      <baseBodySize>2</baseBodySize>
+      <baseHealthScale>2</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef>
+    <defName>MSKF_RumpfTest2x3</defName>
+    <label>MSKF rumpf test 2x3</label>
+    <race>MSKF_RumpfTest2x3</race>
+    <combatPower>100</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_RumpfTest2x3Profile</defName><label>MSKF rumpf test 2x3 profile</label><race>MSKF_RumpfTest2x3</race>
+    <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
+    <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
+    <collisionWidth>2</collisionWidth><collisionLength>3</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
+  </MSKF.CreatureProfileDef>
+
+  <ThingDef ParentName="BasePawn">
+    <thingClass>MSKF.ActivePawn</thingClass>
+    <defName>MSKF_RumpfTest3x4</defName>
+    <label>MSKF rumpf test 3x4</label>
+    <description>Temporary magical stone construct, not a mechanoid. Existing Runenwaechter art and native health records.</description>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>1200</MarketValue>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <ToxicResistance>1</ToxicResistance>
+      <ToxicEnvironmentResistance>1</ToxicEnvironmentResistance>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>250</ComfyTemperatureMax>
+      <MeatAmount>0</MeatAmount>
+      <MoveSpeed>2</MoveSpeed>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+    </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
+    <race>
+      <body>MSKF_GolemBody</body>
+      <fleshType>MSKF_StoneConstruct</fleshType>
+      <intelligence>ToolUser</intelligence>
+      <foodType>None</foodType><needsRest>false</needsRest>
+      <hasGenders>false</hasGenders><lifeExpectancy>2500</lifeExpectancy>
+      <bleedRateFactor>0</bleedRateFactor>
+      <thinkTreeMain>MSKF_ConstructMain</thinkTreeMain>
+      <lifeStageAges>
+        <li><def>MSKF_ConstructAdult</def><minAge>0</minAge></li>
+        <li MayRequire="Ludeon.RimWorld.Biotech"><def>MSKF_ConstructAdult</def><minAge>100</minAge></li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+      <baseBodySize>2</baseBodySize>
+      <baseHealthScale>2</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef>
+    <defName>MSKF_RumpfTest3x4</defName>
+    <label>MSKF rumpf test 3x4</label>
+    <race>MSKF_RumpfTest3x4</race>
+    <combatPower>100</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_RumpfTest3x4Profile</defName><label>MSKF rumpf test 3x4 profile</label><race>MSKF_RumpfTest3x4</race>
+    <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
+    <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
+    <collisionWidth>3</collisionWidth><collisionLength>4</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
+  </MSKF.CreatureProfileDef>
+
+  <ThingDef ParentName="BasePawn">
+    <thingClass>MSKF.ActivePawn</thingClass>
+    <defName>MSKF_RumpfTest3x5</defName>
+    <label>MSKF rumpf test 3x5</label>
+    <description>Temporary magical stone construct, not a mechanoid. Existing Runenwaechter art and native health records.</description>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>1200</MarketValue>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <ToxicResistance>1</ToxicResistance>
+      <ToxicEnvironmentResistance>1</ToxicEnvironmentResistance>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>250</ComfyTemperatureMax>
+      <MeatAmount>0</MeatAmount>
+      <MoveSpeed>2</MoveSpeed>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+    </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
+    <race>
+      <body>MSKF_GolemBody</body>
+      <fleshType>MSKF_StoneConstruct</fleshType>
+      <intelligence>ToolUser</intelligence>
+      <foodType>None</foodType><needsRest>false</needsRest>
+      <hasGenders>false</hasGenders><lifeExpectancy>2500</lifeExpectancy>
+      <bleedRateFactor>0</bleedRateFactor>
+      <thinkTreeMain>MSKF_ConstructMain</thinkTreeMain>
+      <lifeStageAges>
+        <li><def>MSKF_ConstructAdult</def><minAge>0</minAge></li>
+        <li MayRequire="Ludeon.RimWorld.Biotech"><def>MSKF_ConstructAdult</def><minAge>100</minAge></li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+      <baseBodySize>2</baseBodySize>
+      <baseHealthScale>2</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef>
+    <defName>MSKF_RumpfTest3x5</defName>
+    <label>MSKF rumpf test 3x5</label>
+    <race>MSKF_RumpfTest3x5</race>
+    <combatPower>100</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_RumpfTest3x5Profile</defName><label>MSKF rumpf test 3x5 profile</label><race>MSKF_RumpfTest3x5</race>
+    <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
+    <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
+    <collisionWidth>3</collisionWidth><collisionLength>5</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
+  </MSKF.CreatureProfileDef>
+
+  <ThingDef ParentName="BasePawn">
+    <thingClass>MSKF.ActivePawn</thingClass>
+    <defName>MSKF_RumpfTest5x5</defName>
+    <label>MSKF rumpf test 5x5</label>
+    <description>Temporary magical stone construct, not a mechanoid. Existing Runenwaechter art and native health records.</description>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>1200</MarketValue>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <ToxicResistance>1</ToxicResistance>
+      <ToxicEnvironmentResistance>1</ToxicEnvironmentResistance>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>250</ComfyTemperatureMax>
+      <MeatAmount>0</MeatAmount>
+      <MoveSpeed>2</MoveSpeed>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+    </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
+    <race>
+      <body>MSKF_GolemBody</body>
+      <fleshType>MSKF_StoneConstruct</fleshType>
+      <intelligence>ToolUser</intelligence>
+      <foodType>None</foodType><needsRest>false</needsRest>
+      <hasGenders>false</hasGenders><lifeExpectancy>2500</lifeExpectancy>
+      <bleedRateFactor>0</bleedRateFactor>
+      <thinkTreeMain>MSKF_ConstructMain</thinkTreeMain>
+      <lifeStageAges>
+        <li><def>MSKF_ConstructAdult</def><minAge>0</minAge></li>
+        <li MayRequire="Ludeon.RimWorld.Biotech"><def>MSKF_ConstructAdult</def><minAge>100</minAge></li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+      <baseBodySize>2</baseBodySize>
+      <baseHealthScale>2</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef>
+    <defName>MSKF_RumpfTest5x5</defName>
+    <label>MSKF rumpf test 5x5</label>
+    <race>MSKF_RumpfTest5x5</race>
+    <combatPower>100</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_RumpfTest5x5Profile</defName><label>MSKF rumpf test 5x5 profile</label><race>MSKF_RumpfTest5x5</race>
+    <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
+    <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
+    <collisionWidth>5</collisionWidth><collisionLength>5</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
+  </MSKF.CreatureProfileDef>
+
+  <ThingDef ParentName="BasePawn">
+    <thingClass>MSKF.ActivePawn</thingClass>
+    <defName>MSKF_RumpfTest7x7</defName>
+    <label>MSKF rumpf test 7x7</label>
+    <description>Temporary magical stone construct, not a mechanoid. Existing Runenwaechter art and native health records.</description>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>1200</MarketValue>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <ToxicResistance>1</ToxicResistance>
+      <ToxicEnvironmentResistance>1</ToxicEnvironmentResistance>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>250</ComfyTemperatureMax>
+      <MeatAmount>0</MeatAmount>
+      <MoveSpeed>2</MoveSpeed>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+    </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
+    <race>
+      <body>MSKF_GolemBody</body>
+      <fleshType>MSKF_StoneConstruct</fleshType>
+      <intelligence>ToolUser</intelligence>
+      <foodType>None</foodType><needsRest>false</needsRest>
+      <hasGenders>false</hasGenders><lifeExpectancy>2500</lifeExpectancy>
+      <bleedRateFactor>0</bleedRateFactor>
+      <thinkTreeMain>MSKF_ConstructMain</thinkTreeMain>
+      <lifeStageAges>
+        <li><def>MSKF_ConstructAdult</def><minAge>0</minAge></li>
+        <li MayRequire="Ludeon.RimWorld.Biotech"><def>MSKF_ConstructAdult</def><minAge>100</minAge></li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+      <baseBodySize>2</baseBodySize>
+      <baseHealthScale>2</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef>
+    <defName>MSKF_RumpfTest7x7</defName>
+    <label>MSKF rumpf test 7x7</label>
+    <race>MSKF_RumpfTest7x7</race>
+    <combatPower>100</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_RumpfTest7x7Profile</defName><label>MSKF rumpf test 7x7 profile</label><race>MSKF_RumpfTest7x7</race>
+    <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
+    <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
+    <collisionWidth>7</collisionWidth><collisionLength>7</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
+  </MSKF.CreatureProfileDef>
+
+  <ThingDef ParentName="BasePawn">
+    <thingClass>MSKF.ActivePawn</thingClass>
+    <defName>MSKF_RumpfTest9x9</defName>
+    <label>MSKF rumpf test 9x9</label>
+    <description>Temporary magical stone construct, not a mechanoid. Existing Runenwaechter art and native health records.</description>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>1200</MarketValue>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <ToxicResistance>1</ToxicResistance>
+      <ToxicEnvironmentResistance>1</ToxicEnvironmentResistance>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>250</ComfyTemperatureMax>
+      <MeatAmount>0</MeatAmount>
+      <MoveSpeed>2</MoveSpeed>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+    </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
+    <race>
+      <body>MSKF_GolemBody</body>
+      <fleshType>MSKF_StoneConstruct</fleshType>
+      <intelligence>ToolUser</intelligence>
+      <foodType>None</foodType><needsRest>false</needsRest>
+      <hasGenders>false</hasGenders><lifeExpectancy>2500</lifeExpectancy>
+      <bleedRateFactor>0</bleedRateFactor>
+      <thinkTreeMain>MSKF_ConstructMain</thinkTreeMain>
+      <lifeStageAges>
+        <li><def>MSKF_ConstructAdult</def><minAge>0</minAge></li>
+        <li MayRequire="Ludeon.RimWorld.Biotech"><def>MSKF_ConstructAdult</def><minAge>100</minAge></li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+      <baseBodySize>2</baseBodySize>
+      <baseHealthScale>2</baseHealthScale>
+    </race>
+  </ThingDef>
+  <PawnKindDef>
+    <defName>MSKF_RumpfTest9x9</defName>
+    <label>MSKF rumpf test 9x9</label>
+    <race>MSKF_RumpfTest9x9</race>
+    <combatPower>100</combatPower>
+    <lifeStages>
+      <li>
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
+        <bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_RumpfTest9x9Profile</defName><label>MSKF rumpf test 9x9 profile</label><race>MSKF_RumpfTest9x9</race>
+    <life><natures><li>Magical</li><li>Mechanical</li></natures><nutrition>None</nutrition><energy>None</energy><healing>Repair</healing><aging>None</aging><bleeding>None</bleeding></life>
+    <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
+    <collisionWidth>9</collisionWidth><collisionLength>9</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl><experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalAnatomyEffects>false</experimentalAnatomyEffects>
+  </MSKF.CreatureProfileDef>
+</Defs>

@@ -19,13 +19,37 @@ namespace MSKF
         [DebugAction("MSKF", "Spawn hostile test golem", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void Hostile() => Spawn(2);
 
-        private static void Spawn(int relation)
+        [DebugAction("MSKF","Spawn player rumpf test 1x1",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Rumpf1x1()=>Spawn(0,"MSKF_RumpfTest1x1");
+
+        [DebugAction("MSKF","Spawn player rumpf test 2x2",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Rumpf2x2()=>Spawn(0,"MSKF_RumpfTest2x2");
+
+        [DebugAction("MSKF","Spawn player rumpf test 2x3",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Rumpf2x3()=>Spawn(0,"MSKF_RumpfTest2x3");
+
+        [DebugAction("MSKF","Spawn player rumpf test 3x4",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Rumpf3x4()=>Spawn(0,"MSKF_RumpfTest3x4");
+
+        [DebugAction("MSKF","Spawn player rumpf test 3x5",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Rumpf3x5()=>Spawn(0,"MSKF_RumpfTest3x5");
+
+        [DebugAction("MSKF","Spawn player rumpf test 5x5",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Rumpf5x5()=>Spawn(0,"MSKF_RumpfTest5x5");
+
+        [DebugAction("MSKF","Spawn player rumpf test 7x7",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Rumpf7x7()=>Spawn(0,"MSKF_RumpfTest7x7");
+
+        [DebugAction("MSKF","Spawn player rumpf test 9x9",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Rumpf9x9()=>Spawn(0,"MSKF_RumpfTest9x9");
+
+        private static void Spawn(int relation,string kindName="MSKF_TestGolem")
         {
             var map = Find.CurrentMap;
             if (!Prefs.DevMode || map == null) return;
             try
             {
-                var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("MSKF_TestGolem");
+                var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(kindName);
                 if (kind == null) { Log.Warning("[MSKF] Test golem definition missing."); return; }
                 var profiles = DefDatabase<CreatureProfileDef>.AllDefsListForReading.Where(p => p.race == kind.race).ToArray();
                 if (profiles.Length != 1 || profiles[0].ConfigErrors().Any())
@@ -47,25 +71,23 @@ namespace MSKF
                 { Log.Warning("[MSKF] No existing faction with the requested relation; no spawn."); return; }
 
                 var cell = UI.MouseCell();
-                int radius = FootprintCollision.RadiusFor(profiles[0]);
-                for (int dx = -radius; dx <= radius; dx++)
-                    for (int dz = -radius; dz <= radius; dz++)
-                    {
-                        var test = new IntVec3(cell.x + dx, 0, cell.z + dz);
-                        if (!test.InBounds(map) || !test.Standable(map) || test.GetFirstPawn(map) != null ||
-                            test.GetThingList(map).Any(t => t.def.category == ThingCategory.Building))
-                        { Log.Warning("[MSKF] Test spawn refused: footprint not clear at " + test); return; }
-                    }
-                foreach (var other in map.mapPawns.AllPawnsSpawned)
+                var state=map.GetComponent<FootprintCollision>();
+                var profile=profiles[0];
+                if(state==null||!state.Active&&FootprintCollision.RadiusFor(profile)>0)
+                {Log.Warning("[MSKF] Test spawn refused: collision hooks unavailable.");return;}
+                var envelope=FootprintCollision.SpawnEnvelope(profile,cell);
+                if(!state.SpaceFree(envelope))
+                {Log.Warning("[MSKF] Test spawn refused: rotation envelope not clear.");return;}
+                var pawn=PawnGenerator.GeneratePawn(kind,faction);
+                if(!state.SpaceFree(envelope))
+                {pawn.Destroy(DestroyMode.Vanish);return;}
+                GenSpawn.Spawn(pawn,cell,map);
+                if(pawn.Position!=cell||FootprintCollision.RadiusFor(profile)>0&&!state.CanOccupy(pawn,cell))
                 {
-                    var otherProfile = DefDatabase<CreatureProfileDef>.AllDefsListForReading.FirstOrDefault(p => p.race == other.def);
-                    int otherRadius = FootprintCollision.RadiusFor(otherProfile);
-                    if (Math.Abs(other.Position.x-cell.x) <= radius+otherRadius &&
-                        Math.Abs(other.Position.z-cell.z) <= radius+otherRadius)
-                    { Log.Warning("[MSKF] Test spawn refused: overlapping pawn footprint."); return; }
+                    pawn.Destroy(DestroyMode.Vanish);
+                    Log.Warning("[MSKF] Test spawn cancelled: native placement changed or footprint occupied.");
+                    return;
                 }
-                var pawn = PawnGenerator.GeneratePawn(kind, faction);
-                GenSpawn.Spawn(pawn, cell, map);
                 Log.Message("[MSKF] Test golem spawned: " + pawn.ThingID + " faction=" + faction.Name +
                     " relation=" + relation + " at " + cell + " playerControlled=" + pawn.IsPlayerControlled +
                     " drafter=" + (pawn.drafter != null));

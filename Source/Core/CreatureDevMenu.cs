@@ -117,6 +117,14 @@ namespace MSKF
             var s=new StringBuilder();
             s.AppendLine("[MSKF] DEV "+p.ThingID+" profile="+profile.defName+" tick="+Find.TickManager.TicksGame);
             s.AppendLine("geometric hit zones="+profile.UsesGeometricHitZones+" custom anatomy effects="+profile.experimentalAnatomyEffects);
+            var collision=p.Map.GetComponent<FootprintCollision>();
+            if(collision!=null)
+            {
+                var r=collision.Shape(p);
+                s.AppendLine("rumpf profile="+profile.collisionWidth+"x"+profile.collisionLength+" facing="+p.Rotation.AsInt+
+                    " active rect="+r.MinX+","+r.MinZ+".."+r.MaxX+","+r.MaxZ+" cells="+r.Area+
+                    " orientation-aware="+collision.NeedsFacing(p));
+            }
             if(profile.experimentalAnatomyEffects) foreach(var rule in profile.partAbilityRules)
             {
                 var status=PartAbilityRules.Evaluate(p,profile,rule.id,out string reason);

@@ -95,30 +95,34 @@ namespace MSKF
                         center + new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b)) * zone.radius, color, 0.035f);
                 }
             }
-            int radius = FootprintCollision.RadiusFor(profile);
             if (drawFootprint)
             {
                 var footprint = map.GetComponent<FootprintCollision>();
                 var color = footprint != null && footprint.Active ? SimpleColor.Yellow : SimpleColor.White;
-                float x0 = pawn.Position.x - radius, x1 = pawn.Position.x + radius + 1;
-                float z0 = pawn.Position.z - radius, z1 = pawn.Position.z + radius + 1;
-                for (int i = 0; i <= 2 * radius + 1; i++)
-                {
-                    GenDraw.DrawLineBetween(new Vector3(x0 + i, pos.y, z0), new Vector3(x0 + i, pos.y, z1), color, .025f);
-                    GenDraw.DrawLineBetween(new Vector3(x0, pos.y, z0 + i), new Vector3(x1, pos.y, z0 + i), color, .025f);
-                }
+                var rect=footprint!=null?footprint.Shape(pawn):RumpfRect.At(pawn.Position.x,pawn.Position.z,1,1,0);
+                float x0=rect.MinX,x1=rect.MaxX+1,z0=rect.MinZ,z1=rect.MaxZ+1;
+                for(int i=0;i<=rect.Width;i++)
+                    GenDraw.DrawLineBetween(new Vector3(x0+i,pos.y,z0),new Vector3(x0+i,pos.y,z1),color,.025f);
+                for(int i=0;i<=rect.Length;i++)
+                    GenDraw.DrawLineBetween(new Vector3(x0,pos.y,z0+i),new Vector3(x1,pos.y,z0+i),color,.025f);
             }
-            if (drawPath && pawn.pather?.curPath != null)
+            if(drawPath)
             {
-                var route = pawn.pather.curPath;
-                var prev = pawn.Position.ToVector3Shifted(); prev.y = pos.y;
-                for (int i = 0; i < route.NodesLeftCount; i++)
+                IEnumerable<IntVec3> route=Enumerable.Empty<IntVec3>();
+                if(pawn.jobs?.curDriver is FootprintPathJob move)route=move.PreviewRoute();
+                else if(pawn.jobs?.curDriver is FootprintMeleeJob melee)route=melee.PreviewRoute();
+                else if(pawn.pather?.curPath!=null)
                 {
-                    var cell = route.Peek(i);
-                    if (!cell.InBounds(map)) break;
-                    var next = cell.ToVector3Shifted(); next.y = pos.y;
-                    GenDraw.DrawLineBetween(prev, next, SimpleColor.Green, .065f);
-                    prev = next;
+                    var native=pawn.pather.curPath;
+                    route=Enumerable.Range(0,native.NodesLeftCount).Select(i=>native.Peek(i));
+                }
+                var prev=pawn.Position.ToVector3Shifted();prev.y=pos.y;
+                foreach(var cell in route)
+                {
+                    if(!cell.InBounds(map))break;
+                    var next=cell.ToVector3Shifted();next.y=pos.y;
+                    GenDraw.DrawLineBetween(prev,next,SimpleColor.Green,.065f);
+                    prev=next;
                 }
             }
             if (!drawZones) return;

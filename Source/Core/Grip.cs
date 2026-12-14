@@ -24,8 +24,7 @@ namespace MSKF
             if(v==null||v==p||!v.Spawned||v.Map!=p.Map||!v.HostileTo(p)||v.Dead||v.Downed||v.InBed()||
                 v.BodySize>d.maxSize||v.BodySize>=p.BodySize||v.ParentHolder is Pawn)return false;
             var state=p.Map.GetComponent<FootprintCollision>();
-            int reach=state.RadiusFor(p)+1;
-            return state.RadiusFor(v)==0&&FootprintMath.Contains(p.Position.x,p.Position.z,v.Position.x,v.Position.z,reach)
+            return state.RadiusFor(v)==0&&state.Shape(p).Expand(1).Contains(v.Position.x,v.Position.z)
                 &&GenSight.LineOfSight(p.Position,v.Position,p.Map,true);
         }
 
