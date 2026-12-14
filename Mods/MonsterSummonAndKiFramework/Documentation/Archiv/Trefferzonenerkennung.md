@@ -27,3 +27,6 @@ Die Archivierung selbst verändert kein Laufzeitverhalten. Im Alpha-17.1-Profil 
 Den Archivzweig nicht für die laufende Entwicklung verwenden und nicht in den aktuellen Branch zurückmergen. Bei Bedarf einen neuen Arbeitszweig vom dann aktuellen Stand erstellen, die archivierten Module und Abhängigkeiten einzeln vergleichen und portieren. Native RimWorld-APIs und aktuelle Profile neu prüfen, Regressionstests und Spieltests durchführen. Die archivierten Opt-in-Flags dokumentieren das alte Verhalten, garantieren keine spätere Kompatibilität.
 
 Dieses Dokument ist ein Verweis im Core-Modordner; der vollständige Quellcode-Snapshot liegt auf GitHub, nicht als zusätzliche aktive DLL im Mod.
+
+## Alpha 17.2
+AP31a setzt die geometrischen Routing-Flags, `experimentalAnatomyEffects` und `partVisuals` im ausgelieferten Golem auf false. Die historischen Definitionen bleiben erhalten, aber lokale Schutzregeln, eigene Körperteil-Gates, Griff-HP-Prüfung, gezielte Anatomie-Dev-Aktionen und geometrisches Overlay sind im vereinfachten Profil nicht aktiv. Rumpf-Kollision, native Anatomie und Fähigkeiten bleiben. Archivbranch bleibt unverändert. Spätere Portierung muss auch die neue Flag prüfen; nicht blind zurückmergen. Die ZIP enthält dieses Dokument, nicht eine zweite aktive DLL.

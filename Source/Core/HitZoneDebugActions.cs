@@ -27,7 +27,7 @@ namespace MSKF
             {
                 if (pawn.Dead) continue;
                 var profile = profiles.FirstOrDefault(p => p.race == pawn.def);
-                if (profile == null) continue;
+                if (profile == null || !profile.UsesGeometricHitZones) continue;
                 if (pawn.Rotation.AsInt > 3) continue;
                 var pos = pawn.DrawPos;
                 var local = HitZoneResolver.ToLocal(point.x - pos.x, point.z - pos.z, pawn.Rotation.AsInt);

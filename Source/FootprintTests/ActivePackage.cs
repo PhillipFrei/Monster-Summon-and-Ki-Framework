@@ -52,7 +52,7 @@ internal static class ActivePackage
             !MSKF.ActiveMath.Enough(30,(int)recipe.Element("cost"))||MSKF.ActiveMath.Enough(29,(int)recipe.Element("cost")))
             throw new Exception("Invalid creation recipe");
         if((float)profile.Element("fortressFactor")!=.7f||(int)profile.Element("guardRange")!=10||
-            !(bool)profile.Element("partVisuals")||skills.Values.Count(x=>x.Element("autoPriority")!=null)!=3)
+            (bool)profile.Element("partVisuals")||(bool)profile.Element("experimentalAnatomyEffects")||skills.Values.Count(x=>x.Element("autoPriority")!=null)!=3)
             throw new Exception("Profile integration drift");
         var probes=new[]{"AuraProbes.xml","AdapterProbes.xml"}.SelectMany(file=>Read(Path.Combine(root,file)).Elements("AbilityDef")).ToArray();
         if(probes.Length!=5||probes.Any(x=>(string)x.Element("comps").Element("li").Attribute("Class")!="MSKF.AuraProbeProperties")||

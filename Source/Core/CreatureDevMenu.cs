@@ -32,13 +32,16 @@ namespace MSKF
                 Log.Message("[MSKF] DEV cooldown reset only for " + p.ThingID);
             });
             Add("MSKF_DevHeal", () => Confirm(p, profile, "MSKF_DevHealConfirm", () => Heal(p)));
-            Add("MSKF_DevDamage", () => Parts(p, profile, false));
-            Add("MSKF_DevDestroy", () => Parts(p, profile, true));
+            if(profile.experimentalAnatomyEffects)
+            {
+                Add("MSKF_DevDamage", () => Parts(p, profile, false));
+                Add("MSKF_DevDestroy", () => Parts(p, profile, true));
+            }
             var overlay = p.Map.GetComponent<HitZoneOverlay>();
             if (overlay != null)
             {
                 var keys = new[]{"MSKF_DevZones","MSKF_DevFootprint","MSKF_DevPath"};
-                for(int i=0;i<keys.Length;i++)
+                for(int i=profile.UsesGeometricHitZones?0:1;i<keys.Length;i++)
                 {
                     int kind=i;
                     options.Add(new FloatMenuOption(keys[i].Translate().ToString()+
@@ -113,7 +116,8 @@ namespace MSKF
         {
             var s=new StringBuilder();
             s.AppendLine("[MSKF] DEV "+p.ThingID+" profile="+profile.defName+" tick="+Find.TickManager.TicksGame);
-            foreach(var rule in profile.partAbilityRules)
+            s.AppendLine("geometric hit zones="+profile.UsesGeometricHitZones+" custom anatomy effects="+profile.experimentalAnatomyEffects);
+            if(profile.experimentalAnatomyEffects) foreach(var rule in profile.partAbilityRules)
             {
                 var status=PartAbilityRules.Evaluate(p,profile,rule.id,out string reason);
                 s.AppendLine(rule.id+": "+status+" "+reason);

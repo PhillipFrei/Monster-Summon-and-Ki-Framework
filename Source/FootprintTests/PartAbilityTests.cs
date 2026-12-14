@@ -47,6 +47,12 @@ internal static class PartAbilityTests
             PartAbilityMath.Satisfies(new[]{"core"},1,Has)}));
         var profiles=XDocument.Load(Path.Combine(root,"CreatureProfiles.xml")).Root.Elements("MSKF.CreatureProfileDef").ToArray();
         var golem=profiles.Single(p=>(string)p.Element("defName")=="MSKF_TestGolemProfile");
+        // Archived definitions remain available but no shipped profile activates custom anatomy.
+        foreach(var p in profiles)
+            foreach(var key in new[]{"experimentalAnatomyEffects","experimentalMeleeHitZones","experimentalProjectileHitZones","experimentalExplosionHitZones","partVisuals"})
+                Check(((bool?)p.Element(key)??false)==false);
+        Check((bool)golem.Element("experimentalGroundCollision")&&(bool)golem.Element("independentPlayerControl"));
+        Console.WriteLine("Alpha 17.2 simplified profile flags and independent collision PASS");
         var rules=golem.Element("partAbilityRules").Elements("li").ToDictionary(r=>(string)r.Element("id"),StringComparer.Ordinal);
         Check(rules.Count==6);
         var body=XDocument.Load(Path.Combine(root,"GolemBody.xml")).Root.Element("BodyDef").Element("corePart");

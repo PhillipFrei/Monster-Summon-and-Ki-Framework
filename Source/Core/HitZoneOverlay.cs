@@ -59,6 +59,7 @@ namespace MSKF
             if (!drawZones && !drawFootprint && !drawPath) { tracked = null; return; }
             var profile = DefDatabase<CreatureProfileDef>.AllDefsListForReading.FirstOrDefault(p => p.race == pawn.def);
             if (profile == null || profile.hitZones == null) { tracked = null; return; }
+            drawZones = drawZones && profile.UsesGeometricHitZones;
             var pos = pawn.DrawPos;
             var frame = Time.frameCount;
             if (tracked != pawn)
