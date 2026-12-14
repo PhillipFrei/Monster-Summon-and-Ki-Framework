@@ -4,6 +4,7 @@ System.Console.WriteLine("Footprint geometry: 16/16 checks passed.");
 CreatureLifeTests.Run();
 DevMenuTests.Run();
 FootprintPathTests.Run();
+RumpfTests.Run();
 
 HitRayTests.Run();
 MeleeReachTests.Run();
