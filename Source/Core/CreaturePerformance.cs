@@ -64,6 +64,7 @@ namespace MSKF
             if(!Measuring)return;
             if(!Prefs.DevMode||Find.CurrentMap!=map){Stop("measurement interrupted: map/dev mode changed");return;}
             frames++;
+            if(clock.Elapsed.TotalSeconds>=120)Stop("120 second sample limit");
         }
         public override void MapComponentTick()
         {

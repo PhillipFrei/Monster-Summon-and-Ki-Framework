@@ -83,7 +83,7 @@ namespace MSKF
                 "MSKF_NoControl".Translate(),result.FootprintAware);return false;}
             if(source==AbilitySource.Autonomous)
             {
-                if(!(p is ActivePawn active)||(!active.autoSkills&&!(guard&&active.ward!=null)))
+                if(!(p is ActivePawn active)||!active.AutomationReady||(!active.autoSkills&&!(guard&&active.ward!=null)))
                 {result=new MotionAvailability(AbilityBlock.AutonomousDisabled,"MSKF_NoControl".Translate(),result.FootprintAware);return false;}
                 if(p.jobs.jobQueue.Count!=0||p.pather.Moving||p.stances.FullBodyBusy||
                     p.CurJob!=null&&!p.CurJobDef.isIdle&&p.CurJobDef!=JobDefOf.Wait&&p.CurJobDef!=JobDefOf.Wait_Combat)

@@ -24,3 +24,4 @@ ActivePackage.Check(args[1]);
 var optionalVef=System.Environment.GetEnvironmentVariable("MSKF_VEF_REF");
 if(!string.IsNullOrEmpty(optionalVef))MeleeApiCheck.CheckVef(optionalVef);
 IntegratedScenarios.Run();
+StabilityTests.Run();

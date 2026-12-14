@@ -46,8 +46,14 @@ namespace MSKF
         internal static Thing FindMaterial(Pawn p,ActiveDef d)
         {
             if(p==null||!p.Spawned||p.Map==null||d?.material==null)return null;
-            return p.Map.listerThings.ThingsOfDef(d.material).Where(t=>Valid(p,t,d))
-                .OrderBy(t=>t.Position.DistanceToSquared(p.Position)).ThenBy(t=>t.thingIDNumber).FirstOrDefault();
+            // Availability may be queried every GUI frame. Bound the scan by
+            // ability range instead of walking every stockpile on the map.
+            var map=p.Map;var center=p.Position;
+            return CellRect.CenteredOn(center,d.range).Cells.Where(c=>c.InBounds(map)&&
+                ActiveMath.Within(c.x-center.x,c.z-center.z,d.range))
+                .SelectMany(c=>c.GetThingList(map)).Where(t=>t.def==d.material).Distinct()
+                .Where(t=>Valid(p,t,d)).OrderBy(t=>t.Position.DistanceToSquared(center))
+                .ThenBy(t=>t.thingIDNumber).FirstOrDefault();
         }
 
         internal static string Diagnose(Pawn p,ActiveDef d)

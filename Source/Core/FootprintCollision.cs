@@ -299,8 +299,7 @@ namespace MSKF
             {
                 var a = new IntVec3(next.x,0,from.z);
                 var b = new IntVec3(from.x,0,next.z);
-                if (!ClearMeleeCell(a,pawn,null) || !ClearMeleeCell(b,pawn,null) ||
-                    BlockedFrom(pawn,from,a,facing,out _) || BlockedFrom(pawn,from,b,facing,out _)) return false;
+                if (!ClearMeleeCell(a,pawn,null) || !ClearMeleeCell(b,pawn,null)) return false;
             }
             return true;
         }
@@ -376,11 +375,13 @@ namespace MSKF
                 {reason="creature footprint";return true;}
             }
             if(!expanded)return false;
-            foreach(var c in target.Cells())
+            // Hot search loop: no iterator allocation for each proposed placement.
+            for(int x=target.MinX;x<=target.MaxX;x++)
+            for(int z=target.MinZ;z<=target.MaxZ;z++)
             {
                 // Preserve only existing overlaps, never introduce a new illegal cell.
-                if(previous.HasValue&&previous.Value.Contains(c.x,c.z))continue;
-                var cell=new IntVec3(c.x,0,c.z);
+                if(previous.HasValue&&previous.Value.Contains(x,z))continue;
+                var cell=new IntVec3(x,0,z);
                 if(!cell.InBounds(map)){reason="map edge";return true;}
                 var terrain=cell.GetTerrain(map);
                 if(terrain!=null&&terrain.passability==Traversability.Impassable)

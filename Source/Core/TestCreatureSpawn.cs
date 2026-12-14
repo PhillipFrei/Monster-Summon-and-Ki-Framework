@@ -43,7 +43,42 @@ namespace MSKF
         [DebugAction("MSKF","Spawn player rumpf test 9x9",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
         private static void Rumpf9x9()=>Spawn(0,"MSKF_RumpfTest9x9");
 
-        private static void Spawn(int relation,string kindName="MSKF_TestGolem")
+        [DebugAction("MSKF","Spawn performance batch 5 golems",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Batch5()=>Batch(5);
+
+        [DebugAction("MSKF","Spawn performance batch 10 golems",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Batch10()=>Batch(10);
+
+        [DebugAction("MSKF","Spawn performance batch 25 golems",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Batch25()=>Batch(25);
+
+        [DebugAction("MSKF","Spawn performance batch 50 golems",actionType=DebugActionType.ToolMap,allowedGameStates=AllowedGameStates.PlayingOnMap)]
+        private static void Batch50()=>Batch(50);
+
+        private static void Batch(int count)
+        {
+            var map=Find.CurrentMap;
+            if(!Prefs.DevMode||map==null)return;
+            var kind=DefDatabase<PawnKindDef>.GetNamedSilentFail("MSKF_TestGolem");
+            if(kind==null||!IndependentPlayerControl.IsReady||!PlayerFootprintOrders.TryProfile(kind.race,out var profile))return;
+            var state=map.GetComponent<FootprintCollision>();
+            if(state==null||!state.Active)return;
+            var origin=UI.MouseCell();
+            int spawned=0;
+            // Finite deterministic grid. Never demolish obstacles or force placement.
+            for(int z=0;z<12&&spawned<count;z++)
+            for(int x=0;x<12&&spawned<count;x++)
+            {
+                var cell=origin+new IntVec3((x-5)*4,0,(z-5)*4);
+                if(!state.SpaceFree(FootprintCollision.SpawnEnvelope(profile,cell)))continue;
+                int before=map.listerThings.ThingsOfDef(kind.race).Count;
+                Spawn(0,"MSKF_TestGolem",cell);
+                if(map.listerThings.ThingsOfDef(kind.race).Count>before)spawned++;
+            }
+            Log.Message("[MSKF] PERF batch requested="+count+" spawned="+spawned+"; no forced placement.");
+        }
+
+        private static void Spawn(int relation,string kindName="MSKF_TestGolem",IntVec3? location=null)
         {
             var map = Find.CurrentMap;
             if (!Prefs.DevMode || map == null) return;
@@ -70,7 +105,7 @@ namespace MSKF
                 if (faction == null)
                 { Log.Warning("[MSKF] No existing faction with the requested relation; no spawn."); return; }
 
-                var cell = UI.MouseCell();
+                var cell = location??UI.MouseCell();
                 var state=map.GetComponent<FootprintCollision>();
                 var profile=profiles[0];
                 if(state==null||!state.Active&&FootprintCollision.RadiusFor(profile)>0)

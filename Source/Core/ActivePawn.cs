@@ -88,7 +88,7 @@ namespace MSKF
         {
             base.SpawnSetup(map,respawningAfterLoad);
             map.GetComponent<FootprintCollision>()?.InvalidateRegistry();
-            if(respawningAfterLoad){reconcileLoaded=true;resumeAutomationAt=Find.TickManager.TicksGame+120;}
+            if(respawningAfterLoad){reconcileLoaded=true;resumeAutomationAt=(Find.TickManager?.TicksGame??0)+120;}
         }
 
         public override void DeSpawn(DestroyMode mode=DestroyMode.Vanish)
