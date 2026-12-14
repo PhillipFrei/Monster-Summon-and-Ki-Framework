@@ -19,6 +19,7 @@ ProtectionTests.Run(args[1]);
 SuppressionTests.Run(args[1]);
 
 ActiveTests.Run();
+AbilityIntegrationTests.Run(args[1]);
 ActivePackage.Check(args[1]);
 var optionalVef=System.Environment.GetEnvironmentVariable("MSKF_VEF_REF");
 if(!string.IsNullOrEmpty(optionalVef))MeleeApiCheck.CheckVef(optionalVef);

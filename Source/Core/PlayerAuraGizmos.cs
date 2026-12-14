@@ -16,10 +16,10 @@ namespace MSKF
         internal static IEnumerable<Gizmo> Build(Pawn pawn,CreatureProfileDef profile)
         {
             if(profile.suppressionAura==null)yield break;
-            string reason=PlayerAuraState.Unavailable(pawn);
+            string reason=CreatureAuraApi.Query(pawn,SuppressionMode.PsychicOnly).Reason;
             var current=PlayerAuraState.ModeFor(pawn);
             yield return CreatureGizmos.Action("MSKF_AuraOff".Translate(),"MSKF_AuraOffDesc".Translate(),
-                "UI/Commands/Halt",()=>PlayerAuraState.Request(pawn,SuppressionMode.Off),
+                "UI/Commands/Halt",()=>CreatureAuraApi.TrySetMode(pawn,SuppressionMode.Off),
                 current==SuppressionMode.Off?"MSKF_AuraAlreadyOff".Translate().ToString():null);
             for(int i=0;i<modes.Length;i++)
             {
@@ -43,7 +43,7 @@ namespace MSKF
                 yield return CreatureGizmos.Toggle(labels[i].Translate(),
                     description,icons[i],
                     ()=>PlayerAuraState.ModeFor(pawn)==mode,
-                    ()=>PlayerAuraState.Request(pawn,PlayerAuraState.ModeFor(pawn)==mode?SuppressionMode.Off:mode),
+                    ()=>CreatureAuraApi.TrySetMode(pawn,PlayerAuraState.ModeFor(pawn)==mode?SuppressionMode.Off:mode),
                     current==mode?null:reason);
             }
         }

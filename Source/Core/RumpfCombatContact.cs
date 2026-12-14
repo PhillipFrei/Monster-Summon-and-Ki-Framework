@@ -18,6 +18,7 @@ namespace MSKF
         private static readonly HashSet<ThingDef> races=new HashSet<ThingDef>();
         private static readonly ConditionalWeakTable<Explosion,AreaHitClaims<Thing>> claims=
             new ConditionalWeakTable<Explosion,AreaHitClaims<Thing>>();
+        private static readonly Dictionary<Type,bool> workers=new Dictionary<Type,bool>();
         private static FieldInfo launcher, intended, used;
         private static MethodInfo canHit, damageThing;
         private static readonly Type[] DamageArgs={typeof(Explosion),typeof(Thing),typeof(List<Thing>),typeof(List<Thing>),typeof(IntVec3)};
@@ -102,8 +103,8 @@ namespace MSKF
                 var end=((LocalTargetInfo)used.GetValue(__instance));
                 var c=__instance.ExactPosition.ToIntVec3();
                 if(state==null||!state.Active||!Eligible(p,map,state)||launcher.GetValue(__instance)==p||
-                    !end.IsValid||end.Cell!=c||!state.Shape(p).Contains(c.x,c.z)||!Clear(map,c,p)||
-                    !(bool)canHit.Invoke(__instance,new object[]{p}))return;
+                    !ProjectileHitMath.CanPromote(true,__1,false,true,end.IsValid&&end.Cell==c,
+                        Clear(map,c,p),(bool)canHit.Invoke(__instance,new object[]{p}),state.Shape(p).Contains(c.x,c.z)))return;
                 __0=p;
                 Log.Message("[MSKF] Native bullet empty endpoint contacts rumpf "+p.ThingID+" at "+c);
             }
@@ -117,10 +118,14 @@ namespace MSKF
             try
             {
                 var type=__instance.GetType();
-                var implementation=AccessTools.Method(type,"ExplosionDamageThing",DamageArgs);
+                if(!workers.TryGetValue(type,out bool supported))
+                {
+                    var implementation=AccessTools.Method(type,"ExplosionDamageThing",DamageArgs);
+                    supported=type.Assembly==typeof(DamageWorker).Assembly&&implementation?.DeclaringType==typeof(DamageWorker);
+                    workers[type]=supported;
+                }
                 // Only native workers which inherit the same native dispatch.
-                __state=type.Assembly==typeof(DamageWorker).Assembly&&implementation?.DeclaringType==typeof(DamageWorker)&&
-                    Clear(__0.Map,__1);
+                __state=supported&&Clear(__0.Map,__1);
             }
             catch(Exception ex){IsReady=false;Log.Error("[MSKF] Rumpf explosion contact disabled: "+ex);}
         }

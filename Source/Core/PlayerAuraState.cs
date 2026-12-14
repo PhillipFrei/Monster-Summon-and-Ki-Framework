@@ -56,7 +56,7 @@ namespace MSKF
         internal static long DebugCooldown(Pawn pawn)
         {
             var state=CurrentState;
-            if (state?.records==null || !state.records.TryGetValue(pawn,out var record) || record==null ||
+            if (pawn==null || state?.records==null || !state.records.TryGetValue(pawn,out var record) || record==null ||
                 !Profile(pawn,out var profile)) return 0;
             long end=record.cooldownUntil;
             if(record.mode!=SuppressionMode.Off&&!IsOn(record,Now)&&record.expiry!=long.MaxValue)
@@ -96,6 +96,8 @@ namespace MSKF
             return Profile(pawn,out profile)&&mode!=SuppressionMode.Off&&SuppressionNativeHooks.IsReady&&
                 SuppressionAura.Usable(pawn,profile,pawn.Map);
         }
+
+        internal static bool CanRequest(Pawn pawn)=>pawn!=null&&pawn.Spawned&&CurrentState?.records!=null&&Profile(pawn,out _);
 
         internal static void Request(Pawn pawn,SuppressionMode requested)
         {

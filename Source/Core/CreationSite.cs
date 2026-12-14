@@ -80,23 +80,27 @@ namespace MSKF
             var stack=source;Cancel();
             Pawn created=null;
             bool paid=false;
+            string reason="material or spawn envelope changed";
             try
             {
                 if(!Material(stack)||!Free(center))return;
                 created=PawnGenerator.GeneratePawn(Recipe.kind,Faction.OfPlayer);
                 if(!Free(center)||!Material(stack))return;
                 GenSpawn.Spawn(created,center,Map);
+                reason="native spawn, independent control, footprint or material validation failed";
                 if(!IndependentPlayerControl.CanIssueOrders(created)||created.drafter==null||!created.IsPlayerControlled||
                     created.Position!=center||!Map.GetComponent<FootprintCollision>().CanOccupy(created,center)||!Material(stack))return;
                 var payment=stack.SplitOff(Recipe.cost);
-                paid=true;
                 payment.Destroy(DestroyMode.Vanish);
+                paid=true;
                 Log.Message($"[MSKF] created #{created.thingIDNumber} at {center} paid {Recipe.cost} {Recipe.material.defName}");
             }
+            catch(Exception ex){reason="native creation exception";Log.Error("[MSKF] creation failed: "+ex);}
             finally
             {
                 if(!paid)
                 {
+                    Log.Message("[MSKF] creation cancelled: "+reason+" at "+center);
                     if(created!=null&&!created.Destroyed)created.Destroy(DestroyMode.Vanish);
                     Messages.Message("MSKF_CreateStopped".Translate(),MessageTypeDefOf.RejectInput,false);
                 }
