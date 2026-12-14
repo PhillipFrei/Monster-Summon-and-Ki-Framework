@@ -56,6 +56,8 @@ namespace MSKF
 
         internal int RadiusFor(Pawn pawn)=>TryGround(pawn,out var p)?RadiusFor(p):0;
         internal bool IsThreeByThree(Pawn pawn)=>TryGround(pawn,out var p)&&p.collisionWidth==3&&p.collisionLength==3;
+        // Read-only held lookup for availability; cleanup stays in execution path.
+        internal bool IsHeld(Pawn p)=>p!=null&&grips.TryGetValue(p,out var grip)&&grip.Attached;
         internal bool NeedsFacing(Pawn pawn)=>TryGround(pawn,out var p)&&RumpfRect.NeedsFacing(p.collisionWidth,p.collisionLength);
         internal RumpfRect Shape(Pawn pawn,IntVec3 center,int facing)
         {

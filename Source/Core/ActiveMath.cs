@@ -19,6 +19,8 @@ namespace MSKF
         public static float Repair(float severity,float missing,float limit)=>
             float.IsFinite(severity)&&float.IsFinite(missing)&&float.IsFinite(limit)?
             Math.Max(0,Math.Min(limit,Math.Min(missing,severity))):0;
+        public static bool RepairSucceeded(float before,float after,bool removed)=>
+            float.IsFinite(before)&&before>0&&(removed||float.IsFinite(after)&&after<before);
         public static bool Claim(ref bool spent)
         {
             if(spent)return false;

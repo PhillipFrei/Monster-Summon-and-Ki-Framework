@@ -30,8 +30,11 @@ namespace MSKF
         {
             if(!CreatureGizmos.TryProfile(pawn,out var profile))return false;
             var d=profile.activeSkills.FirstOrDefault(x=>x?.job==job.def);
-            return d!=null&&(d.effect!=ActiveEffect.Repair||
-                (ActiveOrders.Valid(pawn,d,job.targetA)&&pawn.Reserve(job.targetA,job,1,-1,null,false)));
+            if(d==null)return false;
+            if(d.effect!=ActiveEffect.Repair)return true;
+            bool ok=ActiveOrders.Valid(pawn,d,job.targetA)&&pawn.Reserve(job.targetA,job,1,-1,null,false);
+            if(!ok)Log.Message("[MSKF] repair reservation rejected: "+ActiveRepair.Diagnose(pawn,d));
+            return ok;
         }
         protected override IEnumerable<Toil> MakeNewToils()
         {
@@ -75,7 +78,10 @@ namespace MSKF
                     actor.abilityLifecycle.Accept(job.loadID,skill?.defName??job.def.defName);
                 if(skill==null||skill.ConfigErrors().Any()||!Live()||!ActiveOrders.Valid(pawn,skill,job.targetA)||
                     (((ActivePawn)pawn).until.TryGetValue(skill.defName,out long until)&&until>ActiveOrders.Now))
-                {Stop("invalid start");return;}
+                {
+                    if(skill?.effect==ActiveEffect.Repair)Log.Message("[MSKF] repair invalid start: "+ActiveRepair.Diagnose(pawn,skill));
+                    Stop("invalid start");return;
+                }
                 if(skill.effect==ActiveEffect.Hurl)
                 {
                     grip=Grip.Begin(this,pawn,skill,job);
@@ -93,7 +99,11 @@ namespace MSKF
             if(ActiveOrders.Now<ready)return;
             if(route==null)
             {
-                if(!ActiveOrders.Valid(pawn,skill,job.targetA)){Stop("target");return;}
+                if(!ActiveOrders.Valid(pawn,skill,job.targetA))
+                {
+                    if(skill.effect==ActiveEffect.Repair)Log.Message("[MSKF] repair target lost: "+ActiveRepair.Diagnose(pawn,skill));
+                    Stop("target");return;
+                }
                 if(!ActiveMath.Claim(ref claimed)){Stop("duplicate");return;}
                 ((ActivePawn)pawn).abilityLifecycle.Advance(job.loadID,AbilityStage.Executing);
                 if(grip!=null)

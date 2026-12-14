@@ -143,8 +143,7 @@ namespace MSKF
                 s.AppendLine(d.defName+" cooldown="+availability.CooldownTicks+" gate="+availability.Block+" "+availability.Reason+
                     " range="+availability.Range+" cost="+availability.Cost);
                 if(d.effect==ActiveEffect.Repair)
-                    s.AppendLine("  repair wound="+ActiveRepair.Wound(p,d)?.Label+" eligible stock="+ActiveRepair.FindMaterial(p,d)?.ThingID+
-                        " material="+d.material?.defName+" (stock check not a reservation)");
+                    s.AppendLine("  repair "+ActiveRepair.Diagnose(p,d)+" (stock check not a reservation)");
             }
             var last=CreatureAbilityApi.LastExecution(p);
             s.AppendLine("last ability="+last.Ability+" job="+last.JobId+" stage="+last.Stage+" reason="+last.Reason);
