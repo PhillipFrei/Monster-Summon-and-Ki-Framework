@@ -35,6 +35,9 @@ namespace MSKF
             Ledger(p).CancelLoaded(job.loadID,kind.ToString());
 
         public static MotionAvailability Query(Pawn p,CreatureMotion kind,LocalTargetInfo? target=null)
+            => QueryForSource(p,kind,target,AbilitySource.Manual);
+
+        private static MotionAvailability QueryForSource(Pawn p,CreatureMotion kind,LocalTargetInfo? target,AbilitySource source)
         {
             bool footprint=false;
             MotionAvailability Result(AbilityBlock b,string reason)=>new MotionAvailability(b,reason,footprint);
@@ -58,7 +61,7 @@ namespace MSKF
                 if(kind==CreatureMotion.Melee)
                 {
                     var v=t.Pawn;
-                    if(v==null||v==p||!v.Spawned||v.Map!=p.Map||v.Dead||v.Downed||!p.HostileTo(v))
+                    if(!CombatTargets.Attackable(p,v,source==AbilitySource.Manual))
                         return Result(AbilityBlock.InvalidTarget,"MSKF_AbilityInvalidTarget".Translate());
                 }
                 else if(t.HasThing||!t.Cell.Standable(p.Map)||footprint&&
@@ -77,7 +80,7 @@ namespace MSKF
         private static bool Start(Pawn p,CreatureMotion kind,LocalTargetInfo target,out MotionAvailability result,
             AbilitySource source,bool guard,out Job job)
         {
-            job=null;result=Query(p,kind,target);
+            job=null;result=QueryForSource(p,kind,target,source);
             if(!result.Available)return false;
             if(!Enum.IsDefined(typeof(AbilitySource),source)){result=new MotionAvailability(AbilityBlock.InvalidDefinition,
                 "MSKF_NoControl".Translate(),result.FootprintAware);return false;}

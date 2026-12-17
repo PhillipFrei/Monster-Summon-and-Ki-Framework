@@ -100,8 +100,7 @@ namespace MSKF
             if (__0.def == JobDefOf.Goto && !__0.targetA.HasThing && __0.targetA.Cell.InBounds(___pawn.Map))
                 replacement = "MSKF_FootprintMove";
             else if (__0.def == JobDefOf.AttackMelee && __0.targetA.Thing is Pawn victim &&
-                victim != ___pawn && victim.Spawned && !victim.Dead && !victim.Downed &&
-                victim.Map == ___pawn.Map && ___pawn.HostileTo(victim))
+                CombatTargets.Attackable(___pawn,victim,true))
                 replacement = "MSKF_FootprintMelee";
             else return true;
             var kind=replacement=="MSKF_FootprintMove"?CreatureMotion.Move:CreatureMotion.Melee;

@@ -20,7 +20,7 @@
   <MSKF_HitZones>Trefferzonen</MSKF_HitZones>
   <MSKF_HitZonesDesc>Zeigt Trefferzonen, Kollisionsfläche und Blickrichtung der ausgewählten eigenen Kreatur. Nur Anzeige; verändert keine Treffer.</MSKF_HitZonesDesc>
   <MSKF_Roll>Überroller</MSKF_Roll>
-  <MSKF_RollDesc>Bis zu {0} Felder rollen. Überrollt Einheiten, trifft Feinde und wilde Tiere einmal mit {1} Basisschaden. Feste Hindernisse: {3} Schaden und Stopp. Eigene Einheiten bleiben unverletzt. Abklingzeit {2} Ticks.</MSKF_RollDesc>
+  <MSKF_RollDesc>Bis zu {0} Felder rollen. Manuell werden Feinde, Neutrale und wilde Tiere einmal mit {1} Basisschaden getroffen; eigene und verbündete Figuren bleiben unverletzt. Feste Hindernisse: {3} Schaden und Stopp. Abklingzeit {2} Ticks.</MSKF_RollDesc>
   <MSKF_NoControl>Erfordert eine eingezogene, einsatzfähige Kreatur mit aktiver Steuerung und Unterdrückungsprüfung.</MSKF_NoControl>
   <MSKF_NativeDowned>Kreatur ist tot oder kampfunfähig.</MSKF_NativeDowned>
   <MSKF_NativeMental>Kreatur befindet sich in einem mentalen Zustand.</MSKF_NativeMental>
@@ -32,9 +32,9 @@
   <MSKF_Parts>Benötigte Körperteile fehlen oder sind beschädigt.</MSKF_Parts>
   <MSKF_Suppressed>Durch Unterdrückung gesperrt.</MSKF_Suppressed>
   <MSKF_Quake>Erdbeben</MSKF_Quake>
-  <MSKF_QuakeDesc>Bodenbeben im Radius {4}. Einheitenschaden {1}, Gebäudeschaden {3}, natürlicher Fels stärker. Auch eigene Gebäude werden beschädigt. Betäubung bis {5} Ticks. Abklingzeit {2} Ticks.</MSKF_QuakeDesc>
+  <MSKF_QuakeDesc>Bodenbeben im Radius {4}. Einheitenschaden {1} (manuell auch Neutrale), Gebäudeschaden {3}, natürlicher Fels stärker. Eigene und verbündete Figuren bleiben unverletzt; auch eigene Gebäude werden beschädigt. Betäubung bis {5} Ticks. Abklingzeit {2} Ticks.</MSKF_QuakeDesc>
   <MSKF_Throw>Felswurf</MSKF_Throw>
-  <MSKF_ThrowDesc>Ungedecktes Feld in Sichtweite wählen. Reichweite {0}, Schaden {1} im Radius {4}. Abklingzeit {2} Ticks.</MSKF_ThrowDesc>
+  <MSKF_ThrowDesc>Ungedecktes Feld in Sichtweite wählen. Reichweite {0}, Schaden {1} im Radius {4}, manuell auch an Neutralen. Eigene und verbündete Figuren bleiben unverletzt. Abklingzeit {2} Ticks.</MSKF_ThrowDesc>
   <MSKF_Repair>Selbstrekonstruktion</MSKF_Repair>
   <MSKF_RepairDesc>Wählt automatisch einen erlaubten Lagerstapel mit {6} Granitblöcken im Umkreis von {0} Feldern auf der Heimatkarte. Heilt bis zu {7} TP einer Verletzung. Keine fehlenden Teile oder Narben. Abklingzeit {2} Ticks.</MSKF_RepairDesc>
   <MSKF_NoWound>Keine reparierbare Verletzung. Fehlende Teile können nicht ersetzt werden.</MSKF_NoWound>
@@ -54,29 +54,29 @@
   <MSKF_Unguard>Schutz beenden</MSKF_Unguard>
   <MSKF_Lost>Wächtermodus beendet. Keine erreichbare Position.</MSKF_Lost>
   <MSKF_Hurl>Greifen und Schleudern</MSKF_Hurl>
-  <MSKF_HurlDesc>Kleineren Gegner am Rand greifen, dann freien Landeort bis {0} Felder vom Ziel wählen. Aufprall {1}, Abklingzeit {2} Ticks. Ausweichen und Größe erhöhen den Widerstand.</MSKF_HurlDesc>
+  <MSKF_HurlDesc>Kleinere feindliche oder neutrale Figur am Rand greifen, dann freien Landeort bis {0} Felder vom Ziel wählen. Aufprall {1}, Abklingzeit {2} Ticks. Ausweichen und Größe erhöhen den Widerstand.</MSKF_HurlDesc>
   <MSKF_NoRepairMaterial>Kein erlaubter Lagerstapel mit {0} Granitblöcken innerhalb von {1} Feldern erreichbar.</MSKF_NoRepairMaterial>
   <MSKF_RepairOrderFailed>Selbstrekonstruktion konnte nicht gestartet werden.</MSKF_RepairOrderFailed>
   <MSKF_IndependentDraft>Kreatur mobilisieren</MSKF_IndependentDraft>
   <MSKF_IndependentDraftDesc>Direkte Befehle ein- oder ausschalten. Kein Mechanitor nötig.</MSKF_IndependentDraftDesc>
   <MSKF_IndependentMove>Kreatur bewegen</MSKF_IndependentMove>
   <MSKF_IndependentMoveDesc>Die Kreatur zu einer Kartenzelle beordern.</MSKF_IndependentMoveDesc>
-  <MSKF_IndependentAttack>Feind angreifen</MSKF_IndependentAttack>
-  <MSKF_IndependentAttackDesc>Einen stehenden Feind angreifen.</MSKF_IndependentAttackDesc>
+  <MSKF_IndependentAttack>Angreifen</MSKF_IndependentAttack>
+  <MSKF_IndependentAttackDesc>Eine stehende feindliche oder neutrale Figur gezielt angreifen. Eigene und verbündete Figuren sind geschützt.</MSKF_IndependentAttackDesc>
   <MSKF_IndependentOrderFailed>Kreaturenbefehl abgelehnt.</MSKF_IndependentOrderFailed>
   <MSKF_DevMenu>MSKF: Dev-Menü</MSKF_DevMenu>
   <MSKF_DevMenuDesc>Debug nur für die gewählte Framework-Kreatur. Nur Testspielstände.</MSKF_DevMenuDesc>
   <MSKF_DevReset>Framework-Abklingzeiten zurücksetzen</MSKF_DevReset>
   <MSKF_DevHeal>Vollständig heilen und fehlende Teile ersetzen</MSKF_DevHeal>
-  <MSKF_DevDamage>Körperteil beschädigen (5 LP)</MSKF_DevDamage>
-  <MSKF_DevDestroy>Körperteil zerstören</MSKF_DevDestroy>
+  <MSKF_DevDamage>Körperteil beschädigen (5 LP, ohne Rüstung)</MSKF_DevDamage>
+  <MSKF_DevDestroy>Natives Körperteil zerstören</MSKF_DevDestroy>
   <MSKF_DevZones>Trefferzonen ein-/ausblenden</MSKF_DevZones>
   <MSKF_DevFootprint>Kollisionsfläche ein-/ausblenden</MSKF_DevFootprint>
   <MSKF_DevPath>Aktuellen Pfad ein-/ausblenden</MSKF_DevPath>
   <MSKF_DevStatus>Fähigkeitsstatus und Sperrgründe</MSKF_DevStatus>
   <MSKF_DevReport>Vollständige Diagnose (Player.log)</MSKF_DevReport>
   <MSKF_DevHealConfirm>DEBUG: Kreatur heilen und fehlende Teile wiederherstellen? Positive Gesundheitseffekte bleiben erhalten.</MSKF_DevHealConfirm>
-  <MSKF_DevDamageConfirm>DEBUG: Körperteil verändern? Kann die Kreatur töten.</MSKF_DevDamageConfirm>
+  <MSKF_DevDamageConfirm>DEBUG: Körperteil direkt verändern (ohne Rüstung)? Kann die Kreatur töten.</MSKF_DevDamageConfirm>
   <MSKF_AbilityInvalidTarget>Ungültiges Fähigkeitsziel oder ungültiger Zielort.</MSKF_AbilityInvalidTarget>
   <MSKF_AbilityOrderFailed>Das native Auftragssystem hat den Befehl abgelehnt.</MSKF_AbilityOrderFailed>
   <MSKF_AbilityCancel>Fähigkeit abbrechen</MSKF_AbilityCancel>

@@ -78,13 +78,18 @@ namespace MSKF
             yield return toil;
         }
 
+        // Delegated guard/auto jobs retain their hostile-only live gate.
+        // Manual orders use the same faction policy at selection and contact.
+        private bool ManualOrder => job.playerForced && !(pawn is ActivePawn a &&
+            (a.autoMeleeJob==job.loadID||a.guardJob==job.loadID));
+
         internal bool Matches(Pawn target)
         {
             var gate = Gate;
             return gate != null && gate.Active && PlayerFootprintOrders.AllowsJob(pawn, job, gate) && pawn.Spawned &&
                 !pawn.Dead && !pawn.Downed && target != null && target == Victim &&
                 target != pawn && target.Spawned && !target.Dead && !target.Downed &&
-                target.Map == pawn.Map && (!job.playerForced || pawn.HostileTo(target)) &&
+                target.Map == pawn.Map && (!job.playerForced || CombatTargets.Attackable(pawn,target,ManualOrder)) &&
                 (gate.RadiusFor(pawn) > 0 || gate.RadiusFor(target) > 0);
         }
 

@@ -55,7 +55,7 @@ internal static class ActivePackage
            Read(Path.Combine(root,"RumpfTestCreatures.xml")).Elements("MSKF.CreatureProfileDef")
                .Any(p=>(bool?)p.Element("preventWeaponGeneration")!=true))
             throw new Exception("Weaponless test profile opt-in drift");
-        foreach(var key in new[]{"MSKF_NativeDowned","MSKF_NativeMental","MSKF_NativeStunned","MSKF_ActiveJobBusy","MSKF_NativeStanceBusy"})
+        foreach(var key in new[]{"MSKF_NativeDowned","MSKF_NativeMental","MSKF_NativeStunned","MSKF_ActiveJobBusy","MSKF_NativeStanceBusy","MSKF_DevDamage","MSKF_DevDestroy","MSKF_DevDamageConfirm"})
             if(!langs[0].Contains(key))throw new Exception("Missing control diagnosis "+key);
         var quake=skills["MSKF_Quake"];
         if((int)quake.Element("damage")!=15||(int)quake.Element("buildingDamage")!=75||

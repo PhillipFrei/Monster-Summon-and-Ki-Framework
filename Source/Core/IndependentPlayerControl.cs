@@ -85,14 +85,13 @@ namespace MSKF
             var cell = UI.MouseCell();
             if (!cell.InBounds(map) || cell.Fogged(map)) return true;
             var victim = cell.GetThingList(map).OfType<Pawn>()
-                .FirstOrDefault(v => v != pawn && v.Spawned && !v.Dead && !v.Downed && pawn.HostileTo(v));
+                .FirstOrDefault(v => CombatTargets.Attackable(pawn,v,true));
             if (victim == null)
             {
                 var state = map.GetComponent<FootprintCollision>();
                 var large = new List<Pawn>();
                 PlayerFootprintOrders.CollectLarge(map, large);
-                var targets = large.Where(v => v != pawn && v.Spawned && !v.Dead && !v.Downed &&
-                    pawn.HostileTo(v) && state != null && state.Shape(v).Contains(cell.x, cell.z)).Take(2).ToArray();
+                var targets = large.Where(v => CombatTargets.Attackable(pawn,v,true) && state != null && state.Shape(v).Contains(cell.x, cell.z)).Take(2).ToArray();
                 if (targets.Length == 1) victim = targets[0];
             }
             if (victim == null && (cell.GetThingList(map).OfType<Pawn>().Any(v => v != pawn) || !cell.Standable(map)))

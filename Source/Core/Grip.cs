@@ -17,20 +17,21 @@ namespace MSKF
         private readonly Map map;
         private readonly ActiveDef skill;
         private readonly ActiveJob owner;
+        private readonly bool manual;
         private readonly int deadline;
 
-        internal static bool Eligible(Pawn p,ActiveDef d,Pawn v)
+        internal static bool Eligible(Pawn p,ActiveDef d,Pawn v,bool manual=true)
         {
-            if(v==null||v==p||!v.Spawned||v.Map!=p.Map||!v.HostileTo(p)||v.Dead||v.Downed||v.InBed()||
+            if(!CombatTargets.Attackable(p,v,manual)||v.InBed()||
                 v.BodySize>d.maxSize||v.BodySize>=p.BodySize||v.ParentHolder is Pawn)return false;
             var state=p.Map.GetComponent<FootprintCollision>();
             return state.RadiusFor(v)==0&&state.Shape(p).Expand(1).Contains(v.Position.x,v.Position.z)
                 &&GenSight.LineOfSight(p.Position,v.Position,p.Map,true);
         }
 
-        internal static bool Lane(Pawn p,ActiveDef d,Pawn v,IntVec3 dest)
+        internal static bool Lane(Pawn p,ActiveDef d,Pawn v,IntVec3 dest,bool manual=true)
         {
-            if(!Eligible(p,d,v)||!dest.IsValid||!dest.InBounds(p.Map))return false;
+            if(!Eligible(p,d,v,manual)||!dest.IsValid||!dest.InBounds(p.Map))return false;
             var diff=dest-v.Position;
             if(diff==IntVec3.Zero||!ActiveMath.Within(diff.x,diff.z,d.range))return false;
             var state=p.Map.GetComponent<FootprintCollision>();
@@ -64,9 +65,9 @@ namespace MSKF
             },null,a=>p.Map==Find.CurrentMap&&CreatureAbilityApi.Query(p,d,AbilitySource.Manual,a).Available,p);
         }
 
-        private Grip(ActiveJob job,Pawn p,ActiveDef d,Pawn v,BodyPartRecord part)
+        private Grip(ActiveJob job,Pawn p,ActiveDef d,Pawn v,BodyPartRecord part,bool manual)
         {
-            owner=job;actor=p;skill=d;victim=v;origin=v.Position;map=p.Map;
+            owner=job;actor=p;skill=d;victim=v;origin=v.Position;map=p.Map;this.manual=manual;
             arm=part;health=part==null?0:p.health.hediffSet.GetPartHealth(part);
             deadline=Find.TickManager.TicksGame+d.warmup+60;
         }
@@ -74,7 +75,7 @@ namespace MSKF
         internal static Grip Begin(ActiveJob job,Pawn p,ActiveDef d,Job order)
         {
             var v=order.targetA.Pawn;
-            if(!Lane(p,d,v,order.targetB.Cell))return null;
+            if(!Lane(p,d,v,order.targetB.Cell,order.playerForced))return null;
             var state=p.Map.GetComponent<FootprintCollision>();
             if(state.Held(v))return null;
             if(!CreatureGizmos.TryProfile(p,out var profile))return null;
@@ -86,14 +87,14 @@ namespace MSKF
                         !p.health.hediffSet.PartIsMissing(x)&&PartAbilityMath.Usable(p.health.hediffSet.GetPartHealth(x),x.def.GetMaxHealth(p),.25f));
                 if(part==null)return null;
             }
-            var grip=new Grip(job,p,d,v,part);
+            var grip=new Grip(job,p,d,v,part,order.playerForced);
             state.grips[v]=grip;
             return grip;
         }
 
         internal bool Attached=>actor.Spawned&&actor.Map==map&&actor.jobs.curDriver==owner&&
             Find.TickManager.TicksGame<=deadline&&!actor.Dead&&!actor.Downed&&actor.Drafted&&
-            victim.Spawned&&victim.Map==map&&victim.Position==origin&&!victim.Dead&&!victim.Downed&&
+            CombatTargets.Attackable(actor,victim,manual)&&victim.Map==map&&victim.Position==origin&&
             (arm==null||actor.health.hediffSet.GetPartHealth(arm)>=health&&!actor.health.hediffSet.PartIsMissing(arm));
         internal void Release()
         {
@@ -102,14 +103,14 @@ namespace MSKF
         }
         internal bool Throw(IntVec3 dest)
         {
-            if(!Attached||!Lane(actor,skill,victim,dest))return false;
+            if(!Attached||!Lane(actor,skill,victim,dest,manual))return false;
             Release();
             float resistance=Mathf.Clamp01(victim.GetStatValue(StatDefOf.MeleeDodgeChance)+skill.sizeResistance*victim.BodySize/actor.BodySize);
             if(Rand.Chance(resistance)){Log.Message("[MSKF] grip resisted");return false;}
             victim.pather.StopDead();
             victim.Position=dest;
             victim.Notify_Teleported();
-            if(victim.Spawned&&victim.Position==dest&&victim.Map==map&&victim.HostileTo(actor))
+            if(victim.Spawned&&victim.Position==dest&&victim.Map==map&&CombatTargets.Damageable(actor,victim,manual))
             {
                 var hit=victim.TakeDamage(new DamageInfo(DamageDefOf.Blunt,skill.damage,skill.penetration,-1,actor));
                 Log.Message($"[MSKF] throw #{victim.thingIDNumber} at {dest} dealt={hit.totalDamageDealt}");

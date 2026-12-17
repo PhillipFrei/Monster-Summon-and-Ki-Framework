@@ -9,10 +9,13 @@ namespace MSKF
             missing?3:max<=0||hp>=max?0:hp<=.25f*max?2:1;
         public static int Score(int priority,int targets,int minimum)=>
             priority>0&&targets>=Math.Max(1,minimum)?priority+Math.Min(12,targets)*10:0;
-        // Roll-only policy: a pawn is never a structural stop. Wild unowned
-        // animals are damageable; allied and neutral faction pawns are not.
+        // Retain the old autonomous roll rule for existing callers.
         public static bool RollPawnDamage(bool hostile,bool wildAnimal,bool friendlyFire)=>
-            hostile||wildAnimal||friendlyFire;
+            PawnDamage(hostile,wildAnimal,friendlyFire,false,false);
+        // Manual orders can deliberately hit neutral/factionless pawns, but
+        // not own/allied/hosted pawns unless friendly fire is explicitly enabled.
+        public static bool PawnDamage(bool hostile,bool wildAnimal,bool friendlyFire,bool manual,bool protectedSide)=>
+            friendlyFire||(manual?!protectedSide:hostile||wildAnimal);
         public static bool RollSolid(bool pawn,bool door,bool doorOpen,bool impassable,bool largeNonStandableBuilding)=>
             !pawn&&(door?!doorOpen:impassable||largeNonStandableBuilding);
         public static bool Enough(int stack,int cost)=>cost>0&&stack>=cost;

@@ -59,6 +59,16 @@ static class ActiveTests
         Check(ActiveMath.RollPawnDamage(false,true,false));
         Check(!ActiveMath.RollPawnDamage(false,false,false));
         Check(ActiveMath.RollPawnDamage(false,false,true));
+        // Manual neutral/factionless, hostile, own/allied/hosted and explicit friendly fire.
+        Check(ActiveMath.PawnDamage(false,false,false,true,false));
+        Check(ActiveMath.PawnDamage(true,false,false,true,false));
+        Check(!ActiveMath.PawnDamage(false,false,false,true,true));
+        Check(!ActiveMath.PawnDamage(true,false,false,true,true));
+        Check(ActiveMath.PawnDamage(false,false,true,true,true));
+        Check(!ActiveMath.PawnDamage(false,false,false,false,false));
+        Check(ActiveMath.PawnDamage(true,false,false,false,false));
+        Check(ActiveMath.PawnDamage(false,true,false,false,false));
+        Check(ActiveMath.PawnDamage(false,false,true,false,true));
         var ids=new HashSet<int>();
         Check(ActiveMath.First(ids,3)&&!ActiveMath.First(ids,3)&&ActiveMath.First(ids,4));
         Check(ActiveMath.Remaining(1300,1299)==1&&ActiveMath.Remaining(1300,1300)==0);

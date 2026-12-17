@@ -9,10 +9,10 @@ namespace MSKF
     // Deliberately opt-in dev tools; no projectile or global damage interception.
     public static class HitZoneDebugActions
     {
-        [DebugAction("MSKF", "Probe hit zone", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        [DebugAction("MSKF", "Legacy: Probe geometric hit zone", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void Probe() { Test(false); }
 
-        [DebugAction("MSKF", "Damage hit zone (5 blunt)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        [DebugAction("MSKF", "Legacy: Damage geometric hit zone (5 blunt)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void Damage() { Test(true); }
 
         private static void Test(bool damage)
@@ -39,7 +39,7 @@ namespace MSKF
             }
             if (victim == null)
             {
-                Log.Message("[MSKF] Hit probe MISS; no registered creature zone at cursor.");
+                Log.Message("[MSKF] Hit probe MISS; requires an opted-in geometric profile. For native anatomy select the creature and use the MSKF Dev menu.");
                 return;
             }
             // Index is taken from the full stable body definition, never from surviving parts.

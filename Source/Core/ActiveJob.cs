@@ -14,6 +14,7 @@ namespace MSKF
         private Map map;
         private IntVec3 expected;
         private readonly HashSet<int> hits=new HashSet<int>();
+        private readonly HashSet<int> pawnContacts=new HashSet<int>();
         private Queue<IntVec3> route;
         private long ready;
         private bool loaded,started,finished,claimed;
@@ -56,7 +57,7 @@ namespace MSKF
                 if(pawn is ActivePawn active)
                     active.abilityLifecycle.Advance(job.loadID,condition==JobCondition.Succeeded?AbilityStage.Succeeded:
                         condition==JobCondition.Incompletable||condition==JobCondition.Errored?AbilityStage.Failed:AbilityStage.Cancelled,reason);
-                Log.Message($"[MSKF] active {job.def.defName} #{pawn.thingIDNumber} {condition} {reason}, hits={hits.Count}");
+                Log.Message($"[MSKF] active {job.def.defName} #{pawn.thingIDNumber} {condition} {reason}, hits={hits.Count}, rollPawnContacts={pawnContacts.Count}");
             });
             yield return toil;
         }
@@ -101,7 +102,7 @@ namespace MSKF
                 map=pawn.Map;expected=pawn.Position;
                 if(pawn is ActivePawn actor&&actor.abilityLifecycle.JobId!=job.loadID)
                     actor.abilityLifecycle.Accept(job.loadID,skill?.defName??job.def.defName);
-                if(skill==null||skill.ConfigErrors().Any()||!Live()||!ActiveOrders.Valid(pawn,skill,job.targetA)||
+                if(skill==null||skill.ConfigErrors().Any()||!Live()||!ActiveOrders.Valid(pawn,skill,job.targetA,job.playerForced)||
                     (((ActivePawn)pawn).until.TryGetValue(skill.defName,out long until)&&until>ActiveOrders.Now))
                 {
                     if(skill?.effect==ActiveEffect.Repair)Log.Message("[MSKF] repair invalid start: "+ActiveRepair.Diagnose(pawn,skill));
@@ -125,7 +126,7 @@ namespace MSKF
             if(ActiveOrders.Now<ready)return;
             if(route==null)
             {
-                if(!ActiveOrders.Valid(pawn,skill,job.targetA))
+                if(!ActiveOrders.Valid(pawn,skill,job.targetA,job.playerForced))
                 {
                     if(skill.effect==ActiveEffect.Repair)Log.Message("[MSKF] repair target lost: "+ActiveRepair.Diagnose(pawn,skill));
                     Stop("target");return;
@@ -144,13 +145,14 @@ namespace MSKF
                 }
                 if(skill.effect==ActiveEffect.Quake)
                 {
-                    ActiveImpact.Apply(pawn,skill,map,expected,Live);
+                    ActiveImpact.Apply(pawn,skill,map,expected,Live,job.playerForced,hits);
                     Stop("quake",true);return;
                 }
                 if(skill.effect==ActiveEffect.Throw)
                 {
                     var rock=(ActiveRock)GenSpawn.Spawn(skill.projectile,expected,map);
                     rock.skill=skill;
+                    rock.manual=job.playerForced;
                     rock.Launch(pawn,job.targetA,job.targetA,ProjectileHitFlags.All,!skill.friendlyFire);
                     Stop("released",true);return;
                 }
@@ -235,7 +237,10 @@ namespace MSKF
             {
                 if(!Live())return false;
                 if(!v.Spawned||v.Map!=map||v.Dead)continue;
-                if(ActiveMath.RollPawnDamage(v.HostileTo(pawn),v.Faction==null&&v.RaceProps.Animal,skill.friendlyFire)&&skill.damage>0&&ActiveMath.First(hits,v.thingIDNumber))
+                bool eligible=CombatTargets.Damageable(pawn,v,job.playerForced,skill.friendlyFire,true);
+                if(pawnContacts.Add(v.thingIDNumber))
+                    Log.Message($"[MSKF] roll contact #{v.thingIDNumber} eligible={eligible} manual={job.playerForced}");
+                if(eligible&&skill.damage>0&&ActiveMath.First(hits,v.thingIDNumber))
                 {
                     var result=v.TakeDamage(new DamageInfo(DamageDefOf.Blunt,skill.damage,skill.penetration,-1,pawn));
                     Log.Message($"[MSKF] roll pawn #{v.thingIDNumber} dealt={result.totalDamageDealt}");
@@ -275,10 +280,10 @@ namespace MSKF
             return false;
         }
 
-        internal static bool Allowed(Pawn caster,Thing t,ActiveDef d)=>
-            t!=caster&&(t.HostileTo(caster)||(d.friendlyFire&&t is Pawn)||
-              (t.Faction==null&&t.def.building?.isNaturalRock==true))&&
-            (t is Pawn p?!p.Dead&&!p.Downed:t is Building&&t.def.destroyable&&t.def.useHitPoints);
+        internal static bool Allowed(Pawn caster,Thing t,ActiveDef d,bool manual=false)=>
+            t is Pawn p?!p.Downed&&CombatTargets.Damageable(caster,p,manual,d.friendlyFire):
+            (t.HostileTo(caster)||(t.Faction==null&&t.def.building?.isNaturalRock==true))&&
+            t is Building&&t.def.destroyable&&t.def.useHitPoints;
         internal static IEnumerable<Thing> Contacts(Map map,IEnumerable<IntVec3> area,Pawn caster)
         {
             var cells=new HashSet<IntVec3>(area);

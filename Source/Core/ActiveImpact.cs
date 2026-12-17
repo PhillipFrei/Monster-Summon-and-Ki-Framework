@@ -13,7 +13,8 @@ namespace MSKF
             CellRect.CenteredOn(center,radius).Cells.Where(c=>c.InBounds(map)&&
                 ActiveMath.Within(c.x-center.x,c.z-center.z,radius)).ToList();
 
-        internal static void Apply(Pawn source,ActiveDef d,Map map,IntVec3 center,Func<bool> valid)
+        internal static void Apply(Pawn source,ActiveDef d,Map map,IntVec3 center,Func<bool> valid,
+            bool manual=false,HashSet<int> hits=null)
         {
             var cells=Circle(map,center,d.radius);
             // Visual-only effects, independent from the damage transaction.
@@ -21,12 +22,13 @@ namespace MSKF
             try { GroundEffects(d,map,center); }
             catch(Exception ex) { Log.Warning("[MSKF] impact visual unavailable: "+ex.Message); }
             var targets=ActiveJob.Contacts(map,cells,source).OrderBy(t=>t.thingIDNumber).ToArray();
+            int attempted=0,damaged=0,filtered=0;
             foreach(var t in targets)
             {
                 if(!valid())break;
                 if(!t.Spawned||t.Map!=map)continue;
                 bool structure=d.effect==ActiveEffect.Quake&&t is Building&&t.def.destroyable&&t.def.useHitPoints;
-                if(!structure&&!ActiveJob.Allowed(source,t,d))continue;
+                if(!structure&&!ActiveJob.Allowed(source,t,d,manual)){filtered++;continue;}
                 int damage=t is Pawn?d.damage:
                     t.def.building?.isNaturalRock==true&&d.rockDamage>0?d.rockDamage:d.buildingDamage;
                 if(damage<=0)continue;
@@ -37,13 +39,17 @@ namespace MSKF
                         GenSight.LineOfSight(center,t.Position,map,true);
                     if(!visible)continue;
                 }
+                if(hits!=null&&!hits.Add(t.thingIDNumber))continue;
+                attempted++;
                 var result=t.TakeDamage(new DamageInfo(DamageDefOf.Blunt,damage,d.penetration,-1,source));
+                if(result.totalDamageDealt>0)damaged++;
                 var victim=t as Pawn;
                 if(d.stun>0&&result.totalDamageDealt>0&&victim!=null&&victim.Spawned&&!victim.Downed&&
-                    !victim.Dead&&valid()&&ActiveJob.Allowed(source,victim,d))
+                    !victim.Dead&&valid()&&ActiveJob.Allowed(source,victim,d,manual))
                     victim.stances.stunner.Notify_DamageApplied(new DamageInfo(DamageDefOf.Stun,d.stun/30f,0,-1,source));
                 Log.Message($"[MSKF] {d.defName} at {center} #{t.thingIDNumber} dealt={result.totalDamageDealt} stunned={victim?.stances?.stunner?.Stunned}");
             }
+            Log.Message($"[MSKF] {d.defName} impact summary manual={manual} contacts={targets.Length} filtered={filtered} attempted={attempted} damaged={damaged}");
         }
 
         private static void GroundEffects(ActiveDef d,Map map,IntVec3 center)
@@ -81,12 +87,14 @@ namespace MSKF
     {
         public override int UpdateRateTicks=>1;
         internal ActiveDef skill;
+        internal bool manual;
         private bool spent;
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_Defs.Look(ref skill,"mskfSkill");
             Scribe_Values.Look(ref spent,"mskfSpent");
+            Scribe_Values.Look(ref manual,"mskfManual",false);
         }
         protected override void Impact(Thing hitThing,bool blockedByShield=false)
         {
@@ -101,7 +109,7 @@ namespace MSKF
             // Independent projectile after release. Cancel if its owner is no longer on this side.
             if(caster.Destroyed||caster.Faction!=Faction.OfPlayer)return;
             Log.Message($"[MSKF] impact #{thingIDNumber} at {center}");
-            ActiveImpact.Apply(caster,skill,map,center,()=>!caster.Destroyed&&caster.Faction==Faction.OfPlayer);
+            ActiveImpact.Apply(caster,skill,map,center,()=>!caster.Destroyed&&caster.Faction==Faction.OfPlayer,manual);
         }
     }
 }

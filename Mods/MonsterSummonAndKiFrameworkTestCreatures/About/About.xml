@@ -4,10 +4,10 @@
   <author>PhillipFrei</author>
   <packageId>phillipfrei.mskf.testcreatures</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <modVersion>0.0.1-alpha.17.6</modVersion>
+  <modVersion>0.0.1-alpha.17.7</modVersion>
   <modDependencies>
     <li><packageId>phillipfrei.mskf.core</packageId><displayName>Monster Summon and Ki Framework</displayName><downloadUrl>https://github.com/PhillipFrei/Monster-Summon-and-Ki-Framework</downloadUrl></li>
   </modDependencies>
   <loadAfter><li>phillipfrei.mskf.core</li></loadAfter>
-  <description>Alpha 17.6: unarmed magical stone test golem and eight footprint sizes. Draft a player golem to use right-click movement and melee, Overrun, Earthquake, Rock throw and Grab and hurl. Self-reconstruction remains experimental and deferred. Misc &gt; Runenplatz summons a golem for 30 granite blocks. Use a disposable save. Wolf and dragon are profiles only.</description>
+  <description>Alpha 17.7: unarmed magical stone test golem and eight footprint sizes. Draft a player golem to use right-click movement and melee, Overrun, Earthquake, Rock throw and Grab and hurl. Self-reconstruction remains experimental and deferred. Misc &gt; Runenplatz summons a golem for 30 granite blocks. Use a disposable save. Wolf and dragon are profiles only.</description>
 </ModMetaData>

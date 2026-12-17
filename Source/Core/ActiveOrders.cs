@@ -89,13 +89,13 @@ namespace MSKF
             return AbilityBlock.None;
         }
 
-        internal static bool Valid(Pawn p,ActiveDef d,LocalTargetInfo target)
+        internal static bool Valid(Pawn p,ActiveDef d,LocalTargetInfo target,bool manual=true)
         {
             if(p==null||d==null||!p.Spawned||p.Map==null||!target.IsValid||!target.Cell.InBounds(p.Map)||
                 target.HasThing&&(!target.Thing.Spawned||target.Thing.Map!=p.Map))return false;
             var diff=target.Cell-p.Position;
             if(!ActiveMath.Within(diff.x,diff.z,d.range))return false;
-            if(d.effect==ActiveEffect.Hurl)return Grip.Eligible(p,d,target.Pawn);
+            if(d.effect==ActiveEffect.Hurl)return Grip.Eligible(p,d,target.Pawn,manual);
             if(d.effect==ActiveEffect.Repair)return ActiveRepair.Valid(p,target.Thing,d);
             if(d.effect==ActiveEffect.Quake)return target.Cell==p.Position;
             if(d.effect==ActiveEffect.Throw)return !target.HasThing&&diff!=IntVec3.Zero&&

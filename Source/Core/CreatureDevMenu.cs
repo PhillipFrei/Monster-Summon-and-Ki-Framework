@@ -32,11 +32,10 @@ namespace MSKF
                 Log.Message("[MSKF] DEV cooldown reset only for " + p.ThingID);
             });
             Add("MSKF_DevHeal", () => Confirm(p, profile, "MSKF_DevHealConfirm", () => Heal(p)));
-            if(profile.experimentalAnatomyEffects)
-            {
-                Add("MSKF_DevDamage", () => Parts(p, profile, false));
-                Add("MSKF_DevDestroy", () => Parts(p, profile, true));
-            }
+            // Native Health tab parts exist independently of geometric hit zones.
+            // These are explicit DevMode operations, not combat anatomy gates.
+            Add("MSKF_DevDamage", () => Parts(p, profile, false));
+            Add("MSKF_DevDestroy", () => Parts(p, profile, true));
             var overlay = p.Map.GetComponent<HitZoneOverlay>();
             if (overlay != null)
             {
