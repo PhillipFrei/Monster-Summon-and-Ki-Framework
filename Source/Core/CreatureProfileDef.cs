@@ -15,7 +15,7 @@ namespace MSKF
         public int bodyPartIndex;
     }
 
-    // Optional race binding; no automatic pathfinding or weapon interception.
+    // Optional race binding; opt-in experimental ground pathfinding; no weapon interception.
     public sealed class CreatureProfileDef : Def
     {
         public ThingDef race;

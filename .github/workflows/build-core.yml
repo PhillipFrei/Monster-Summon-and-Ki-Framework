@@ -36,9 +36,15 @@ jobs:
           if ($about.ModMetaData.packageId -ne 'phillipfrei.mskf.core') { throw 'Incorrect core package ID' }
           if ($about.ModMetaData.supportedVersions.li -ne '1.7') { throw 'Incorrect game version' }
           [xml]$profiles = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/CreatureProfiles.xml' -Raw
-          if ($profiles.Defs.'MSKF.CreatureProfileDef'.Count -ne 3) { throw 'Expected three creature profiles' }
+          if ($profiles.Defs.'MSKF.CreatureProfileDef'.Count -ne 6) { throw 'Expected six creature profiles' }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
           if ($golem.Defs.PawnKindDef.defName -ne 'MSKF_TestGolem') { throw 'Missing test golem' }
+          [xml]$sizes = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolemSizes.xml' -Raw
+          foreach ($n in @(5,7,9)) {
+            $def = "MSKF_TestGolem$n"
+            if (-not ($sizes.Defs.PawnKindDef | Where-Object { $_.defName -eq $def -and $_.race -eq $def })) { throw "Missing $def" }
+            if (-not ($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.race -eq $def -and [int]$_.collisionWidth -eq $n -and [int]$_.collisionLength -eq $n })) { throw "Incorrect profile $def" }
+          }
           $textureRoot = 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Textures/MSKF/Creatures/Golem'
           foreach ($dir in @('north','east','south','west')) {
             $png = Join-Path $textureRoot "Golem_$dir.png"
@@ -46,9 +52,9 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.6.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.7.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.6
-          path: dist/MSKF_0.0.1-alpha.6.zip
+          name: MSKF-0.0.1-alpha.7
+          path: dist/MSKF_0.0.1-alpha.7.zip
           if-no-files-found: error

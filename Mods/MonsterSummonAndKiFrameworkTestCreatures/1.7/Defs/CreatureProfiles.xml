@@ -34,4 +34,28 @@
       <li><id>rightWing</id><offsetX>2</offsetX><radius>1</radius></li>
     </hitZones>
   </MSKF.CreatureProfileDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_TestGolem5Profile</defName>
+    <label>test golem 5x5 profile</label>
+    <race>MSKF_TestGolem5</race>
+    <drawWidth>5</drawWidth><drawHeight>5</drawHeight>
+    <collisionWidth>5</collisionWidth><collisionLength>5</collisionLength>
+    <experimentalGroundCollision>true</experimentalGroundCollision>
+  </MSKF.CreatureProfileDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_TestGolem7Profile</defName>
+    <label>test golem 7x7 profile</label>
+    <race>MSKF_TestGolem7</race>
+    <drawWidth>7</drawWidth><drawHeight>7</drawHeight>
+    <collisionWidth>7</collisionWidth><collisionLength>7</collisionLength>
+    <experimentalGroundCollision>true</experimentalGroundCollision>
+  </MSKF.CreatureProfileDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_TestGolem9Profile</defName>
+    <label>test golem 9x9 profile</label>
+    <race>MSKF_TestGolem9</race>
+    <drawWidth>9</drawWidth><drawHeight>9</drawHeight>
+    <collisionWidth>9</collisionWidth><collisionLength>9</collisionLength>
+    <experimentalGroundCollision>true</experimentalGroundCollision>
+  </MSKF.CreatureProfileDef>
 </Defs>

@@ -11,11 +11,13 @@ using Verse.AI;
 
 namespace MSKF
 {
-    // Experimental movement gate, NOT a pathfinding/thing-grid replacement.
+    // Experimental movement gate plus request-local native pathfinding clearance.
     // Opt-in per map, not serialized. No game patch until first explicit activation.
     public sealed class FootprintCollision : MapComponent
     {
         private bool active;
+        private bool pathingActive;
+        private readonly Dictionary<Pawn, int> lastPathLog = new Dictionary<Pawn, int>();
         private static bool patchInstalled;
         private readonly Dictionary<ThingDef, int> radii = new Dictionary<ThingDef, int>();
         private readonly List<Pawn> registered = new List<Pawn>();
@@ -25,6 +27,7 @@ namespace MSKF
         public FootprintCollision(Map map) : base(map) { }
 
         internal bool Active => active && Prefs.DevMode;
+        internal bool PathingActive => Active && pathingActive;
 
         internal static int RadiusFor(CreatureProfileDef profile)
         {
@@ -34,7 +37,7 @@ namespace MSKF
                 ? profile.collisionWidth / 2 : 0;
         }
 
-        private int RadiusFor(Pawn pawn)
+        internal int RadiusFor(Pawn pawn)
         {
             if (pawn == null || pawn.Dead || pawn.Downed || !pawn.Spawned || pawn.Map != map) return 0;
             return radii.TryGetValue(pawn.def, out int r) ? r : 0;
@@ -48,7 +51,9 @@ namespace MSKF
             if (state.active)
             {
                 state.active = false;
+                state.pathingActive = false;
                 state.registered.Clear();
+                state.lastPathLog.Clear();
                 state.lastLog.Clear();
                 Log.Message("[MSKF] Footprint collision OFF for this map.");
                 return;
@@ -64,8 +69,10 @@ namespace MSKF
                 if (state.radii.Count == 0) { Log.Warning("[MSKF] No eligible collision profiles."); return; }
                 EnsurePatch();
                 state.cachedTick = int.MinValue;
+                state.pathingActive = FootprintPathing.EnsurePatch();
                 state.active = true;
-                Log.Message("[MSKF] Footprint collision ON for this map. Cell-entry gate only; native paths are not footprint-aware.");
+                Log.Message("[MSKF] Footprint collision ON for this map; native clearance pathing " +
+                    (state.pathingActive ? "ON." : "UNAVAILABLE (cell-entry gate only)."));
             }
             catch (Exception ex)
             {
@@ -130,11 +137,71 @@ namespace MSKF
                 Log.Error("[MSKF] Footprint collision disabled after exception: " + ex);
                 return true;
             }
-            // Cancel this path instead of pretending the pawn entered the cell.
+            // Cancel this path rather than enter an obstacle that changed after the snapshot.
             __instance.StopDead();
             ___pawn.jobs?.curDriver?.Notify_PatherFailed();
             state.ReportBlocked(___pawn, ___nextCell, reason);
             return false;
+        }
+
+        internal void DisablePathing(Exception ex)
+        {
+            pathingActive = false;
+            Log.Error("[MSKF] Native footprint pathing disabled on this map: " + ex);
+        }
+
+        internal ushort[] BuildPathClearance(Pawn pawn)
+        {
+            if (!PathingActive || pawn.Map != map || RadiusFor(pawn) == 0)
+                return Array.Empty<ushort>();
+            int radius = RadiusFor(pawn);
+            int width = map.Size.x, height = map.Size.z;
+            // The native CellIndices ordering must match our independent row-major geometry.
+            if (map.cellIndices.NumGridCells != checked(width * height) ||
+                map.cellIndices.CellToIndex(new IntVec3(width - 1, 0, height - 1)) != width * height - 1 ||
+                (width > 1 && map.cellIndices.CellToIndex(new IntVec3(1, 0, 0)) != 1) ||
+                (height > 1 && map.cellIndices.CellToIndex(new IntVec3(0, 0, 1)) != width))
+                throw new NotSupportedException("Unexpected native cell index layout.");
+
+            var obstacles = new bool[width * height];
+            for (int z = 0; z < height; z++)
+                for (int x = 0; x < width; x++)
+                {
+                    var cell = new IntVec3(x, 0, z);
+                    var terrain = cell.GetTerrain(map);
+                    if (terrain != null && terrain.passability == Traversability.Impassable)
+                    {
+                        obstacles[z * width + x] = true;
+                        continue;
+                    }
+                    foreach (var thing in cell.GetThingList(map))
+                    {
+                        if (thing is Pawn) continue;
+                        if (thing is Building_Door door ? !door.Open : thing.def.passability == Traversability.Impassable)
+                        {
+                            obstacles[z * width + x] = true;
+                            break;
+                        }
+                    }
+                }
+            foreach (var other in map.mapPawns.AllPawnsSpawned)
+            {
+                if (other == pawn || other.Dead || other.Downed || !other.Spawned || other.Map != map) continue;
+                FootprintClearance.MarkSquare(obstacles, width, height, other.Position.x, other.Position.z, RadiusFor(other));
+            }
+
+            var clearance = FootprintClearance.Build(obstacles, width, height, radius);
+            // Do not exempt a blocked origin: it might be revisited or requested as a destination.
+            // Native search initializes at its start; the movement gate still checks each entry.
+            int tick = Find.TickManager.TicksGame;
+            if (lastPathLog.Count > 256) lastPathLog.Clear();
+            if (!lastPathLog.TryGetValue(pawn, out var previous) || tick < previous || tick - previous >= 120)
+            {
+                lastPathLog[pawn] = tick;
+                Log.Message("[MSKF] Native footprint route grid " + pawn.def.defName +
+                    ": " + (radius * 2 + 1) + "x" + (radius * 2 + 1) + " clearance.");
+            }
+            return clearance;
         }
 
         private void RefreshRegistered()
