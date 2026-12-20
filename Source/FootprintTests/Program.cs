@@ -129,3 +129,6 @@ Console.WriteLine($"Directional combat: {checks}/{checks} checks passed (pure ge
 
 // Deferred Alpha.8.1 perimeter and route checks.
 MeleeReachTests.Run();
+
+// Deferred Alpha.9 projectile footprint and bearing policy checks.
+ProjectileFootprintTests.Run();

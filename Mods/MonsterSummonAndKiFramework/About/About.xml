@@ -4,7 +4,7 @@
   <author>PhillipFrei</author>
   <packageId>phillipfrei.mskf.core</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <modVersion>0.0.1-alpha.8.1</modVersion>
+  <modVersion>0.0.1-alpha.9</modVersion>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -13,5 +13,5 @@
     </li>
   </modDependencies>
   <loadAfter><li>brrainz.harmony</li></loadAfter>
-  <description>Development build for RimWorld 1.7. Rotating point hit zones, explicit native body-part damage in debug mode, isolated Harmony probe. No automatic spatial weapon interception. Debug-only selected-pawn overlay with facing and observed movement arrows. Optional experimental 3x3 to 9x9 ground collision and native clearance pathing, disabled by default. Optional directional damage before native armor (front/side vulnerable, rear protected); disabled by default. Alpha.8.1 adds experimental perimeter melee approach via a scoped debug order. Runtime testing deferred.</description>
+  <description>Development build for RimWorld 1.7. Rotating point hit zones, explicit native body-part damage in debug mode, isolated Harmony probe. No automatic spatial weapon interception. Debug-only selected-pawn overlay with facing and observed movement arrows. Optional experimental 3x3 to 9x9 ground collision and native clearance pathing, disabled by default. Optional directional damage before native armor (front/side vulnerable, rear protected); disabled by default. Alpha.8.1 adds experimental perimeter melee approach via a scoped debug order. Alpha.9 adds scoped vanilla bullet flight direction and separately gated outer-cell endpoint contact. Runtime testing deferred.</description>
 </ModMetaData>

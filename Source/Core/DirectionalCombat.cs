@@ -87,17 +87,22 @@ namespace MSKF
                 // Apply only to direct, armor-sensitive physical injury from a known map source.
                 var damage = dinfo.Def;
                 var source = dinfo.Instigator;
+                bool flightBearing = ProjectileFootprint.TryConsumeDirection(__instance, dinfo, out var sector);
                 if (damage == null || !damage.harmsHealth || !damage.ExternalViolenceFor(__instance) ||
                     damage.isExplosive || damage.execution || dinfo.IgnoreArmor ||
                     !(damage.Worker is DamageWorker_AddInjury) ||
                     (damage.armorCategory?.defName != "Sharp" && damage.armorCategory?.defName != "Blunt") ||
-                    source == null || source == __instance || !source.Spawned || source.Map != __instance.Map) return;
+                    source == null || source == __instance) return;
 
                 float original = dinfo.Amount;
                 if (!float.IsFinite(original) || original <= 0f) return;
-                var from = source.Position;
-                var to = __instance.Position;
-                var sector = DirectionalCombatMath.FromSource(from.x - to.x, from.z - to.z, __instance.Rotation.AsInt);
+                if (!flightBearing)
+                {
+                    if (!source.Spawned || source.Map != __instance.Map) return;
+                    var from = source.Position;
+                    var to = __instance.Position;
+                    sector = DirectionalCombatMath.FromSource(from.x - to.x, from.z - to.z, __instance.Rotation.AsInt);
+                }
                 if (sector == AttackSector.Unknown) return;
                 float factor = DirectionalCombatMath.Factor(sector, profile.frontDamageMultiplier,
                     profile.sideDamageMultiplier, profile.rearDamageMultiplier);
@@ -109,7 +114,7 @@ namespace MSKF
                 // penetration, hit part and subsequent effects continue normally.
                 dinfo.SetAmount(adjusted);
                 Log.Message("[MSKF] Directional HIT: " + __instance.def.defName +
-                    " sector=" + sector + " facing=" + __instance.Rotation.AsInt +
+                    " sector=" + sector + " bearing=" + (flightBearing ? "projectile-flight" : "source-position") + " facing=" + __instance.Rotation.AsInt +
                     " damage=" + damage.defName + " raw=" + original.ToString("F2") +
                     " factor=" + factor.ToString("F2") + " adjusted=" + adjusted.ToString("F2"));
             }

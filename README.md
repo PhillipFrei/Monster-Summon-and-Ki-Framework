@@ -7,7 +7,7 @@ Experimental RimWorld creature framework. No playable release yet.
 - Harmony: Lib.Harmony.Ref 3.0.0-rc.7; installed Harmony supplies runtime.
 - .NET 10, AnyCPU.
 - Alpha.1 startup passed under 1.7.5028 rev893 on macOS Apple M3 with Waylith and Harmony 3.0.0.0-rc.7.
-- Alpha.2 through alpha.8.1 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
+- Alpha.2 through alpha.9 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
 
 Core package ID: phillipfrei.mskf.core. Core folder: MonsterSummonAndKiFramework.
 Optional test profiles: phillipfrei.mskf.testcreatures, folder MonsterSummonAndKiFrameworkTestCreatures.
@@ -19,5 +19,8 @@ Adds opt-in per-map damage scaling for direct sharp/blunt attacks against config
 
 ## Alpha.8.1 — perimeter melee (experimental)
 With footprint collision enabled, select a standing attacker and use Dev Mode > MSKF > Melee attack selected pawn at footprint on an unambiguous cell of a target. At least one participant must have an active square footprint. Reuses Alpha.7 clearance geometry for bounded perimeter goal search, executes adjacent steps with native movement, and submits one native melee cast from valid eight-neighbor perimeter contact. Scoped native touch and melee shoot-line hooks do not affect ordinary jobs or route damage to body parts. Dynamic obstacles and target movement are revalidated. Normal AI and drafted attack commands are unchanged. Alpha.8 directional damage remains an independent opt-in. Runtime and pure geometry checks deferred; see Documentation/TEST-0.0.1-alpha.8.1.md.
+
+## Alpha.9 — projectile footprint contact (experimental)
+Adds opt-in vanilla Bullet impact context for the four 3/5/7/9 ground profiles. Dev Mode > MSKF > Toggle experimental projectile footprints supplies the verified launch-to-destination bearing to Alpha.8's directional damage for one matched primary injury packet, without adding damage or selecting a body part. Separately enable Toggle experimental projectile endpoint extension to permit a completed, unshielded, empty cell-target endpoint inside the intended standing creature's outer footprint, only when native CanHit permits it and terrain/cover/other pawns or footprints do not block it. Existing native impacts are never reassigned. No swept interception during flight, unrestricted edge targeting, custom/explosive projectile routing or new hitboxes. These toggles are nonpersistent; runtime testing deferred. See Documentation/TEST-0.0.1-alpha.9.md.
 
 Only original project code and distributable assets belong here. Do not commit proprietary game DLLs, decompiled third-party code or private reference archives.
