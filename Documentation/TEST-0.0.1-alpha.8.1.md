@@ -1,0 +1,17 @@
+# Alpha.8.1 — perimeter melee contact
+
+## Development scope
+Reuses the original Alpha 8.1 approach and reach geometry (Git commit 8b391a0) without its old anatomical damage routing or separate movement replacement. Alpha.7's clearance snapshot is shared with the explicit melee perimeter goal search, including ordinary radius-zero pawns. A bounded 12,000-expansion deterministic search chooses a reachable non-overlapping adjacent position. Native movement executes the individual edges; a live gate rejects blocked or unexpected steps and both diagonal sweeps. Three retries and a 7,200-tick job limit prevent endless failed pursuit. Actual contacts must be neighboring clear footprint cells, not native center distance. A third creature's entire active footprint counts as an obstacle.
+
+With Dev Mode and footprint collision enabled, select a standing attacker, then Debug Actions > MSKF > Melee attack selected pawn at footprint. Click an unambiguous cell of the target footprint. Either participant may be the monster; both may be monsters. This explicit debug order uses the native melee verb selection and cast API, with checked Harmony reach signatures and final strike contact validation. The native TryMeleeAttack wrapper discards the cast result in the provided 1.7 assembly, so the job uses the selected native verb's TryStartCastOn return directly. A successful cast submission is not proof of a hit or injury. No synthetic damage, extra hit, movement teleport, body-part selection, or weapon interception. Native attack order and AI outside this job are unchanged. Alpha.8 directional amount adjustment is independent and can be enabled simultaneously.
+
+## Deferred acceptance checklist
+- Replace both mod folders. Check Alpha.8.1 startup, JobDef load and four golem profiles. Enable footprint collision, select an attacker and issue the above order.
+- Ordinary pawn against each golem size from all directions; click outer cells. Reverse roles and golem vs golem. Verify centers do not overlap and native melee submission occurs at neighboring footprint cells.
+- Walls, closed/open doors, diagonal obstruction, blocked ring positions, third monster footprint and map edges: reject contact/route or find safe alternative. Moving targets and new obstacles trigger bounded replan, not teleport or impossible strike.
+- Verify native cool-down, usable verbs, hit/miss, armor, injuries, log and actual cast acceptance; one submitted cast at most per explicit order. Target moves, is downed, killed or despawns during approach/wind-up; no forced remote damage. Toggle footprint OFF and reload map (activation not persisted); custom job must stop.
+- With directional combat enabled, confirm Alpha.8 sector factors still apply to successful native damage. With it disabled no directional adjustment. No mapping to anatomical zones.
+- Standard native melee jobs and ordinary pawn vs ordinary pawn remain unaffected; do not infer automatic footprint-aware AI from this debug-only stage.
+- Run the deferred combined geometry/reach/directional tests (GitHub workflow manual run_tests input) and actual M3/RimWorld 1.7 playtest after all Alpha packages.
+
+Limitations: active square ground footprints (3/5/7/9); explicit Dev Mode job, no ordinary attack-order/AI integration or footprint reservation; native movement and verb/cast gates can still refuse. No ranged/flight support. Runtime verification and geometry tests intentionally deferred.

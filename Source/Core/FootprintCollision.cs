@@ -123,19 +123,35 @@ namespace MSKF
 
         private static bool BeforeEnter(Pawn_PathFollower __instance, Pawn ___pawn, IntVec3 ___nextCell)
         {
-            if (!Prefs.DevMode || ___pawn == null || !___pawn.Spawned || ___pawn.Dead || ___pawn.Downed) return true;
+            if (___pawn == null || !___pawn.Spawned || ___pawn.Dead || ___pawn.Downed) return true;
+            var meleeJob = ___pawn.jobs?.curDriver as FootprintMeleeJob;
             var state = ___pawn.Map?.GetComponent<FootprintCollision>();
-            if (state == null || !state.Active || ___nextCell == ___pawn.Position) return true;
+            if (!Prefs.DevMode || state == null || !state.Active)
+            {
+                if (meleeJob == null) return true;
+                __instance.StopDead();
+                meleeJob.Notify_PatherFailed();
+                return false;
+            }
+            if (___nextCell == ___pawn.Position) return true;
             string reason;
             try
             {
-                if (!state.Blocked(___pawn, ___nextCell, out reason)) return true;
+                if (meleeJob != null)
+                {
+                    if (!meleeJob.PermitsStep(___nextCell)) reason = "native detour outside melee approach edge";
+                    else if (!state.CanStepForMelee(___pawn, ___pawn.Position, ___nextCell))
+                        reason = "melee approach edge no longer clear";
+                    else return true;
+                }
+                else if (!state.Blocked(___pawn, ___nextCell, out reason)) return true;
             }
             catch (Exception ex)
             {
                 state.active = false;
                 Log.Error("[MSKF] Footprint collision disabled after exception: " + ex);
-                return true;
+                if (meleeJob == null) return true;
+                reason = "melee collision check failed";
             }
             // Cancel this path rather than enter an obstacle that changed after the snapshot.
             __instance.StopDead();
@@ -163,7 +179,33 @@ namespace MSKF
                 (height > 1 && map.cellIndices.CellToIndex(new IntVec3(0, 0, 1)) != width))
                 throw new NotSupportedException("Unexpected native cell index layout.");
 
-            var obstacles = new bool[width * height];
+            var clearance = BuildClearanceSnapshot(pawn, radius);
+            // Do not exempt a blocked origin: it might be revisited or requested as a destination.
+            // Native search initializes at its start; the movement gate still checks each entry.
+            int tick = Find.TickManager.TicksGame;
+            if (lastPathLog.Count > 256) lastPathLog.Clear();
+            if (!lastPathLog.TryGetValue(pawn, out var previous) || tick < previous || tick - previous >= 120)
+            {
+                lastPathLog[pawn] = tick;
+                Log.Message("[MSKF] Native footprint route grid " + pawn.def.defName +
+                    ": " + (radius * 2 + 1) + "x" + (radius * 2 + 1) + " clearance.");
+            }
+            return clearance;
+        }
+
+        // Reuse Alpha.7's snapshot for perimeter goal selection, including radius-zero
+        // ordinary attackers; the native path request itself remains separate.
+        internal ushort[] BuildMeleeClearance(Pawn pawn)
+        {
+            if (!Active || pawn == null || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.Map != map)
+                return Array.Empty<ushort>();
+            return BuildClearanceSnapshot(pawn, RadiusFor(pawn));
+        }
+
+        private ushort[] BuildClearanceSnapshot(Pawn pawn, int radius)
+        {
+            int width = map.Size.x, height = map.Size.z;
+            var obstacles = new bool[checked(width * height)];
             for (int z = 0; z < height; z++)
                 for (int x = 0; x < width; x++)
                 {
@@ -190,18 +232,56 @@ namespace MSKF
                 FootprintClearance.MarkSquare(obstacles, width, height, other.Position.x, other.Position.z, RadiusFor(other));
             }
 
-            var clearance = FootprintClearance.Build(obstacles, width, height, radius);
-            // Do not exempt a blocked origin: it might be revisited or requested as a destination.
-            // Native search initializes at its start; the movement gate still checks each entry.
-            int tick = Find.TickManager.TicksGame;
-            if (lastPathLog.Count > 256) lastPathLog.Clear();
-            if (!lastPathLog.TryGetValue(pawn, out var previous) || tick < previous || tick - previous >= 120)
+            return FootprintClearance.Build(obstacles, width, height, radius);
+        }
+
+        internal bool ClearMeleeCell(IntVec3 cell, Pawn actor, Pawn victim)
+        {
+            if (!cell.InBounds(map)) return false;
+            var terrain = cell.GetTerrain(map);
+            if (terrain != null && terrain.passability == Traversability.Impassable) return false;
+            foreach (var thing in cell.GetThingList(map))
             {
-                lastPathLog[pawn] = tick;
-                Log.Message("[MSKF] Native footprint route grid " + pawn.def.defName +
-                    ": " + (radius * 2 + 1) + "x" + (radius * 2 + 1) + " clearance.");
+                if (thing == actor || thing == victim) continue;
+                if (thing is Pawn other)
+                { if (!other.Dead && !other.Downed) return false; }
+                else if (thing is Building_Door door)
+                { if (!door.Open) return false; }
+                else if (thing.def.passability == Traversability.Impassable) return false;
             }
-            return clearance;
+
+            // Other monsters occupy their whole footprint, not just their vanilla cell.
+            RefreshRegistered();
+            foreach (var other in registered)
+            {
+                if (other == actor || other == victim) continue;
+                int r = RadiusFor(other);
+                if (r > 0 && FootprintMath.Contains(other.Position.x, other.Position.z, cell.x, cell.z, r))
+                    return false;
+            }
+            return true;
+        }
+
+        private bool ClearMeleePlacement(Pawn pawn, IntVec3 center, int radius)
+        {
+            for (int x = center.x - radius; x <= center.x + radius; x++)
+                for (int z = center.z - radius; z <= center.z + radius; z++)
+                    if (!ClearMeleeCell(new IntVec3(x, 0, z), pawn, null)) return false;
+            return true;
+        }
+
+        // Strict live check on the next placement and both diagonal intermediate
+        // placements, including ordinary attackers and all other standing pawns.
+        internal bool CanStepForMelee(Pawn pawn, IntVec3 from, IntVec3 next)
+        {
+            if (!Active || pawn == null || !pawn.Spawned || pawn.Map != map || pawn.Dead || pawn.Downed ||
+                Math.Abs(next.x - from.x) > 1 || Math.Abs(next.z - from.z) > 1 || next == from)
+                return false;
+            int radius = RadiusFor(pawn);
+            if (!ClearMeleePlacement(pawn, next, radius)) return false;
+            return next.x == from.x || next.z == from.z ||
+                (ClearMeleePlacement(pawn, new IntVec3(next.x, 0, from.z), radius) &&
+                 ClearMeleePlacement(pawn, new IntVec3(from.x, 0, next.z), radius));
         }
 
         private void RefreshRegistered()

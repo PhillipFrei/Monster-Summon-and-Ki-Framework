@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>MSKF_FootprintMelee</defName>
+    <driverClass>MSKF.FootprintMeleeJob</driverClass>
+    <reportString>approaching an experimental footprint melee target.</reportString>
+    <checkOverrideOnExpire>false</checkOverrideOnExpire>
+  </JobDef>
+</Defs>

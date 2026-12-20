@@ -126,3 +126,6 @@ Check(!DirectionalCombatMath.ValidFactor(0f) && !DirectionalCombatMath.ValidFact
     !DirectionalCombatMath.ValidFactor(11f) && DirectionalCombatMath.ValidFactor(.05f) &&
     DirectionalCombatMath.ValidFactor(10f), "factor bounds");
 Console.WriteLine($"Directional combat: {checks}/{checks} checks passed (pure geometry and multipliers).");
+
+// Deferred Alpha.8.1 perimeter and route checks.
+MeleeReachTests.Run();
