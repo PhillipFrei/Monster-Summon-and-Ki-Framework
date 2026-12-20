@@ -15,7 +15,7 @@ namespace MSKF
         public int bodyPartIndex;
     }
 
-    // Optional race binding; opt-in experimental ground pathfinding; no weapon interception.
+    // Optional race binding; opt-in experimental ground pathfinding and directional damage.
     public sealed class CreatureProfileDef : Def
     {
         public ThingDef race;
@@ -24,6 +24,15 @@ namespace MSKF
         public int collisionWidth = 1;
         public int collisionLength = 1;
         public bool experimentalGroundCollision;
+        public bool experimentalDirectionalCombat;
+        public float frontDamageMultiplier = 1.25f;
+        public float sideDamageMultiplier = 1.15f;
+        public float rearDamageMultiplier = 0.60f;
+
+        internal bool ValidDirectionalCombat => race != null &&
+            DirectionalCombatMath.ValidFactor(frontDamageMultiplier) &&
+            DirectionalCombatMath.ValidFactor(sideDamageMultiplier) &&
+            DirectionalCombatMath.ValidFactor(rearDamageMultiplier);
         public bool allowGround = true;
         public bool allowLowFlight;
         public bool allowHighFlight;
@@ -43,6 +52,8 @@ namespace MSKF
             if (experimentalGroundCollision && (race == null || !FootprintMath.ValidSize(collisionWidth, collisionLength) ||
                 !allowGround || allowLowFlight || allowHighFlight || allowJump))
                 yield return "experimental collision requires a bound ground-only profile and an odd square (3, 5, 7 or 9 cells wide).";
+            if (experimentalDirectionalCombat && !ValidDirectionalCombat)
+                yield return "experimental directional combat requires a bound race and finite damage multipliers from 0.05 to 10.";
             if (!allowGround && !allowLowFlight && !allowHighFlight)
                 yield return "at least one movement mode must be enabled.";
             if (hitZones == null)

@@ -7,6 +7,10 @@
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>3</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
+    <frontDamageMultiplier>1.25</frontDamageMultiplier>
+    <sideDamageMultiplier>1.15</sideDamageMultiplier>
+    <rearDamageMultiplier>0.60</rearDamageMultiplier>
     <hitZones>
       <li><id>torso</id><radius>0.8</radius><bodyPart>MechanicalThorax</bodyPart></li>
       <li><id>head</id><offsetZ>0.8</offsetZ><radius>0.35</radius><bodyPart>MechanicalHead</bodyPart></li>
@@ -41,6 +45,10 @@
     <drawWidth>5</drawWidth><drawHeight>5</drawHeight>
     <collisionWidth>5</collisionWidth><collisionLength>5</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
+    <frontDamageMultiplier>1.25</frontDamageMultiplier>
+    <sideDamageMultiplier>1.15</sideDamageMultiplier>
+    <rearDamageMultiplier>0.60</rearDamageMultiplier>
   </MSKF.CreatureProfileDef>
   <MSKF.CreatureProfileDef>
     <defName>MSKF_TestGolem7Profile</defName>
@@ -49,6 +57,10 @@
     <drawWidth>7</drawWidth><drawHeight>7</drawHeight>
     <collisionWidth>7</collisionWidth><collisionLength>7</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
+    <frontDamageMultiplier>1.25</frontDamageMultiplier>
+    <sideDamageMultiplier>1.15</sideDamageMultiplier>
+    <rearDamageMultiplier>0.60</rearDamageMultiplier>
   </MSKF.CreatureProfileDef>
   <MSKF.CreatureProfileDef>
     <defName>MSKF_TestGolem9Profile</defName>
@@ -57,5 +69,9 @@
     <drawWidth>9</drawWidth><drawHeight>9</drawHeight>
     <collisionWidth>9</collisionWidth><collisionLength>9</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
+    <frontDamageMultiplier>1.25</frontDamageMultiplier>
+    <sideDamageMultiplier>1.15</sideDamageMultiplier>
+    <rearDamageMultiplier>0.60</rearDamageMultiplier>
   </MSKF.CreatureProfileDef>
 </Defs>

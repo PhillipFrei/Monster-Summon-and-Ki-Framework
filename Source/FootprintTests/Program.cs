@@ -96,3 +96,33 @@ for (int trial = 0; trial < 40; trial++)
 }
 
 Console.WriteLine($"Footprint clearance: {checks}/{checks} checks passed (geometry and route existence; no game runtime).");
+
+// Alpha.8: run together with all deferred geometry checks on explicit request.
+checks = 0;
+var directions = new (float x, float z)[] { (0, 1), (1, 0), (0, -1), (-1, 0) };
+for (int r = 0; r < 4; r++)
+{
+    var front = directions[r];
+    var rear = directions[(r + 2) % 4];
+    var left = directions[(r + 3) % 4];
+    var right = directions[(r + 1) % 4];
+    Check(DirectionalCombatMath.FromSource(front.x, front.z, r) == AttackSector.Front, "front rotation " + r);
+    Check(DirectionalCombatMath.FromSource(rear.x, rear.z, r) == AttackSector.Rear, "rear rotation " + r);
+    Check(DirectionalCombatMath.FromSource(left.x, left.z, r) == AttackSector.Side, "left rotation " + r);
+    Check(DirectionalCombatMath.FromSource(right.x, right.z, r) == AttackSector.Side, "right rotation " + r);
+    Check(DirectionalCombatMath.FromSource(front.x + right.x, front.z + right.z, r) == AttackSector.Front, "front boundary " + r);
+    Check(DirectionalCombatMath.FromSource(rear.x + left.x, rear.z + left.z, r) == AttackSector.Rear, "rear boundary " + r);
+    Check(DirectionalCombatMath.FromSource(front.x + 2 * right.x, front.z + 2 * right.z, r) == AttackSector.Side, "near side " + r);
+}
+Check(DirectionalCombatMath.FromSource(0, 0, 0) == AttackSector.Unknown, "same cell");
+Check(DirectionalCombatMath.FromSource(1, 1, 4) == AttackSector.Unknown, "invalid rotation");
+Check(DirectionalCombatMath.FromSource(float.NaN, 1, 0) == AttackSector.Unknown, "NaN");
+Check(DirectionalCombatMath.FromSource(float.PositiveInfinity, 1, 0) == AttackSector.Unknown, "infinite");
+Check(DirectionalCombatMath.Factor(AttackSector.Front, 1.25f, 1.15f, .60f) == 1.25f, "front factor");
+Check(DirectionalCombatMath.Factor(AttackSector.Side, 1.25f, 1.15f, .60f) == 1.15f, "side factor");
+Check(DirectionalCombatMath.Factor(AttackSector.Rear, 1.25f, 1.15f, .60f) == .60f, "rear factor");
+Check(DirectionalCombatMath.Factor(AttackSector.Unknown, 1.25f, 1.15f, .60f) == 1f, "unknown factor");
+Check(!DirectionalCombatMath.ValidFactor(0f) && !DirectionalCombatMath.ValidFactor(float.NaN) &&
+    !DirectionalCombatMath.ValidFactor(11f) && DirectionalCombatMath.ValidFactor(.05f) &&
+    DirectionalCombatMath.ValidFactor(10f), "factor bounds");
+Console.WriteLine($"Directional combat: {checks}/{checks} checks passed (pure geometry and multipliers).");
