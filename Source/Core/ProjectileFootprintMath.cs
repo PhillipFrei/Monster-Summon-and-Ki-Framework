@@ -6,8 +6,7 @@ namespace MSKF
     public static class ProjectileFootprintMath
     {
         public static bool OuterCellInside(int x, int z, int cx, int cz, int radius) =>
-            radius >= 1 && radius <= 4 && (x != cx || z != cz) &&
-            FootprintMath.Contains(cx, cz, x, z, radius);
+            FootprintMath.OuterCellInside(x, z, cx, cz, radius);
 
         public static bool AtTerminal(float x, float z, float destinationX, float destinationZ, int ticksToImpact)
         {

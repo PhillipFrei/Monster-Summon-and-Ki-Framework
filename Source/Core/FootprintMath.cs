@@ -11,6 +11,10 @@ namespace MSKF
         public static bool Contains(int cx, int cz, int x, int z, int radius) =>
             Math.Abs((long)x - cx) <= radius && Math.Abs((long)z - cz) <= radius;
 
+        // A whole occupied outer grid cell; center is handled by the native engine.
+        public static bool OuterCellInside(int x, int z, int cx, int cz, int radius) =>
+            radius >= 1 && radius <= 4 && (x != cx || z != cz) && Contains(cx, cz, x, z, radius);
+
         public static int Overlap(int ax, int az, int ar, int bx, int bz, int br)
         {
             long x = Math.Max(0L, Math.Min((long)ax + ar, (long)bx + br) -

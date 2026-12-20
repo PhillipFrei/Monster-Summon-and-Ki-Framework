@@ -10,7 +10,7 @@ namespace MSKF
     public sealed class FrameworkMod : Mod
     {
         public const string PackageId = "phillipfrei.mskf.core";
-        public const string Version = "0.0.1-alpha.9";
+        public const string Version = "0.0.1-alpha.10";
 
         public FrameworkMod(ModContentPack content) : base(content)
         {

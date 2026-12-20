@@ -26,6 +26,7 @@ namespace MSKF
         public bool experimentalGroundCollision;
         public bool experimentalDirectionalCombat;
         public bool experimentalProjectileFootprint;
+        public bool experimentalExplosionFootprint;
         public float frontDamageMultiplier = 1.25f;
         public float sideDamageMultiplier = 1.15f;
         public float rearDamageMultiplier = 0.60f;
@@ -55,6 +56,8 @@ namespace MSKF
                 yield return "experimental collision requires a bound ground-only profile and an odd square (3, 5, 7 or 9 cells wide).";
             if (experimentalProjectileFootprint && FootprintCollision.RadiusFor(this) == 0)
                 yield return "experimental projectile footprint requires an active-capable, bound ground-only square footprint.";
+            if (experimentalExplosionFootprint && FootprintCollision.RadiusFor(this) == 0)
+                yield return "experimental explosion footprint requires an active-capable, bound ground-only square footprint.";
             if (experimentalDirectionalCombat && !ValidDirectionalCombat)
                 yield return "experimental directional combat requires a bound race and finite damage multipliers from 0.05 to 10.";
             if (!allowGround && !allowLowFlight && !allowHighFlight)

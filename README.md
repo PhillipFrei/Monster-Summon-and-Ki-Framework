@@ -7,7 +7,7 @@ Experimental RimWorld creature framework. No playable release yet.
 - Harmony: Lib.Harmony.Ref 3.0.0-rc.7; installed Harmony supplies runtime.
 - .NET 10, AnyCPU.
 - Alpha.1 startup passed under 1.7.5028 rev893 on macOS Apple M3 with Waylith and Harmony 3.0.0.0-rc.7.
-- Alpha.2 through alpha.9 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
+- Alpha.2 through alpha.10 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
 
 Core package ID: phillipfrei.mskf.core. Core folder: MonsterSummonAndKiFramework.
 Optional test profiles: phillipfrei.mskf.testcreatures, folder MonsterSummonAndKiFrameworkTestCreatures.
@@ -22,5 +22,8 @@ With footprint collision enabled, select a standing attacker and use Dev Mode > 
 
 ## Alpha.9 — projectile footprint contact (experimental)
 Adds opt-in vanilla Bullet impact context for the four 3/5/7/9 ground profiles. Dev Mode > MSKF > Toggle experimental projectile footprints supplies the verified launch-to-destination bearing to Alpha.8's directional damage for one matched primary injury packet, without adding damage or selecting a body part. Separately enable Toggle experimental projectile endpoint extension to permit a completed, unshielded, empty cell-target endpoint inside the intended standing creature's outer footprint, only when native CanHit permits it and terrain/cover/other pawns or footprints do not block it. Existing native impacts are never reassigned. No swept interception during flight, unrestricted edge targeting, custom/explosive projectile routing or new hitboxes. These toggles are nonpersistent; runtime testing deferred. See Documentation/TEST-0.0.1-alpha.9.md.
+
+## Alpha.10 — whole-footprint explosion contact (experimental)
+Adds an independent opt-in Dev Mode > MSKF > Toggle experimental explosion footprints for the four ground monsters. Only actual native affected outer cells that were clear before and after the native cell pass can forward an eligible standing pawn to the same native ExplosionDamageThing worker. Native damaged/ignored lists and a weak per-explosion claim ensure at most one forwarded attempt and prevent a later native center duplicate. First eligible affected cell wins; native damage falloff and penetration at that cell, armor and body-part selection remain native. A scoped native blast damage context prevents Alpha.8 direction factors on the eligible blast packets even for non-explosive physical DamageDefs. No per-cell damage stacking, synthetic explosions or anatomical routing. Builtin workers inheriting base ExplosionDamageThing only; no custom AoE. Runtime testing deferred. See Documentation/TEST-0.0.1-alpha.10.md.
 
 Only original project code and distributable assets belong here. Do not commit proprietary game DLLs, decompiled third-party code or private reference archives.

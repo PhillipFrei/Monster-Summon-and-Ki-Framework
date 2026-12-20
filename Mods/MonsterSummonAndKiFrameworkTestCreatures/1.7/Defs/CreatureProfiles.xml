@@ -9,6 +9,7 @@
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
     <experimentalProjectileFootprint>true</experimentalProjectileFootprint>
+    <experimentalExplosionFootprint>true</experimentalExplosionFootprint>
     <frontDamageMultiplier>1.25</frontDamageMultiplier>
     <sideDamageMultiplier>1.15</sideDamageMultiplier>
     <rearDamageMultiplier>0.60</rearDamageMultiplier>
@@ -48,6 +49,7 @@
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
     <experimentalProjectileFootprint>true</experimentalProjectileFootprint>
+    <experimentalExplosionFootprint>true</experimentalExplosionFootprint>
     <frontDamageMultiplier>1.25</frontDamageMultiplier>
     <sideDamageMultiplier>1.15</sideDamageMultiplier>
     <rearDamageMultiplier>0.60</rearDamageMultiplier>
@@ -61,6 +63,7 @@
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
     <experimentalProjectileFootprint>true</experimentalProjectileFootprint>
+    <experimentalExplosionFootprint>true</experimentalExplosionFootprint>
     <frontDamageMultiplier>1.25</frontDamageMultiplier>
     <sideDamageMultiplier>1.15</sideDamageMultiplier>
     <rearDamageMultiplier>0.60</rearDamageMultiplier>
@@ -74,6 +77,7 @@
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
     <experimentalProjectileFootprint>true</experimentalProjectileFootprint>
+    <experimentalExplosionFootprint>true</experimentalExplosionFootprint>
     <frontDamageMultiplier>1.25</frontDamageMultiplier>
     <sideDamageMultiplier>1.15</sideDamageMultiplier>
     <rearDamageMultiplier>0.60</rearDamageMultiplier>

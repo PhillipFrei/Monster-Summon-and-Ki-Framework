@@ -132,3 +132,6 @@ MeleeReachTests.Run();
 
 // Deferred Alpha.9 projectile footprint and bearing policy checks.
 ProjectileFootprintTests.Run();
+
+// Deferred Alpha.10 whole-footprint blast and per-explosion dedup checks.
+ExplosionFootprintTests.Run();

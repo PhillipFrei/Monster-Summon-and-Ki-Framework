@@ -84,6 +84,8 @@ namespace MSKF
 
             try
             {
+                // Native area events are not directional attacks, even if they use Sharp/Blunt.
+                if (ExplosionFootprint.IsAreaDamage(__instance, dinfo)) return;
                 // Apply only to direct, armor-sensitive physical injury from a known map source.
                 var damage = dinfo.Def;
                 var source = dinfo.Instigator;
