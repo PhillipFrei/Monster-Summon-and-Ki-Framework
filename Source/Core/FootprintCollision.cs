@@ -31,7 +31,7 @@ namespace MSKF
 
         internal static int RadiusFor(CreatureProfileDef profile)
         {
-            return profile != null && profile.experimentalGroundCollision && profile.race != null &&
+            return profile != null && profile.experimentalGroundCollision && profile.race != null && profile.HasExpectedBody &&
                 profile.allowGround && !profile.allowLowFlight && !profile.allowHighFlight && !profile.allowJump &&
                 FootprintMath.ValidSize(profile.collisionWidth, profile.collisionLength)
                 ? profile.collisionWidth / 2 : 0;

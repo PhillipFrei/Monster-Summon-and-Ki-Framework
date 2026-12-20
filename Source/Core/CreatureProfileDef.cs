@@ -19,6 +19,9 @@ namespace MSKF
     public sealed class CreatureProfileDef : Def
     {
         public ThingDef race;
+        // Optional body contract for creature mods; no hard-coded golem dependency.
+        public BodyDef expectedBody;
+        public bool requireDistinctBodyPartMappings;
         public float drawWidth = 1f;
         public float drawHeight = 1f;
         public int collisionWidth = 1;
@@ -31,7 +34,9 @@ namespace MSKF
         public float sideDamageMultiplier = 1.15f;
         public float rearDamageMultiplier = 0.60f;
 
-        internal bool ValidDirectionalCombat => race != null &&
+        internal bool HasExpectedBody => expectedBody == null || race?.race?.body == expectedBody;
+
+        internal bool ValidDirectionalCombat => race != null && HasExpectedBody &&
             DirectionalCombatMath.ValidFactor(frontDamageMultiplier) &&
             DirectionalCombatMath.ValidFactor(sideDamageMultiplier) &&
             DirectionalCombatMath.ValidFactor(rearDamageMultiplier);
@@ -47,6 +52,8 @@ namespace MSKF
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (var error in base.ConfigErrors()) yield return error;
+            if (!HasExpectedBody)
+                yield return "bound race does not use expectedBody " + expectedBody.defName + ".";
             if (!Positive(drawWidth) || !Positive(drawHeight))
                 yield return "draw dimensions must be finite and positive.";
             if (collisionWidth < 1 || collisionLength < 1)
@@ -68,6 +75,7 @@ namespace MSKF
                 yield break;
             }
             var ids = new HashSet<string>(StringComparer.Ordinal);
+            var mappedParts = new HashSet<BodyPartRecord>();
             foreach (var zone in hitZones)
             {
                 if (zone == null) { yield return "null hit zone."; continue; }
@@ -77,8 +85,14 @@ namespace MSKF
                     yield return "hit-zone geometry must be finite with a positive radius.";
                 if (race != null && (string.IsNullOrWhiteSpace(zone.bodyPart) || zone.bodyPartIndex < 0))
                     yield return "bound hit zone requires a body part name and nonnegative index.";
-                else if (race != null && BodyPartMapping.Resolve(race, zone) == null)
-                    yield return "unresolved native body part for zone " + zone.id + ": " + zone.bodyPart + "[" + zone.bodyPartIndex + "]";
+                else if (race != null)
+                {
+                    var part = BodyPartMapping.Resolve(race, zone);
+                    if (part == null)
+                        yield return "unresolved native body part for zone " + zone.id + ": " + zone.bodyPart + "[" + zone.bodyPartIndex + "]";
+                    else if (requireDistinctBodyPartMappings && !mappedParts.Add(part))
+                        yield return "duplicate native body part for diagnostic zone " + zone.id + ".";
+                }
             }
         }
     }

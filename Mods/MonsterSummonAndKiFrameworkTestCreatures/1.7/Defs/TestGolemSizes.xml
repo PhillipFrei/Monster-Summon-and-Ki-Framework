@@ -3,7 +3,7 @@
   <ThingDef ParentName="BaseMechanoidWalker">
     <defName>MSKF_TestGolem5</defName>
     <label>MSKF test golem 5x5</label>
-    <description>Experimental 5x5 footprint geometry test. Same test anatomy and stats as the 3x3 golem.</description>
+    <description>Experimental 5x5 footprint geometry test. Uses the same native stone anatomy and provisional stats as the 3x3 golem.</description>
     <statBases>
       <MoveSpeed>2</MoveSpeed>
       <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
@@ -21,7 +21,7 @@
       </li>
     </tools>
     <race>
-      <body>Lancer</body>
+      <body>MSKF_GolemBody</body>
       <baseBodySize>2</baseBodySize>
       <baseHealthScale>2</baseHealthScale>
     </race>
@@ -51,7 +51,7 @@
   <ThingDef ParentName="BaseMechanoidWalker">
     <defName>MSKF_TestGolem7</defName>
     <label>MSKF test golem 7x7</label>
-    <description>Experimental 7x7 footprint geometry test. Same test anatomy and stats as the 3x3 golem.</description>
+    <description>Experimental 7x7 footprint geometry test. Uses the same native stone anatomy and provisional stats as the 3x3 golem.</description>
     <statBases>
       <MoveSpeed>2</MoveSpeed>
       <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
@@ -69,7 +69,7 @@
       </li>
     </tools>
     <race>
-      <body>Lancer</body>
+      <body>MSKF_GolemBody</body>
       <baseBodySize>2</baseBodySize>
       <baseHealthScale>2</baseHealthScale>
     </race>
@@ -99,7 +99,7 @@
   <ThingDef ParentName="BaseMechanoidWalker">
     <defName>MSKF_TestGolem9</defName>
     <label>MSKF test golem 9x9</label>
-    <description>Experimental 9x9 footprint geometry test. Same test anatomy and stats as the 3x3 golem.</description>
+    <description>Experimental 9x9 footprint geometry test. Uses the same native stone anatomy and provisional stats as the 3x3 golem.</description>
     <statBases>
       <MoveSpeed>2</MoveSpeed>
       <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
@@ -117,7 +117,7 @@
       </li>
     </tools>
     <race>
-      <body>Lancer</body>
+      <body>MSKF_GolemBody</body>
       <baseBodySize>2</baseBodySize>
       <baseHealthScale>2</baseHealthScale>
     </race>

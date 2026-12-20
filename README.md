@@ -7,7 +7,7 @@ Experimental RimWorld creature framework. No playable release yet.
 - Harmony: Lib.Harmony.Ref 3.0.0-rc.7; installed Harmony supplies runtime.
 - .NET 10, AnyCPU.
 - Alpha.1 startup passed under 1.7.5028 rev893 on macOS Apple M3 with Waylith and Harmony 3.0.0.0-rc.7.
-- Alpha.2 through alpha.10 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
+- Alpha.2 through alpha.11 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
 
 Core package ID: phillipfrei.mskf.core. Core folder: MonsterSummonAndKiFramework.
 Optional test profiles: phillipfrei.mskf.testcreatures, folder MonsterSummonAndKiFrameworkTestCreatures.
@@ -25,5 +25,8 @@ Adds opt-in vanilla Bullet impact context for the four 3/5/7/9 ground profiles. 
 
 ## Alpha.10 — whole-footprint explosion contact (experimental)
 Adds an independent opt-in Dev Mode > MSKF > Toggle experimental explosion footprints for the four ground monsters. Only actual native affected outer cells that were clear before and after the native cell pass can forward an eligible standing pawn to the same native ExplosionDamageThing worker. Native damaged/ignored lists and a weak per-explosion claim ensure at most one forwarded attempt and prevent a later native center duplicate. First eligible affected cell wins; native damage falloff and penetration at that cell, armor and body-part selection remain native. A scoped native blast damage context prevents Alpha.8 direction factors on the eligible blast packets even for non-explosive physical DamageDefs. No per-cell damage stacking, synthetic explosions or anatomical routing. Builtin workers inheriting base ExplosionDamageThing only; no custom AoE. Runtime testing deferred. See Documentation/TEST-0.0.1-alpha.10.md.
+
+## Alpha.11 — native stone golem anatomy
+Reuses the original stone body definitions (commit f4abfe0), with added power/flow runes corresponding to the native lethal mechanoid capacities in the provided 1.7 Core XML. All four existing race/size variants now use MSKF_GolemBody (14 custom BodyPartDefs, 20 native records): torso, head, distinct arms/legs, fists, grip joints, feet, sight/hearing runes, inner consciousness core, power rune and two energy flow runes. Native Health, movement/manipulation/sensory capacity tags and existing head attack tool are retained; no independent hitbox HP or expansion of spatial hit zones. Only the four original diagnostic point mappings are remapped to the new part names. Body HP values are provisional; race scales, visuals, footprint and combat settings unchanged. The four race DefNames are unchanged: IMPORTANT use a new disposable save with newly spawned golems; old Lancer-body save migration is not supported. Runtime testing deferred. See Documentation/TEST-0.0.1-alpha.11.md.
 
 Only original project code and distributable assets belong here. Do not commit proprietary game DLLs, decompiled third-party code or private reference archives.

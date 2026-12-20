@@ -135,3 +135,7 @@ ProjectileFootprintTests.Run();
 
 // Deferred Alpha.10 whole-footprint blast and per-explosion dedup checks.
 ExplosionFootprintTests.Run();
+
+// Deferred Alpha.11 structural anatomy checks (not a RimWorld runtime test).
+GolemAnatomyTests.Run(args.Length > 0 ? args[0] :
+    System.IO.Path.Combine("Mods","MonsterSummonAndKiFrameworkTestCreatures","1.7","Defs"));

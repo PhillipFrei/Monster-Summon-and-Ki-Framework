@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       run_tests:
-        description: Run deferred geometry, directional combat, melee, projectile and explosion checks
+        description: Run deferred geometry, combat, explosion and anatomy checks
         type: boolean
         default: false
 permissions:
@@ -26,7 +26,7 @@ jobs:
         run: dotnet restore Source/Core/MSKF.Core.csproj
       - name: Build
         run: dotnet build Source/Core/MSKF.Core.csproj --configuration Release --no-restore
-      - name: Deferred geometry, directional combat, melee, projectile and explosion tests
+      - name: Deferred geometry, combat, explosion and anatomy tests
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_tests }}
         run: dotnet run --project Source/FootprintTests/FootprintTests.csproj --configuration Release
       - name: Package
@@ -49,10 +49,17 @@ jobs:
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.experimentalExplosionFootprint -eq 'true' }).Count -ne 4) { throw 'Expected four opt-in explosion footprints' }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
           if ($golem.Defs.PawnKindDef.defName -ne 'MSKF_TestGolem') { throw 'Missing test golem' }
+          [xml]$body = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/GolemBody.xml' -Raw
+          [xml]$parts = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/GolemBodyParts.xml' -Raw
+          if ($body.Defs.BodyDef.defName -ne 'MSKF_GolemBody' -or $body.Defs.BodyDef.corePart.def -ne 'MSKF_GolemTorso') { throw 'Missing native golem body' }
+          if (@($parts.Defs.BodyPartDef | Where-Object { $_.defName }).Count -ne 14) { throw 'Expected fourteen native part defs' }
+          if ($golem.Defs.ThingDef.race.body -ne 'MSKF_GolemBody') { throw 'Incorrect 3x3 golem body' }
+          if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.expectedBody -eq 'MSKF_GolemBody' }).Count -ne 4) { throw 'Expected four profile body contracts' }
           [xml]$sizes = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolemSizes.xml' -Raw
           foreach ($n in @(5,7,9)) {
             $def = "MSKF_TestGolem$n"
             if (-not ($sizes.Defs.PawnKindDef | Where-Object { $_.defName -eq $def -and $_.race -eq $def })) { throw "Missing $def" }
+            if (-not ($sizes.Defs.ThingDef | Where-Object { $_.defName -eq $def -and $_.race.body -eq 'MSKF_GolemBody' })) { throw "Incorrect native body for $def" }
             if (-not ($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.race -eq $def -and [int]$_.collisionWidth -eq $n -and [int]$_.collisionLength -eq $n })) { throw "Incorrect profile $def" }
           }
           $textureRoot = 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Textures/MSKF/Creatures/Golem'
@@ -62,9 +69,9 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.10.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.11.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.10
-          path: dist/MSKF_0.0.1-alpha.10.zip
+          name: MSKF-0.0.1-alpha.11
+          path: dist/MSKF_0.0.1-alpha.11.zip
           if-no-files-found: error
