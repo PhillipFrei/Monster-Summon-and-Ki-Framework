@@ -139,3 +139,7 @@ ExplosionFootprintTests.Run();
 // Deferred Alpha.11 structural anatomy checks (not a RimWorld runtime test).
 GolemAnatomyTests.Run(args.Length > 0 ? args[0] :
     System.IO.Path.Combine("Mods","MonsterSummonAndKiFrameworkTestCreatures","1.7","Defs"));
+
+// Deferred Alpha.12 native part rule policy and profile checks.
+PartAbilityTests.Run(args.Length > 0 ? args[0] :
+    System.IO.Path.Combine("Mods","MonsterSummonAndKiFrameworkTestCreatures","1.7","Defs"));

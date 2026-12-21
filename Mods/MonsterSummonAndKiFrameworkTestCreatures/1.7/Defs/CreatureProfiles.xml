@@ -5,6 +5,55 @@
     <label>test golem profile</label>
     <race>MSKF_TestGolem</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <partAbilityRules>
+      <li><id>groundMove</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftLeg</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_GolemRightLeg</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>melee</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemHead</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>leftArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>rightArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRightArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>twoArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>2</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_GolemRightArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>suppressionAura</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+    </partAbilityRules>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>3</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
@@ -48,6 +97,55 @@
     <label>test golem 5x5 profile</label>
     <race>MSKF_TestGolem5</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <partAbilityRules>
+      <li><id>groundMove</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftLeg</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_GolemRightLeg</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>melee</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemHead</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>leftArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>rightArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRightArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>twoArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>2</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_GolemRightArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>suppressionAura</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+    </partAbilityRules>
     <drawWidth>5</drawWidth><drawHeight>5</drawHeight>
     <collisionWidth>5</collisionWidth><collisionLength>5</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
@@ -63,6 +161,55 @@
     <label>test golem 7x7 profile</label>
     <race>MSKF_TestGolem7</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <partAbilityRules>
+      <li><id>groundMove</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftLeg</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_GolemRightLeg</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>melee</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemHead</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>leftArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>rightArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRightArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>twoArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>2</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_GolemRightArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>suppressionAura</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+    </partAbilityRules>
     <drawWidth>7</drawWidth><drawHeight>7</drawHeight>
     <collisionWidth>7</collisionWidth><collisionLength>7</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
@@ -78,6 +225,55 @@
     <label>test golem 9x9 profile</label>
     <race>MSKF_TestGolem9</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <partAbilityRules>
+      <li><id>groundMove</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftLeg</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_GolemRightLeg</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>melee</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemHead</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>leftArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>rightArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRightArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>twoArmStrike</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>2</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemLeftArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_GolemRightArm</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+      <li><id>suppressionAura</id><groups>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+    </partAbilityRules>
     <drawWidth>9</drawWidth><drawHeight>9</drawHeight>
     <collisionWidth>9</collisionWidth><collisionLength>9</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>

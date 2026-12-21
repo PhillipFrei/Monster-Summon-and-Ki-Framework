@@ -26,7 +26,7 @@ jobs:
         run: dotnet restore Source/Core/MSKF.Core.csproj
       - name: Build
         run: dotnet build Source/Core/MSKF.Core.csproj --configuration Release --no-restore
-      - name: Deferred geometry, combat, explosion and anatomy tests
+      - name: Deferred geometry, combat, explosion, anatomy and part ability tests
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_tests }}
         run: dotnet run --project Source/FootprintTests/FootprintTests.csproj --configuration Release
       - name: Package
@@ -55,6 +55,7 @@ jobs:
           if (@($parts.Defs.BodyPartDef | Where-Object { $_.defName }).Count -ne 14) { throw 'Expected fourteen native part defs' }
           if ($golem.Defs.ThingDef.race.body -ne 'MSKF_GolemBody') { throw 'Incorrect 3x3 golem body' }
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.expectedBody -eq 'MSKF_GolemBody' }).Count -ne 4) { throw 'Expected four profile body contracts' }
+          if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.partAbilityRules.li.Count -eq 6 }).Count -ne 4) { throw 'Expected four profiles with six ability rules' }
           [xml]$sizes = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolemSizes.xml' -Raw
           foreach ($n in @(5,7,9)) {
             $def = "MSKF_TestGolem$n"
@@ -69,9 +70,9 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.11.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.12.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.11
-          path: dist/MSKF_0.0.1-alpha.11.zip
+          name: MSKF-0.0.1-alpha.12
+          path: dist/MSKF_0.0.1-alpha.12.zip
           if-no-files-found: error

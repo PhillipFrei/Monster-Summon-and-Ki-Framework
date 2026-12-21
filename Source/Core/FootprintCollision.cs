@@ -96,14 +96,16 @@ namespace MSKF
             if (!cell.InBounds(pawn.Map)) return;
             try
             {
+                if (!PartAbilityGate.Allows(pawn, "groundMove")) return;
                 var job = JobMaker.MakeJob(JobDefOf.Goto, cell);
                 pawn.jobs.StartJob(job, JobCondition.InterruptForced);
+                PartAbilityGate.TrackMove(pawn, job);
                 Log.Message("[MSKF] Test move requested: " + cell);
             }
             catch (Exception ex) { Log.Error("[MSKF] Test move failed: " + ex); }
         }
 
-        private static void EnsurePatch()
+        internal static void EnsurePatch()
         {
             if (patchInstalled) return;
             var type = typeof(Pawn_PathFollower);
@@ -125,6 +127,15 @@ namespace MSKF
         {
             if (___pawn == null || !___pawn.Spawned || ___pawn.Dead || ___pawn.Downed) return true;
             var meleeJob = ___pawn.jobs?.curDriver as FootprintMeleeJob;
+            // Stop only framework-issued movement if native part health has changed.
+            if (___nextCell != ___pawn.Position &&
+                (meleeJob != null || PartAbilityGate.IsTrackedMove(___pawn)) &&
+                !PartAbilityGate.Allows(___pawn, "groundMove"))
+            {
+                __instance.StopDead();
+                ___pawn.jobs?.curDriver?.Notify_PatherFailed();
+                return false;
+            }
             var state = ___pawn.Map?.GetComponent<FootprintCollision>();
             if (!Prefs.DevMode || state == null || !state.Active)
             {

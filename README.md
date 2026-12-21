@@ -7,7 +7,7 @@ Experimental RimWorld creature framework. No playable release yet.
 - Harmony: Lib.Harmony.Ref 3.0.0-rc.7; installed Harmony supplies runtime.
 - .NET 10, AnyCPU.
 - Alpha.1 startup passed under 1.7.5028 rev893 on macOS Apple M3 with Waylith and Harmony 3.0.0.0-rc.7.
-- Alpha.2 through alpha.11 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
+- Alpha.2 through alpha.12 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
 
 Core package ID: phillipfrei.mskf.core. Core folder: MonsterSummonAndKiFramework.
 Optional test profiles: phillipfrei.mskf.testcreatures, folder MonsterSummonAndKiFrameworkTestCreatures.
@@ -28,5 +28,8 @@ Adds an independent opt-in Dev Mode > MSKF > Toggle experimental explosion footp
 
 ## Alpha.11 — native stone golem anatomy
 Reuses the original stone body definitions (commit f4abfe0), with added power/flow runes corresponding to the native lethal mechanoid capacities in the provided 1.7 Core XML. All four existing race/size variants now use MSKF_GolemBody (14 custom BodyPartDefs, 20 native records): torso, head, distinct arms/legs, fists, grip joints, feet, sight/hearing runes, inner consciousness core, power rune and two energy flow runes. Native Health, movement/manipulation/sensory capacity tags and existing head attack tool are retained; no independent hitbox HP or expansion of spatial hit zones. Only the four original diagnostic point mappings are remapped to the new part names. Body HP values are provisional; race scales, visuals, footprint and combat settings unchanged. The four race DefNames are unchanged: IMPORTANT use a new disposable save with newly spawned golems; old Lancer-body save migration is not supported. Runtime testing deferred. See Documentation/TEST-0.0.1-alpha.11.md.
+
+## Alpha.12 — native body-part-dependent abilities (experimental)
+All four test golem sizes now share six configurable ability rules, evaluated against native surviving body records and remaining native part HP (provisional inclusive 25% threshold). Dev Mode > MSKF > Inspect selected creature part abilities reports availability independently of the map-local, nonpersistent Toggle experimental part ability restrictions (default OFF). Explicit framework Goto jobs issued while enabled and footprint melee approach check the rune core and at least one leg, including live cell entry. Native melee cast for the registered golems checks the rune core and head. Left/right/two-arm strikes and suppression aura currently expose rules only, without implementing attacks or aura. No extra HP, capacity override, normal movement AI modification, or new geometric hit zones. Native restrictions remain authoritative. Tests deferred; see Documentation/TEST-0.0.1-alpha.12.md.
 
 Only original project code and distributable assets belong here. Do not commit proprietary game DLLs, decompiled third-party code or private reference archives.

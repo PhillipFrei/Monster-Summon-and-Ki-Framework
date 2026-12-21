@@ -31,6 +31,7 @@ namespace MSKF
             { Log.Warning("[MSKF] Enable footprint collision and select a standing attacker."); return; }
             if (actor.jobs == null || actor.meleeVerbs == null || !actor.kindDef.canMeleeAttack)
             { Log.Warning("[MSKF] Selected pawn cannot use native melee attacks."); return; }
+            if (!PartAbilityGate.Allows(actor, "melee")) return;
             var pnt = UI.MouseMapPosition();
             int x = Mathf.FloorToInt(pnt.x), z = Mathf.FloorToInt(pnt.z);
             if (!new IntVec3(x, 0, z).InBounds(map)) return;
@@ -122,6 +123,9 @@ namespace MSKF
                     if (!pawn.stances.FullBodyBusy) EndJobWith(JobCondition.Succeeded);
                     return;
                 }
+                if (!PartAbilityGate.Allows(pawn, "melee") ||
+                    (!Contact(pawn.Position, out _, out _) && !PartAbilityGate.Allows(pawn, "groundMove")))
+                { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 if (now < retryAt) return;
                 if (travelling)
                 {
