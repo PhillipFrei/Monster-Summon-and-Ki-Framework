@@ -375,6 +375,11 @@
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+    <landingCrushMaxHitPoints>200</landingCrushMaxHitPoints>
+    <landingCrushTrees>true</landingCrushTrees>
+    <landingCrushFences>true</landingCrushFences>
+    <landingCrushLowBuildings>true</landingCrushLowBuildings>
+    <landingLowBuildings><li>Stool</li><li>DiningChair</li><li>EndTable</li><li>Table1x2c</li></landingLowBuildings>
   </MSKF.CreatureProfileDef>
   <MSKF.CreatureProfileDef>
     <defName>MSKF_TestLowFlight5Profile</defName>
@@ -387,6 +392,11 @@
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+    <landingCrushMaxHitPoints>300</landingCrushMaxHitPoints>
+    <landingCrushTrees>true</landingCrushTrees>
+    <landingCrushFences>true</landingCrushFences>
+    <landingCrushLowBuildings>true</landingCrushLowBuildings>
+    <landingLowBuildings><li>Stool</li><li>DiningChair</li><li>EndTable</li><li>Table1x2c</li><li>Table2x2c</li></landingLowBuildings>
   </MSKF.CreatureProfileDef>
   <MSKF.CreatureProfileDef>
     <defName>MSKF_TestLowFlight7Profile</defName>
@@ -399,6 +409,11 @@
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+    <landingCrushMaxHitPoints>450</landingCrushMaxHitPoints>
+    <landingCrushTrees>true</landingCrushTrees>
+    <landingCrushFences>true</landingCrushFences>
+    <landingCrushLowBuildings>true</landingCrushLowBuildings>
+    <landingLowBuildings><li>Stool</li><li>DiningChair</li><li>EndTable</li><li>Table1x2c</li><li>Table2x2c</li></landingLowBuildings>
   </MSKF.CreatureProfileDef>
   <MSKF.CreatureProfileDef>
     <defName>MSKF_TestLowFlight9Profile</defName>
@@ -411,5 +426,10 @@
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+    <landingCrushMaxHitPoints>600</landingCrushMaxHitPoints>
+    <landingCrushTrees>true</landingCrushTrees>
+    <landingCrushFences>true</landingCrushFences>
+    <landingCrushLowBuildings>true</landingCrushLowBuildings>
+    <landingLowBuildings><li>Stool</li><li>DiningChair</li><li>EndTable</li><li>Table1x2c</li><li>Table2x2c</li></landingLowBuildings>
   </MSKF.CreatureProfileDef>
 </Defs>

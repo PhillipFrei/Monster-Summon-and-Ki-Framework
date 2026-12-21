@@ -33,6 +33,19 @@ internal static class LowFlightTests
             Check(V(kind,"race") == V(race,"defName") && V(kind,"canMeleeAttack") == "false", "separate non-melee prototype " + id);
             Check(V(race.Element("statBases"),"MaxFlightTime") == "30" && V(race.Element("statBases"),"FlightCooldown") == "3", "native flight limits " + id);
             Check(V(race.Element("race"),"flightStartChanceOnJobStart") == "0", "no random job takeoff " + id);
+            if (size == 1) Check(profile.Element("landingCrushMaxHitPoints") == null &&
+                profile.Element("landingLowBuildings") == null, "small flyer unchanged");
+            else
+            {
+                int limit = size == 3 ? 200 : size == 5 ? 300 : size == 7 ? 450 : 600;
+                Check(V(profile,"landingCrushMaxHitPoints") == limit.ToString() &&
+                    V(profile,"landingCrushTrees") == "true" && V(profile,"landingCrushFences") == "true" &&
+                    V(profile,"landingCrushLowBuildings") == "true", "explicit landing capacity " + id);
+                var low = profile.Element("landingLowBuildings").Elements("li").Select(e => e.Value).ToArray();
+                var expected = size == 3 ? new[]{"Stool","DiningChair","EndTable","Table1x2c"} :
+                    new[]{"Stool","DiningChair","EndTable","Table1x2c","Table2x2c"};
+                Check(low.SequenceEqual(expected), "explicit low furniture only " + id);
+            }
             int r = size / 2;
             Check(FlightGeometry.Fits(20,20,r,r,r) && !FlightGeometry.Fits(20,20,20-r,r,r), "map edges " + id);
             var obstacles = new bool[20*20];
@@ -46,6 +59,28 @@ internal static class LowFlightTests
         Check(FlightGeometry.CanStep(5,5,6,6,(x,z) => true), "diagonal clear");
         Check(!FlightGeometry.CanStep(5,5,6,6,(x,z) => x!=6 || z!=5), "diagonal intermediate blocked");
         Check(!FlightGeometry.CanStep(5,5,7,5,(x,z) => true), "non-neighbor denied");
+        Check(profiles.Except(flyers).All(p => p.Element("landingCrushMaxHitPoints") == null &&
+            p.Element("landingLowBuildings") == null), "no ground golem or unbound profile changes");
+        LandingObstacleDecision D(LandingObstacleKind kind, bool center = true, bool standable = false,
+            bool passable = true, bool destructible = true, int hp = 200, int limit = 200,
+            bool trees = true, bool fences = true, bool furniture = true, bool touchdown = true)
+            => LandingObstaclePolicy.Decide(kind,center,standable,passable,destructible,hp,limit,
+                trees,fences,furniture,touchdown);
+        Check(D(LandingObstacleKind.Tree)==LandingObstacleDecision.Crush,"tree within capacity");
+        Check(D(LandingObstacleKind.Tree,limit:199)==LandingObstacleDecision.Block,"tree beyond capacity");
+        Check(D(LandingObstacleKind.Tree,trees:false)==LandingObstacleDecision.Block,"tree crushing opt-in");
+        Check(D(LandingObstacleKind.Fence)==LandingObstacleDecision.Crush,"fence in capacity");
+        Check(D(LandingObstacleKind.Fence,fences:false)==LandingObstacleDecision.Block,"fence crushing opt-in");
+        Check(D(LandingObstacleKind.LowBuilding,center:false)==LandingObstacleDecision.Preserve,"furniture under body retained");
+        Check(D(LandingObstacleKind.LowBuilding,standable:true)==LandingObstacleDecision.Preserve,"standable center furniture retained");
+        Check(D(LandingObstacleKind.LowBuilding)==LandingObstacleDecision.Crush,"non-standable center furniture removed");
+        Check(D(LandingObstacleKind.LowBuilding,furniture:false)==LandingObstacleDecision.Block,"center crush disabled");
+        Check(D(LandingObstacleKind.Forbidden,limit:10000)==LandingObstacleDecision.Block,"hard obstacle never crushable");
+        Check(D(LandingObstacleKind.Tree,passable:false)==LandingObstacleDecision.Block,"native impassable obstacle");
+        Check(D(LandingObstacleKind.Tree,destructible:false)==LandingObstacleDecision.Block,"indestructible obstacle");
+        Check(D(LandingObstacleKind.Tree,touchdown:false)==LandingObstacleDecision.Block,"center takeoff not crushed");
+        Check(D(LandingObstacleKind.Tree,center:false,touchdown:false)==LandingObstacleDecision.Preserve,"outer takeoff not crushed");
+        Check(D(LandingObstacleKind.Ordinary,standable:true)==LandingObstacleDecision.Preserve,"ordinary plant retained");
         var mods = Path.GetFullPath(Path.Combine(root,"..","..",".."));
         var job = XDocument.Load(Path.Combine(mods,"MonsterSummonAndKiFramework","1.7","Defs","LowFlightJobs.xml")).Root.Element("JobDef");
         Check(V(job,"driverClass") == "MSKF.LowFlightJob" && V(job,"tryStartFlying") == "true" &&

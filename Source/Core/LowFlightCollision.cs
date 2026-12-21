@@ -12,6 +12,7 @@ namespace MSKF
     internal static class LowFlightCollision
     {
         private static readonly Dictionary<ThingDef, int> flightRadii = new Dictionary<ThingDef, int>();
+        private static readonly Dictionary<ThingDef, CreatureProfileDef> landingProfiles = new Dictionary<ThingDef, CreatureProfileDef>();
         private static readonly Dictionary<ThingDef, int> physicalRadii = new Dictionary<ThingDef, int>();
         internal static bool IsReady { get; private set; }
 
@@ -30,7 +31,11 @@ namespace MSKF
                 if (profile.ConfigErrors().Any()) continue;
                 int ground = FootprintCollision.RadiusFor(profile);
                 if (ground > 0) physicalRadii[group.Key] = ground;
-                if (ValidProfile(profile)) flightRadii[group.Key] = profile.collisionWidth / 2;
+                if (ValidProfile(profile))
+                {
+                    flightRadii[group.Key] = profile.collisionWidth / 2;
+                    if (LandingObstacles.Configured(profile)) landingProfiles[group.Key] = profile;
+                }
             }
             if (flightRadii.Count == 0) return;
             try
@@ -57,18 +62,55 @@ namespace MSKF
         private static bool ValidMapPawn(Pawn other, Pawn actor, Map map) =>
             other != actor && other.Spawned && !other.Dead && other.Map == map;
 
-        // Explicit landing (also used for takeoff and safe spawn): no buildings, water,
-        // standing/downed pawns, overlapping large bodies or another flight's reserved destination.
+        // A pure whole-footprint plan. Spawning and unconfigured profiles keep the old
+        // strict rule; takeoff and path previews never apply damage.
         internal static bool LandingClear(Map map, IntVec3 center, int radius, Pawn actor)
+            => TryPlanLanding(map, center, radius, actor, true, out _);
+
+        internal static bool TakeoffClear(Map map, IntVec3 center, int radius, Pawn actor)
+            => TryPlanLanding(map, center, radius, actor, false, out _);
+
+        private static bool TryPlanLanding(Map map, IntVec3 center, int radius, Pawn actor,
+            bool touchdown, out HashSet<Thing> crush)
         {
+            crush = new HashSet<Thing>();
             if (map == null || !FlightGeometry.Fits(map.Size.x, map.Size.z, center.x, center.z, radius)) return false;
+            CreatureProfileDef profile = null;
+            if (actor != null) landingProfiles.TryGetValue(actor.def, out profile);
+
             for (int z = center.z - radius; z <= center.z + radius; z++)
                 for (int x = center.x - radius; x <= center.x + radius; x++)
                 {
                     var c = new IntVec3(x, 0, z);
-                    if (!c.Standable(map) || c.GetTerrain(map)?.passability == Traversability.Impassable ||
-                        c.GetThingList(map).Any(t => (t is Pawn && t != actor) || t.def.category == ThingCategory.Building))
+                    if (profile == null)
+                    {
+                        if (!c.Standable(map) || c.GetTerrain(map)?.passability == Traversability.Impassable ||
+                            c.GetThingList(map).Any(t => (t is Pawn && t != actor) || t.def.category == ThingCategory.Building))
+                            return false;
+                        continue;
+                    }
+                    // Deep water and every other non-standable terrain remain hard blockers.
+                    // Native flight passability also blocks high/impassable obstacles.
+                    if (c.GetTerrain(map)?.passability != Traversability.Standable || !AirCellClear(map, c, true))
                         return false;
+                    bool atCenter = c == center;
+                    bool clearsNonStandableCenter = false;
+                    foreach (var thing in c.GetThingList(map))
+                    {
+                        if (thing == actor) continue;
+                        if (thing is Pawn) return false;
+                        var decision = LandingObstacles.Decide(thing, profile, atCenter, touchdown);
+                        if (decision == LandingObstacleDecision.Block) return false;
+                        if (decision == LandingObstacleDecision.Crush)
+                        {
+                            crush.Add(thing); // Multi-cell tables count exactly once.
+                            if (atCenter && thing.def.passability != Traversability.Standable)
+                                clearsNonStandableCenter = true;
+                        }
+                    }
+                    // Outer cells may contain approved low things. The actual vanilla
+                    // pawn cell must be standable after the planned removals.
+                    if (atCenter && !c.Standable(map) && !clearsNonStandableCenter) return false;
                 }
             foreach (var other in map.mapPawns.AllPawnsSpawned)
             {
@@ -85,6 +127,42 @@ namespace MSKF
                 }
             }
             return true;
+        }
+
+        // Only a requested touchdown at the pawn's actual cell may commit the
+        // plan. Each approved object follows its native kill path (trees leave
+        // native stumps); no damage effect is applied on previews or transit.
+        internal static bool TryCommitLanding(Pawn actor)
+        {
+            if (!InFlight(actor) || actor.Downed || actor.Dead || !actor.Spawned) return false;
+            var map = actor.Map;
+            var center = actor.Position;
+            int radius = Radius(actor.def);
+            // One bounded loop also handles the native stump spawned after a
+            // center tree is broken. Debris/obstacles elsewhere are re-evaluated.
+            const int MaxImpactObjects = 256;
+            for (int i = 0; i <= MaxImpactObjects; i++)
+            {
+                if (!InFlight(actor) || actor.Downed || actor.Dead || actor.Map != map || actor.Position != center ||
+                    !TryPlanLanding(map, center, radius, actor, true, out var crush)) return false;
+                if (crush.Count == 0) return center.Standable(map);
+                if (i == MaxImpactObjects || !landingProfiles.ContainsKey(actor.def)) return false;
+                var thing = crush.OrderBy(t => t.thingIDNumber).First();
+                if (thing.Destroyed || !thing.Spawned || thing.Map != map) return false;
+                try
+                {
+                    var impact = new DamageInfo(DamageDefOf.Crush, thing.HitPoints + 1, 0f, -1f, actor);
+                    thing.Kill(impact);
+                    if (thing.Spawned && !thing.Destroyed) return false;
+                    Log.Message("[MSKF] Landing crushed " + thing.def.defName + " for " + actor.ThingID);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("[MSKF] Native landing destruction failed: " + ex);
+                    return false;
+                }
+            }
+            return false;
         }
 
         // Native Flying grid describes what can be overflown, but doors require an explicit

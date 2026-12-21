@@ -85,13 +85,13 @@ namespace MSKF
             { Reject("Select a standing registered low-flight test creature."); return; }
             if (actor.flight.Flying || !actor.flight.CanFlyNow)
             { Reject("Wait until the current flight and cooldown have finished."); return; }
-            if (!LandingCell(actor.Position, map, actor))
-            { Reject("The entire takeoff footprint must be clear."); return; }
+            if (!LowFlightCollision.TakeoffClear(map, actor.Position, Radius(actor), actor))
+            { Reject("The takeoff footprint must be safe and the center standable."); return; }
             var destination = UI.MouseCell();
             if (destination == actor.Position || !LandingCell(destination, map, actor) ||
                 Math.Abs(destination.x - actor.Position.x) > MaxOrderDistance ||
                 Math.Abs(destination.z - actor.Position.z) > MaxOrderDistance)
-            { Reject("Choose a different completely clear landing footprint within 20 cells."); return; }
+            { Reject("Choose a permitted landing footprint within 20 cells."); return; }
             var def = DefDatabase<JobDef>.GetNamedSilentFail(JobName);
             if (def == null) { Reject("Flight job definition missing."); return; }
             try
@@ -112,7 +112,7 @@ namespace MSKF
             var actor = Find.Selector.SingleSelectedThing as Pawn;
             if (!Eligible(actor) || actor.CurJob?.def.defName != JobName || !actor.flight.Flying)
             { Reject("Select the test creature during its flight job."); return; }
-            if (!LandingCell(actor.Position, actor.Map, actor))
+            if (!LowFlightCollision.TryCommitLanding(actor))
             { Reject("Current footprint is not safe for landing; let the flight finish."); return; }
             actor.flight.ForceLand();
             actor.jobs.EndCurrentJob(JobCondition.InterruptForced);
@@ -120,7 +120,7 @@ namespace MSKF
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return Eligible(pawn) && !job.targetA.HasThing && LandingCell(pawn.Position, pawn.Map, pawn) &&
+            return Eligible(pawn) && !job.targetA.HasThing && LowFlightCollision.TakeoffClear(pawn.Map, pawn.Position, Radius(pawn), pawn) &&
                 LandingCell(job.targetA.Cell, pawn.Map, pawn) &&
                 base.TryMakePreToilReservations(errorOnFailed);
         }
@@ -133,16 +133,6 @@ namespace MSKF
             AddEndCondition(() => CurToilIndex <= 0 ||
                 (Eligible(pawn) && job.flying && pawn.flight.Flying)
                 ? JobCondition.Ongoing : JobCondition.Incompletable);
-            AddFinishAction(condition =>
-            {
-                if (condition != JobCondition.Succeeded || !Eligible(pawn)) return;
-                if (pawn.Position == job.targetA.Cell && LandingCell(pawn.Position, pawn.Map, pawn))
-                {
-                    pawn.flight.ForceLand();
-                    Log.Message("[MSKF] Low-flight job arrived; native landing requested for " + pawn.ThingID);
-                }
-                else Log.Warning("[MSKF] Low-flight destination changed. Native interruption/landing rules apply; emergency recovery is not implemented.");
-            });
             var awaitNativeFlight = ToilMaker.MakeToil("MSKF await native flight notification");
             awaitNativeFlight.defaultCompleteMode = ToilCompleteMode.Never;
             awaitNativeFlight.initAction = () => pawn.pather.StopDead();
@@ -154,6 +144,21 @@ namespace MSKF
             };
             yield return awaitNativeFlight;
             foreach (var toil in base.MakeNewToils()) yield return toil;
+            // Commit while this flight job is still current, not in native cleanup.
+            var touchdown = ToilMaker.MakeToil("MSKF checked native touchdown");
+            touchdown.defaultCompleteMode = ToilCompleteMode.Instant;
+            touchdown.initAction = () =>
+            {
+                if (pawn.Position != job.targetA.Cell || !LowFlightCollision.TryCommitLanding(pawn))
+                {
+                    Log.Warning("[MSKF] Low-flight touchdown rejected. Native interruption/landing rules apply; emergency recovery is not implemented.");
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
+                pawn.flight.ForceLand();
+                Log.Message("[MSKF] Low-flight job arrived; native landing requested for " + pawn.ThingID);
+            };
+            yield return touchdown;
         }
     }
 }

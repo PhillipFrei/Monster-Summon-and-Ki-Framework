@@ -50,3 +50,8 @@ Separate 1x1 rune drone, native flight tracker and native Goto driver/path grid.
 ## Alpha.15.2 — size-aware low-flight clearance
 
 Five separate 1x1, 3x3, 5x5, 7x7, 9x9 flight test profiles. Native Flying PathGrid plus the existing request-local clearance customizer and shared centered-square geometry; live validation at each step and conservative full-footprint takeoff/landing checks. Ground pawns are not obstacles in the flight layer; other flyers and high obstacles are. The four original ground golems remain ground-only. No new hitboxes, emergency recovery or autonomous flight AI. See Documentation/TEST-0.0.1-alpha.15.2.md.
+
+
+## Alpha.15.2a — realistic landing surfaces
+
+The four large flight drones opt into configurable crush capacity and explicit low furniture. Grass and ordinary plants remain; approved trees and small fences are destroyed by native crush-attributed kill only at a checked touchdown request. Low furniture under the outer body is preserved; only nonstandable center furniture may be crushed within capacity. Walls, raised/roof-supporting or unknown buildings, doors, impassable terrain, other pawns and super trees remain hard blockers. Native center stumps are cleared if necessary; outer stumps remain. 1x1 and the original ground golems remain unchanged. No new hit zones, destructive walking, or emergency recovery yet. See Documentation/TEST-0.0.1-alpha.15.2a.md.

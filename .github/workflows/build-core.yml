@@ -57,6 +57,12 @@ jobs:
             if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.race -eq $id -and $_.allowLowFlight -eq 'true' -and $_.experimentalLowFlightCollision -eq 'true' -and [int]$_.collisionWidth -eq $n -and [int]$_.collisionLength -eq $n }).Count -ne 1) { throw "Incorrect scoped flight profile $id" }
           }
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.experimentalLowFlightCollision -eq 'true' }).Count -ne 5) { throw 'Expected five flight collision profiles' }
+          $capacity = @{3=200;5=300;7=450;9=600}
+          foreach ($n in @(3,5,7,9)) {
+            $id = "MSKF_TestLowFlight$n"
+            if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.race -eq $id -and [int]$_.landingCrushMaxHitPoints -eq $capacity[$n] -and $_.landingCrushTrees -eq 'true' -and $_.landingCrushFences -eq 'true' -and $_.landingCrushLowBuildings -eq 'true' }).Count -ne 1) { throw "Incorrect landing obstacle policy $id" }
+          }
+          if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.landingCrushMaxHitPoints }).Count -ne 4) { throw 'Expected four large configured landing obstacle profiles' }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
           if ($golem.Defs.PawnKindDef.defName -ne 'MSKF_TestGolem') { throw 'Missing test golem' }
           [xml]$body = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/GolemBody.xml' -Raw
@@ -94,9 +100,9 @@ jobs:
             if (-not (Test-Path (Join-Path $mirrorRoot "Golem_$dir.png"))) { throw "Missing native mirror $dir" }
           }
           if (Test-Path (Join-Path $mirrorRoot 'Golem_west.png')) { throw 'Native mirror trial must leave west absent' }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.15.2.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.15.2a.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.15.2
-          path: dist/MSKF_0.0.1-alpha.15.2.zip
+          name: MSKF-0.0.1-alpha.15.2a
+          path: dist/MSKF_0.0.1-alpha.15.2a.zip
           if-no-files-found: error
