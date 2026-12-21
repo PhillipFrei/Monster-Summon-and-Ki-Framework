@@ -220,11 +220,12 @@ namespace MSKF
             var map = actor.Map;
             var from = actor.Position;
             if (!IsReady || map == null || !InFlight(actor)) return false;
+            if (actor.jobs?.curDriver is LowFlightJob driver && !driver.PermitsFlightStep(next)) return false;
             if (next == from) return true;
             if (!FlightGeometry.CanStep(from.x, from.z, next.x, next.z,
                 (x,z) => AirPlacement(map, actor, new IntVec3(x, 0, z)))) return false;
             // Last step requires full live landing clearance. Do not silently finish on a
-            // now-occupied destination. Native interruption/expiry is not emergency recovery.
+            // now-occupied destination. A denied step is reported back to the emergency-aware flight driver.
             return !(actor.jobs?.curDriver is LowFlightJob) || next != actor.CurJob.targetA.Cell ||
                 LandingClear(map, next, Radius(actor.def), actor);
         }

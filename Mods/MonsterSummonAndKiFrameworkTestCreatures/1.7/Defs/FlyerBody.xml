@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <BodyDef>
+    <defName>MSKF_FlyerBody</defName>
+    <label>rune flyer body</label>
+    <corePart>
+      <def>MSKF_GolemTorso</def>
+      <height>Middle</height>
+      <depth>Outside</depth>
+      <parts>
+        <li>
+          <def>MSKF_GolemHead</def>
+          <height>Top</height>
+          <coverage>0.096</coverage>
+          <groups>
+            <li>HeadAttackTool</li>
+          </groups>
+          <parts>
+            <li>
+              <def>MSKF_GolemSightRune</def>
+              <customLabel>left sight rune</customLabel>
+              <coverage>0.16</coverage>
+            </li>
+            <li>
+              <def>MSKF_GolemSightRune</def>
+              <customLabel>right sight rune</customLabel>
+              <coverage>0.16</coverage>
+            </li>
+            <li>
+              <def>MSKF_GolemHearingRune</def>
+              <customLabel>left hearing rune</customLabel>
+              <coverage>0.1</coverage>
+            </li>
+            <li>
+              <def>MSKF_GolemHearingRune</def>
+              <customLabel>right hearing rune</customLabel>
+              <coverage>0.1</coverage>
+            </li>
+          </parts>
+        </li>
+        <li>
+          <def>MSKF_GolemLeftArm</def>
+          <height>Middle</height>
+          <coverage>0.112</coverage>
+          <parts>
+            <li>
+              <def>MSKF_GolemFist</def>
+              <customLabel>left stone fist</customLabel>
+              <coverage>0.25</coverage>
+              <parts>
+                <li>
+                  <def>MSKF_GolemGrip</def>
+                  <customLabel>left grip joint</customLabel>
+                  <coverage>0.3</coverage>
+                </li>
+              </parts>
+            </li>
+          </parts>
+        </li>
+        <li>
+          <def>MSKF_GolemRightArm</def>
+          <height>Middle</height>
+          <coverage>0.112</coverage>
+          <parts>
+            <li>
+              <def>MSKF_GolemFist</def>
+              <customLabel>right stone fist</customLabel>
+              <coverage>0.25</coverage>
+              <parts>
+                <li>
+                  <def>MSKF_GolemGrip</def>
+                  <customLabel>right grip joint</customLabel>
+                  <coverage>0.3</coverage>
+                </li>
+              </parts>
+            </li>
+          </parts>
+        </li>
+        <li>
+          <def>MSKF_GolemLeftLeg</def>
+          <height>Bottom</height>
+          <coverage>0.128</coverage>
+          <parts>
+            <li>
+              <def>MSKF_GolemFoot</def>
+              <customLabel>left stone foot</customLabel>
+              <coverage>0.25</coverage>
+            </li>
+          </parts>
+        </li>
+        <li>
+          <def>MSKF_GolemRightLeg</def>
+          <height>Bottom</height>
+          <coverage>0.128</coverage>
+          <parts>
+            <li>
+              <def>MSKF_GolemFoot</def>
+              <customLabel>right stone foot</customLabel>
+              <coverage>0.25</coverage>
+            </li>
+          </parts>
+        </li>
+        <li>
+          <def>MSKF_GolemRuneCore</def>
+          <depth>Inside</depth>
+          <coverage>0.064</coverage>
+        </li>
+        <li>
+          <def>MSKF_GolemPowerRune</def>
+          <depth>Inside</depth>
+          <coverage>0.048</coverage>
+        </li>
+        <li>
+          <def>MSKF_GolemFlowRune</def>
+          <customLabel>left energy flow rune</customLabel>
+          <depth>Inside</depth>
+          <coverage>0.032</coverage>
+        </li>
+        <li>
+          <def>MSKF_GolemFlowRune</def>
+          <customLabel>right energy flow rune</customLabel>
+          <depth>Inside</depth>
+          <coverage>0.032</coverage>
+        </li>
+        <li>
+          <def>MSKF_FlyerLeftWing</def>
+          <height>Top</height>
+          <coverage>0.1</coverage>
+        </li>
+        <li>
+          <def>MSKF_FlyerRightWing</def>
+          <height>Top</height>
+          <coverage>0.1</coverage>
+        </li>
+      </parts>
+    </corePart>
+  </BodyDef>
+</Defs>

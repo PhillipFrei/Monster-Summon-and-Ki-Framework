@@ -48,7 +48,7 @@ internal static class PartAbilityTests
         var profiles=XDocument.Load(Path.Combine(root,"CreatureProfiles.xml")).Root.Elements("MSKF.CreatureProfileDef").ToArray();
         var golems=profiles.Where(p=>(string)p.Element("expectedBody")=="MSKF_GolemBody").ToArray();
         Check(golems.Length==4);
-        Check(profiles.Except(golems).All(p=>p.Element("partAbilityRules")==null));
+        Check(profiles.Except(golems).Where(p=>(string)p.Element("expectedBody")!="MSKF_FlyerBody").All(p=>p.Element("partAbilityRules")==null));
         foreach(var golem in golems)
         {
         var rules=golem.Element("partAbilityRules").Elements("li").ToDictionary(r=>(string)r.Element("id"),StringComparer.Ordinal);

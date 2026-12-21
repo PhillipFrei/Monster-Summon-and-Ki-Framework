@@ -10,7 +10,7 @@
       <FlightCooldown>3</FlightCooldown>
     </statBases>
     <race>
-      <body>MSKF_GolemBody</body>
+      <body>MSKF_FlyerBody</body>
       <baseBodySize>0.6</baseBodySize>
       <baseHealthScale>0.6</baseHealthScale>
       <flightStartChanceOnJobStart>0</flightStartChanceOnJobStart>
@@ -53,7 +53,7 @@
       <FlightCooldown>3</FlightCooldown>
     </statBases>
     <race>
-      <body>MSKF_GolemBody</body>
+      <body>MSKF_FlyerBody</body>
       <baseBodySize>2</baseBodySize>
       <baseHealthScale>2</baseHealthScale>
       <flightStartChanceOnJobStart>0</flightStartChanceOnJobStart>
@@ -96,7 +96,7 @@
       <FlightCooldown>3</FlightCooldown>
     </statBases>
     <race>
-      <body>MSKF_GolemBody</body>
+      <body>MSKF_FlyerBody</body>
       <baseBodySize>2</baseBodySize>
       <baseHealthScale>2</baseHealthScale>
       <flightStartChanceOnJobStart>0</flightStartChanceOnJobStart>
@@ -139,7 +139,7 @@
       <FlightCooldown>3</FlightCooldown>
     </statBases>
     <race>
-      <body>MSKF_GolemBody</body>
+      <body>MSKF_FlyerBody</body>
       <baseBodySize>2</baseBodySize>
       <baseHealthScale>2</baseHealthScale>
       <flightStartChanceOnJobStart>0</flightStartChanceOnJobStart>
@@ -182,7 +182,7 @@
       <FlightCooldown>3</FlightCooldown>
     </statBases>
     <race>
-      <body>MSKF_GolemBody</body>
+      <body>MSKF_FlyerBody</body>
       <baseBodySize>2</baseBodySize>
       <baseHealthScale>2</baseHealthScale>
       <flightStartChanceOnJobStart>0</flightStartChanceOnJobStart>

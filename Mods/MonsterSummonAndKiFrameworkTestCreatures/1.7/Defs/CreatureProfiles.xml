@@ -358,6 +358,19 @@
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
     <label>low-flight test drone profile</label>
     <race>MSKF_TestLowFlight</race>
+    <expectedBody>MSKF_FlyerBody</expectedBody>
+    <emergencyCrashDamage>8</emergencyCrashDamage>
+    <partAbilityRules>
+      <li><id>lowFlight</id><groups>
+        <li><minimumAvailable>2</minimumAvailable><parts>
+          <li><bodyPart>MSKF_FlyerLeftWing</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_FlyerRightWing</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+    </partAbilityRules>
     <drawWidth>1</drawWidth><drawHeight>1</drawHeight>
     <collisionWidth>1</collisionWidth><collisionLength>1</collisionLength>
     <independentPlayerControl>true</independentPlayerControl>
@@ -368,6 +381,19 @@
     <defName>MSKF_TestLowFlight3Profile</defName>
     <label>low-flight test drone 3x3 profile</label>
     <race>MSKF_TestLowFlight3</race>
+    <expectedBody>MSKF_FlyerBody</expectedBody>
+    <emergencyCrashDamage>12</emergencyCrashDamage>
+    <partAbilityRules>
+      <li><id>lowFlight</id><groups>
+        <li><minimumAvailable>2</minimumAvailable><parts>
+          <li><bodyPart>MSKF_FlyerLeftWing</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_FlyerRightWing</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+    </partAbilityRules>
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>3</collisionLength>
     <independentPlayerControl>true</independentPlayerControl>
@@ -385,6 +411,19 @@
     <defName>MSKF_TestLowFlight5Profile</defName>
     <label>low-flight test drone 5x5 profile</label>
     <race>MSKF_TestLowFlight5</race>
+    <expectedBody>MSKF_FlyerBody</expectedBody>
+    <emergencyCrashDamage>16</emergencyCrashDamage>
+    <partAbilityRules>
+      <li><id>lowFlight</id><groups>
+        <li><minimumAvailable>2</minimumAvailable><parts>
+          <li><bodyPart>MSKF_FlyerLeftWing</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_FlyerRightWing</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+    </partAbilityRules>
     <drawWidth>5</drawWidth><drawHeight>5</drawHeight>
     <collisionWidth>5</collisionWidth><collisionLength>5</collisionLength>
     <independentPlayerControl>true</independentPlayerControl>
@@ -402,6 +441,19 @@
     <defName>MSKF_TestLowFlight7Profile</defName>
     <label>low-flight test drone 7x7 profile</label>
     <race>MSKF_TestLowFlight7</race>
+    <expectedBody>MSKF_FlyerBody</expectedBody>
+    <emergencyCrashDamage>20</emergencyCrashDamage>
+    <partAbilityRules>
+      <li><id>lowFlight</id><groups>
+        <li><minimumAvailable>2</minimumAvailable><parts>
+          <li><bodyPart>MSKF_FlyerLeftWing</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_FlyerRightWing</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+    </partAbilityRules>
     <drawWidth>7</drawWidth><drawHeight>7</drawHeight>
     <collisionWidth>7</collisionWidth><collisionLength>7</collisionLength>
     <independentPlayerControl>true</independentPlayerControl>
@@ -419,6 +471,19 @@
     <defName>MSKF_TestLowFlight9Profile</defName>
     <label>low-flight test drone 9x9 profile</label>
     <race>MSKF_TestLowFlight9</race>
+    <expectedBody>MSKF_FlyerBody</expectedBody>
+    <emergencyCrashDamage>24</emergencyCrashDamage>
+    <partAbilityRules>
+      <li><id>lowFlight</id><groups>
+        <li><minimumAvailable>2</minimumAvailable><parts>
+          <li><bodyPart>MSKF_FlyerLeftWing</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+          <li><bodyPart>MSKF_FlyerRightWing</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+        <li><minimumAvailable>1</minimumAvailable><parts>
+          <li><bodyPart>MSKF_GolemRuneCore</bodyPart><minimumHealthFraction>0.25</minimumHealthFraction></li>
+        </parts></li>
+      </groups></li>
+    </partAbilityRules>
     <drawWidth>9</drawWidth><drawHeight>9</drawHeight>
     <collisionWidth>9</collisionWidth><collisionLength>9</collisionLength>
     <independentPlayerControl>true</independentPlayerControl>

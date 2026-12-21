@@ -55,3 +55,8 @@ Five separate 1x1, 3x3, 5x5, 7x7, 9x9 flight test profiles. Native Flying PathGr
 ## Alpha.15.2a — realistic landing surfaces
 
 The four large flight drones opt into configurable crush capacity and explicit low furniture. Grass and ordinary plants remain; approved trees and small fences are destroyed by native crush-attributed kill only at a checked touchdown request. Low furniture under the outer body is preserved; only nonstandable center furniture may be crushed within capacity. Walls, raised/roof-supporting or unknown buildings, doors, impassable terrain, other pawns and super trees remain hard blockers. Native center stumps are cleared if necessary; outer stumps remain. 1x1 and the original ground golems remain unchanged. No new hit zones, destructive walking, or emergency recovery yet. See Documentation/TEST-0.0.1-alpha.15.2a.md.
+
+
+## Alpha.15.3 — native wing health and emergency landing
+
+Separate native test-flyer body, two distinct wings and a rune core; both wings and core must retain at least 25% health for normal flight. Native CanFlyNow is narrowed for explicit flight rules, and the controlled flight job checks live part health. The same native pather/flight tracker handles new destinations; bounded emergency glide (6-cell square radius, up to 180 ticks and six attempts), then a native forced descent with provisional self-only crush damage if no valid landing can be reached. No new hitboxes or native flight-clock mutation. Original ground golem body and artwork unchanged. External native interruptions/downing still use native forced-landing fallback. New body/job layout: use newly spawned flyers in disposable saves. See Documentation/TEST-0.0.1-alpha.15.3.md.

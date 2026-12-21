@@ -17,6 +17,16 @@ internal static class LowFlightTests
         var flyers = profiles.Where(p => p.Element("race") != null && V(p,"allowLowFlight") == "true").ToArray();
         Check(flyers.Length == 5, "five bound flying profiles");
         var defs = XDocument.Load(Path.Combine(root,"TestLowFlight.xml")).Root;
+        var body = XDocument.Load(Path.Combine(root,"FlyerBody.xml")).Root.Element("BodyDef");
+        var wings = XDocument.Load(Path.Combine(root,"FlyerBodyParts.xml")).Root.Elements("BodyPartDef").ToArray();
+        Check(V(body,"defName")=="MSKF_FlyerBody" && wings.Length==2,"separate native wing body");
+        var torsoParts = body.Element("corePart").Element("parts").Elements("li").ToArray();
+        Check(torsoParts.Sum(p => (double)p.Element("coverage")) <= 1.0,
+            "native torso coverage including wings");
+        Check(wings.Select(p => V(p,"defName")).OrderBy(n=>n).SequenceEqual(
+            new[]{"MSKF_FlyerLeftWing","MSKF_FlyerRightWing"}) &&
+            wings.All(p => V(p,"hitPoints")=="30" && torsoParts.Count(t=>V(t,"def")==V(p,"defName"))==1),
+            "two distinct native wings");
         foreach (int size in new[]{1,3,5,7,9})
         {
             string id = "MSKF_TestLowFlight" + (size == 1 ? "" : size.ToString());
@@ -33,6 +43,20 @@ internal static class LowFlightTests
             Check(V(kind,"race") == V(race,"defName") && V(kind,"canMeleeAttack") == "false", "separate non-melee prototype " + id);
             Check(V(race.Element("statBases"),"MaxFlightTime") == "30" && V(race.Element("statBases"),"FlightCooldown") == "3", "native flight limits " + id);
             Check(V(race.Element("race"),"flightStartChanceOnJobStart") == "0", "no random job takeoff " + id);
+            Check(V(profile,"expectedBody")=="MSKF_FlyerBody" && V(race.Element("race"),"body")=="MSKF_FlyerBody",
+                "wing body contract " + id);
+            var rule=profile.Element("partAbilityRules").Elements("li").Single();
+            Check(V(rule,"id")=="lowFlight","flight ability contract " + id);
+            var groups=rule.Element("groups").Elements("li").ToArray();
+            Check(groups.Length==2 && V(groups[0],"minimumAvailable")=="2" &&
+                groups[0].Element("parts").Elements("li").Select(e=>V(e,"bodyPart")).OrderBy(n=>n)
+                    .SequenceEqual(new[]{"MSKF_FlyerLeftWing","MSKF_FlyerRightWing"}) &&
+                V(groups[1],"minimumAvailable")=="1" &&
+                V(groups[1].Element("parts").Element("li"),"bodyPart")=="MSKF_GolemRuneCore" &&
+                groups.SelectMany(g=>g.Element("parts").Elements("li")).All(e=>V(e,"minimumHealthFraction")=="0.25"),
+                "both wings and core at 25 percent " + id);
+            Check((int)profile.Element("emergencyCrashDamage") == (size==1?8:6+size*2), "provisional crash damage " + id);
+
             if (size == 1) Check(profile.Element("landingCrushMaxHitPoints") == null &&
                 profile.Element("landingLowBuildings") == null, "small flyer unchanged");
             else
@@ -81,6 +105,14 @@ internal static class LowFlightTests
         Check(D(LandingObstacleKind.Tree,touchdown:false)==LandingObstacleDecision.Block,"center takeoff not crushed");
         Check(D(LandingObstacleKind.Tree,center:false,touchdown:false)==LandingObstacleDecision.Preserve,"outer takeoff not crushed");
         Check(D(LandingObstacleKind.Ordinary,standable:true)==LandingObstacleDecision.Preserve,"ordinary plant retained");
+        Check(EmergencyLandingMath.GlideTicks==180 && EmergencyLandingMath.MaxAttempts==6,"bounded glide");
+        var candidates=EmergencyLandingMath.Candidates(10,10,10,10).ToArray();
+        Check(candidates.Length==168 && candidates.Distinct().Count()==168 &&
+            candidates.All(c=>EmergencyLandingMath.Within(c.x,c.z,10,10)),"bounded unique destinations");
+        Check(candidates[0]==(10,9) && candidates.Take(4).All(c=>
+            Math.Abs(c.x-10)+Math.Abs(c.z-10)==1),"nearest deterministic candidates first");
+        Check(EmergencyLandingMath.Candidates(16,16,10,10).All(c=>c.x<=16&&c.z<=16),"no expansion beyond original glide envelope");
+        Check(PartAbilityMath.Usable(7.5,30,.25) && !PartAbilityMath.Usable(7.49,30,.25),"wing loss threshold");
         var mods = Path.GetFullPath(Path.Combine(root,"..","..",".."));
         var job = XDocument.Load(Path.Combine(mods,"MonsterSummonAndKiFramework","1.7","Defs","LowFlightJobs.xml")).Root.Element("JobDef");
         Check(V(job,"driverClass") == "MSKF.LowFlightJob" && V(job,"tryStartFlying") == "true" &&

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_FlyerLeftWing</defName><label>left rune wing</label><hitPoints>30</hitPoints>
+  </BodyPartDef>
+  <BodyPartDef ParentName="MSKF_StonePartBase">
+    <defName>MSKF_FlyerRightWing</defName><label>right rune wing</label><hitPoints>30</hitPoints>
+  </BodyPartDef>
+</Defs>

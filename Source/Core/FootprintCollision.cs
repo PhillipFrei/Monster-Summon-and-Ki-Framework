@@ -134,6 +134,14 @@ namespace MSKF
         private static bool BeforeEnter(Pawn_PathFollower __instance, Pawn ___pawn, IntVec3 ___nextCell)
         {
             if (___pawn == null || !___pawn.Spawned || ___pawn.Dead || ___pawn.Downed) return true;
+            // A controlled flight job may not silently turn into ground walking
+            // if the native tracker has already finished landing.
+            if (___pawn.jobs?.curDriver is LowFlightJob stoppedFlight && !LowFlightCollision.InFlight(___pawn))
+            {
+                __instance.StopDead();
+                stoppedFlight.Notify_PatherFailed();
+                return false;
+            }
             // Only explicitly registered flight-capable pawns use this policy.
             if (LowFlightCollision.InFlight(___pawn))
             {

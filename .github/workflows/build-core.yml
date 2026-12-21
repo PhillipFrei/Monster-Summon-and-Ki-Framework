@@ -63,6 +63,12 @@ jobs:
             if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.race -eq $id -and [int]$_.landingCrushMaxHitPoints -eq $capacity[$n] -and $_.landingCrushTrees -eq 'true' -and $_.landingCrushFences -eq 'true' -and $_.landingCrushLowBuildings -eq 'true' }).Count -ne 1) { throw "Incorrect landing obstacle policy $id" }
           }
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.landingCrushMaxHitPoints }).Count -ne 4) { throw 'Expected four large configured landing obstacle profiles' }
+          [xml]$flyerBody = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/FlyerBody.xml' -Raw
+          [xml]$wingParts = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/FlyerBodyParts.xml' -Raw
+          if ($flyerBody.Defs.BodyDef.defName -ne 'MSKF_FlyerBody') { throw 'Missing native flyer body' }
+          if (@($wingParts.Defs.BodyPartDef | Where-Object { $_.defName -in @('MSKF_FlyerLeftWing','MSKF_FlyerRightWing') }).Count -ne 2) { throw 'Missing native wing defs' }
+          if (@($flight.Defs.ThingDef | Where-Object { $_.race.body -eq 'MSKF_FlyerBody' }).Count -ne 5) { throw 'Expected five native flyer bodies' }
+          if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.expectedBody -eq 'MSKF_FlyerBody' -and $_.partAbilityRules.li.id -eq 'lowFlight' -and [float]$_.emergencyCrashDamage -gt 0 }).Count -ne 5) { throw 'Expected five flight anatomy profiles' }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
           if ($golem.Defs.PawnKindDef.defName -ne 'MSKF_TestGolem') { throw 'Missing test golem' }
           [xml]$body = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/GolemBody.xml' -Raw
@@ -100,9 +106,9 @@ jobs:
             if (-not (Test-Path (Join-Path $mirrorRoot "Golem_$dir.png"))) { throw "Missing native mirror $dir" }
           }
           if (Test-Path (Join-Path $mirrorRoot 'Golem_west.png')) { throw 'Native mirror trial must leave west absent' }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.15.2a.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.15.3.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.15.2a
-          path: dist/MSKF_0.0.1-alpha.15.2a.zip
+          name: MSKF-0.0.1-alpha.15.3
+          path: dist/MSKF_0.0.1-alpha.15.3.zip
           if-no-files-found: error
