@@ -151,3 +151,7 @@ ProtectionTests.Run(args.Length > 0 ? args[0] :
 // Deferred integrated Alpha.14.7 aura policy and profile checks.
 SuppressionTests.Run(args.Length > 0 ? args[0] :
     System.IO.Path.Combine("Mods","MonsterSummonAndKiFrameworkTestCreatures","1.7","Defs"));
+
+// Deferred Alpha.15.1 flight configuration checks.
+LowFlightTests.Run(args.Length > 0 ? args[0] :
+    System.IO.Path.Combine("Mods","MonsterSummonAndKiFrameworkTestCreatures","1.7","Defs"));

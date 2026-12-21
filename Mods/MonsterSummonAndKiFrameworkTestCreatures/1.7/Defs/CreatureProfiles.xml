@@ -353,4 +353,14 @@
     <sideDamageMultiplier>1.15</sideDamageMultiplier>
     <rearDamageMultiplier>0.60</rearDamageMultiplier>
   </MSKF.CreatureProfileDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_TestLowFlightProfile</defName>
+    <label>low-flight test drone profile</label>
+    <race>MSKF_TestLowFlight</race>
+    <drawWidth>1</drawWidth><drawHeight>1</drawHeight>
+    <collisionWidth>1</collisionWidth><collisionLength>1</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl>
+    <allowGround>true</allowGround><allowLowFlight>true</allowLowFlight>
+    <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
+  </MSKF.CreatureProfileDef>
 </Defs>

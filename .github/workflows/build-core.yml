@@ -26,7 +26,7 @@ jobs:
         run: dotnet restore Source/Core/MSKF.Core.csproj
       - name: Build
         run: dotnet build Source/Core/MSKF.Core.csproj --configuration Release --no-restore
-      - name: Deferred geometry, combat, anatomy, ability, protection and suppression tests
+      - name: Deferred geometry, combat, anatomy, ability, protection and suppression and low-flight tests
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_tests }}
         run: dotnet run --project Source/FootprintTests/FootprintTests.csproj --configuration Release
       - name: Package
@@ -44,9 +44,14 @@ jobs:
           [xml]$jobs = Get-Content "$core/1.7/Defs/FootprintJobs.xml" -Raw
           if ($jobs.Defs.JobDef.defName -ne 'MSKF_FootprintMelee' -or $jobs.Defs.JobDef.driverClass -ne 'MSKF.FootprintMeleeJob') { throw 'Incorrect footprint melee job' }
           [xml]$profiles = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/CreatureProfiles.xml' -Raw
-          if ($profiles.Defs.'MSKF.CreatureProfileDef'.Count -ne 6) { throw 'Expected six creature profiles' }
+          if ($profiles.Defs.'MSKF.CreatureProfileDef'.Count -ne 7) { throw 'Expected seven creature profiles' }
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.experimentalProjectileFootprint -eq 'true' }).Count -ne 4) { throw 'Expected four opt-in projectile footprints' }
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.experimentalExplosionFootprint -eq 'true' }).Count -ne 4) { throw 'Expected four opt-in explosion footprints' }
+          [xml]$flightJob = Get-Content "$core/1.7/Defs/LowFlightJobs.xml" -Raw
+          if ($flightJob.Defs.JobDef.defName -ne 'MSKF_LowFlightGoto' -or $flightJob.Defs.JobDef.driverClass -ne 'MSKF.LowFlightJob' -or $flightJob.Defs.JobDef.tryStartFlying -ne 'true' -or $flightJob.Defs.JobDef.overrideFlyChance -ne '1') { throw 'Incorrect native low-flight job' }
+          [xml]$flight = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestLowFlight.xml' -Raw
+          if ($flight.Defs.PawnKindDef.race -ne 'MSKF_TestLowFlight' -or $flight.Defs.ThingDef.statBases.MaxFlightTime -ne '30') { throw 'Missing flight prototype' }
+          if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.race -eq 'MSKF_TestLowFlight' -and $_.allowLowFlight -eq 'true' -and $_.collisionWidth -eq '1' -and $_.collisionLength -eq '1' }).Count -ne 1) { throw 'Incorrect scoped flight profile' }
           [xml]$golem = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolem.xml' -Raw
           if ($golem.Defs.PawnKindDef.defName -ne 'MSKF_TestGolem') { throw 'Missing test golem' }
           [xml]$body = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/GolemBody.xml' -Raw
@@ -84,9 +89,9 @@ jobs:
             if (-not (Test-Path (Join-Path $mirrorRoot "Golem_$dir.png"))) { throw "Missing native mirror $dir" }
           }
           if (Test-Path (Join-Path $mirrorRoot 'Golem_west.png')) { throw 'Native mirror trial must leave west absent' }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.14.8.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.15.1.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.14.8
-          path: dist/MSKF_0.0.1-alpha.14.8.zip
+          name: MSKF-0.0.1-alpha.15.1
+          path: dist/MSKF_0.0.1-alpha.15.1.zip
           if-no-files-found: error

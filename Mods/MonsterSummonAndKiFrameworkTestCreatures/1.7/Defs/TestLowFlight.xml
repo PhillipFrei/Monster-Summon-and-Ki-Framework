@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Provisional 1x1 rune drone; original framework texture and body reused. -->
+  <ThingDef ParentName="BaseMechanoidWalker">
+    <defName>MSKF_TestLowFlight</defName>
+    <label>MSKF low-flight test drone</label>
+    <description>Small experimental rune drone for native low-flight movement. Not a balanced creature or combat prototype.</description>
+    <statBases>
+      <MoveSpeed>4</MoveSpeed>
+      <MaxFlightTime>30</MaxFlightTime>
+      <FlightCooldown>3</FlightCooldown>
+    </statBases>
+    <race>
+      <body>MSKF_GolemBody</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.6</baseHealthScale>
+      <flightStartChanceOnJobStart>0</flightStartChanceOnJobStart>
+    </race>
+  </ThingDef>
+  <PawnKindDef>
+    <defName>MSKF_TestLowFlight</defName>
+    <label>MSKF low-flight test drone</label>
+    <race>MSKF_TestLowFlight</race>
+    <combatPower>10</combatPower>
+    <canMeleeAttack>false</canMeleeAttack>
+    <lifeStages>
+      <li><bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>1</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>1</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated></bodyGraphicData></li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>

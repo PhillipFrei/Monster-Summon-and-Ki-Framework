@@ -1,0 +1,14 @@
+# Alpha.15.1 — deferred native low-flight tests
+
+## Scope and implementation
+
+- Local RimWorld 1.7 Assembly-CSharp reference: RimWorld.Pawn_FlightTracker.CanEverFly/CanFlyNow, Notify_JobStarted, Flying, ForceLand, FlightTick; Verse.AI.JobDriver_Goto; Core Flying PathGridDef and MaxFlightTime/FlightCooldown stats.
+- The scoped JobDef opts into native takeoff and job.flying. The driver waits one driver tick for the native notification (StartJob enters its first toil before Notify_JobStarted), then uses native Goto to avoid any custom pathfinding, teleport, flight-state mutation or global patch.
+- Separate 1x1 mech test drone, original existing rune-guardian art and stone body reused. 30-second nominal flight, 3-second cooldown, 4 movement speed, up to 20 cells per axis per order; draftable through existing independent controls with Biotech. These are provisional parameters.
+- Ground-only golems, aura and hit systems unchanged. Dragon and wolf remain unbound. Native ordinary AI retained; the test creature is not intended for combat. No high flight, jumps, wing anatomy, emergency landing logic, footprint-aware landing, or new flight AI yet.
+- Landing requests require an empty, native standable cell; the native job can be interrupted, terrain and occupation can change, and flight can expire mid-route. Native landing rules still apply. Do not treat this as guaranteed safe landing. Large-footprint interference and safe recovery are later packages.
+- On a fresh disposable map, with Dev Mode enabled: Debug actions > MSKF > Spawn player low-flight test creature (Biotech required for player spawn; otherwise native Spawn pawn with MSKF_TestLowFlight). Select and draft the player prototype. Debug actions > MSKF > Fly selected test creature here; click empty ground within the order bounds. Manual Land selected test creature is only accepted on a safe current cell during the flight job.
+- Deferred tests: watch takeoff, flight movement, arrival, landing and cooldown; ordinary walking before/after; reject water, fence, wall, occupied ground, same cell and out-of-range destinations; test crossing water/fence and native path around walls/closed doors, under a roof and past a pawn; these passability outcomes are to be observed rather than assumed. Test interruption, timer expiry, path failure, save/load while flying and standing, targeting/ordinary damage, and regression of 3x3–9x9 ground golems. Do not fly over deep water in a valuable save; a native forced landing of a downed pawn on unwalkable terrain can be lethal.
+- Cumulative checks remain opt-in in GitHub Actions. Packaging validation is not a runtime test. No gameplay or cumulative tests were run for this increment.
+
+Next: Alpha.15.2 size-aware movement/landing and footprint interaction; Alpha.15.3 damaged flight anatomy and emergency recovery; Alpha.15.4 automatic low-flight decisions and flight combat AI.
