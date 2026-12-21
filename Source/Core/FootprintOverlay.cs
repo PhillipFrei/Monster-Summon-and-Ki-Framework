@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using LudeonTK;
 using UnityEngine;
 using Verse;
@@ -10,6 +11,7 @@ namespace MSKF
     public sealed class FootprintOverlay : MapComponent
     {
         private static bool enabled;
+        private bool playerEnabled;
         private Pawn tracked;
         private Vector3 previous;
         private Vector3 movement;
@@ -24,10 +26,19 @@ namespace MSKF
             Log.Message("[MSKF] Footprint overlay " + (enabled ? "ON" : "OFF") + ". Select a registered pawn.");
         }
 
+        internal static IEnumerable<Gizmo> BuildGizmos(Pawn pawn, CreatureProfileDef profile)
+        {
+            if (pawn.Map == null || FootprintCollision.RadiusFor(profile)==0) yield break;
+            var overlay=pawn.Map.GetComponent<FootprintOverlay>();
+            if (overlay==null) yield break;
+            yield return CreatureGizmos.Toggle("MSKF_Footprint".Translate(),"MSKF_FootprintDesc".Translate(),
+                "UI/Commands/ViewRange",()=>overlay.playerEnabled,()=>overlay.playerEnabled=!overlay.playerEnabled);
+        }
+
         public override void MapComponentUpdate()
         {
             base.MapComponentUpdate();
-            if (!enabled || !Prefs.DevMode || Find.CurrentMap != map)
+            if (Find.CurrentMap != map || (!(enabled && Prefs.DevMode) && !playerEnabled))
             {
                 tracked = null;
                 return;
@@ -38,6 +49,7 @@ namespace MSKF
                 tracked = null;
                 return;
             }
+            if (!(enabled && Prefs.DevMode) && !CreatureGizmos.TryProfile(pawn,out _)) { tracked=null; return; }
             var profile = DefDatabase<CreatureProfileDef>.AllDefsListForReading.FirstOrDefault(p => p.race == pawn.def);
             if (profile == null) { tracked = null; return; }
             var pos = pawn.DrawPos;

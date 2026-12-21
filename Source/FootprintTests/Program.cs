@@ -147,3 +147,7 @@ PartAbilityTests.Run(args.Length > 0 ? args[0] :
 // Deferred Alpha.13 native armor-input policy and profile checks.
 ProtectionTests.Run(args.Length > 0 ? args[0] :
     System.IO.Path.Combine("Mods","MonsterSummonAndKiFrameworkTestCreatures","1.7","Defs"));
+
+// Deferred integrated Alpha.14.7 aura policy and profile checks.
+SuppressionTests.Run(args.Length > 0 ? args[0] :
+    System.IO.Path.Combine("Mods","MonsterSummonAndKiFrameworkTestCreatures","1.7","Defs"));

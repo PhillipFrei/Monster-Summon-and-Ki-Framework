@@ -35,16 +35,16 @@
     <lifeStages>
       <li>
         <bodyGraphicData>
-          <texPath>MSKF/Creatures/Golem/Golem</texPath>
+          <texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
-          <drawSize>5</drawSize>
+          <drawSize>5</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated>
         </bodyGraphicData>
       </li>
       <li MayRequire="Ludeon.RimWorld.Biotech">
         <bodyGraphicData>
-          <texPath>MSKF/Creatures/Golem/Golem</texPath>
+          <texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
-          <drawSize>5</drawSize>
+          <drawSize>5</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated>
         </bodyGraphicData>
       </li>
     </lifeStages>
@@ -84,16 +84,16 @@
     <lifeStages>
       <li>
         <bodyGraphicData>
-          <texPath>MSKF/Creatures/Golem/Golem</texPath>
+          <texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
-          <drawSize>7</drawSize>
+          <drawSize>7</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated>
         </bodyGraphicData>
       </li>
       <li MayRequire="Ludeon.RimWorld.Biotech">
         <bodyGraphicData>
-          <texPath>MSKF/Creatures/Golem/Golem</texPath>
+          <texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
-          <drawSize>7</drawSize>
+          <drawSize>7</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated>
         </bodyGraphicData>
       </li>
     </lifeStages>
@@ -133,16 +133,16 @@
     <lifeStages>
       <li>
         <bodyGraphicData>
-          <texPath>MSKF/Creatures/Golem/Golem</texPath>
+          <texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
-          <drawSize>9</drawSize>
+          <drawSize>9</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated>
         </bodyGraphicData>
       </li>
       <li MayRequire="Ludeon.RimWorld.Biotech">
         <bodyGraphicData>
-          <texPath>MSKF/Creatures/Golem/Golem</texPath>
+          <texPath>MSKF/Creatures/GolemNativeMirror/Golem</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
-          <drawSize>9</drawSize>
+          <drawSize>9</drawSize><allowFlip>true</allowFlip><drawRotated>false</drawRotated>
         </bodyGraphicData>
       </li>
     </lifeStages>

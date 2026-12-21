@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       run_tests:
-        description: Run deferred geometry, combat, explosion and anatomy checks
+        description: Run deferred cumulative checks
         type: boolean
         default: false
 permissions:
@@ -26,7 +26,7 @@ jobs:
         run: dotnet restore Source/Core/MSKF.Core.csproj
       - name: Build
         run: dotnet build Source/Core/MSKF.Core.csproj --configuration Release --no-restore
-      - name: Deferred geometry, combat, anatomy, ability and protection tests
+      - name: Deferred geometry, combat, anatomy, ability, protection and suppression tests
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_tests }}
         run: dotnet run --project Source/FootprintTests/FootprintTests.csproj --configuration Release
       - name: Package
@@ -58,6 +58,13 @@ jobs:
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.partAbilityRules.li.Count -eq 6 }).Count -ne 4) { throw 'Expected four profiles with six ability rules' }
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.hitZones -or $_.requireDistinctBodyPartMappings }).Count -ne 0) { throw 'Legacy spatial hit zones must not be shipped' }
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.damageResistances.li.Count -eq 4 -and $_.partProtectionRules.li.Count -eq 4 }).Count -ne 4) { throw 'Expected four protected native-body profiles' }
+          if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.independentPlayerControl -eq 'true' -and $_.suppressionAura.radius -eq '30' -and $_.suppressionAura.requiredPartAbility -eq 'suppressionAura' }).Count -ne 4) { throw 'Expected four aura-enabled native-body profiles' }
+          [xml]$probes = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/AuraProbes.xml' -Raw
+          if (@($probes.Defs.AbilityDef | Where-Object { $_.defName }).Count -ne 3) { throw 'Expected three native execution probe definitions' }
+          foreach ($language in @('English','German')) {
+            [xml]$keys = Get-Content "$core/1.7/Languages/$language/Keyed/MSKF_Gizmos.xml" -Raw
+            if (-not $keys.LanguageData.MSKF_AuraPsychic -or -not $keys.LanguageData.MSKF_Footprint) { throw "Missing $language gizmo keys" }
+          }
           [xml]$sizes = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolemSizes.xml' -Raw
           foreach ($n in @(5,7,9)) {
             $def = "MSKF_TestGolem$n"
@@ -72,9 +79,14 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes((Resolve-Path $png).Path)
             if ($bytes.Length -lt 33 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') { throw "Invalid PNG: $png" }
           }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.13.zip'
+          $mirrorRoot = 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Textures/MSKF/Creatures/GolemNativeMirror'
+          foreach ($dir in @('north','east','south')) {
+            if (-not (Test-Path (Join-Path $mirrorRoot "Golem_$dir.png"))) { throw "Missing native mirror $dir" }
+          }
+          if (Test-Path (Join-Path $mirrorRoot 'Golem_west.png')) { throw 'Native mirror trial must leave west absent' }
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.14.8.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.13
-          path: dist/MSKF_0.0.1-alpha.13.zip
+          name: MSKF-0.0.1-alpha.14.8
+          path: dist/MSKF_0.0.1-alpha.14.8.zip
           if-no-files-found: error

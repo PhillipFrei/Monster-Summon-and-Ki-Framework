@@ -14,6 +14,7 @@ namespace MSKF
         public float drawHeight = 1f;
         public int collisionWidth = 1;
         public int collisionLength = 1;
+        public bool independentPlayerControl;
         public bool experimentalGroundCollision;
         public bool experimentalDirectionalCombat;
         public bool experimentalProjectileFootprint;
@@ -32,6 +33,8 @@ namespace MSKF
         public bool allowLowFlight;
         public bool allowHighFlight;
         public bool allowJump;
+        public SuppressionAuraSpec suppressionAura;
+        public List<string> suppressionImmuneCategories = new List<string>();
         public List<PartAbilityRule> partAbilityRules = new List<PartAbilityRule>();
         public List<DamageResistanceSpec> damageResistances = new List<DamageResistanceSpec>();
         public List<PartProtectionSpec> partProtectionRules = new List<PartProtectionSpec>();
@@ -59,6 +62,9 @@ namespace MSKF
                 yield return "experimental directional combat requires a bound race and finite damage multipliers from 0.05 to 10.";
             if (!allowGround && !allowLowFlight && !allowHighFlight)
                 yield return "at least one movement mode must be enabled.";
+            if (independentPlayerControl && (race == null || race.race == null || !race.race.IsMechanoid))
+                yield return "independent player control requires a bound mechanical race.";
+            foreach (var error in SuppressionConfig.Errors(this)) yield return error;
             foreach (var error in PartAbilityRules.ConfigErrors(this)) yield return error;
             foreach (var error in ProtectionRules.ConfigErrors(this)) yield return error;
         }

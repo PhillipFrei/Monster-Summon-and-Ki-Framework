@@ -50,7 +50,7 @@ namespace MSKF
 
         private static FootprintMeleeJob Scoped(Pawn actor, LocalTargetInfo target)
         {
-            if (!installed || !Prefs.DevMode || actor == null || !actor.Spawned || actor.Dead || actor.Downed ||
+            if (!installed || actor == null || !actor.Spawned || actor.Dead || actor.Downed ||
                 !(actor.jobs?.curDriver is FootprintMeleeJob driver) || !driver.Matches(target.Thing as Pawn))
                 return null;
             return driver;
@@ -87,7 +87,7 @@ namespace MSKF
             var actor = __instance.CasterPawn;
             if (!(actor?.jobs?.curDriver is FootprintMeleeJob driver)) return true;
             if (Scoped(actor, __instance.CurrentTarget) == driver &&
-                driver.Contact(actor.Position, out _, out _)) return true;
+                driver.Contact(actor.Position, out _, out _) && driver.AllowsMelee()) return true;
             __result = false;
             return false;
         }

@@ -5,6 +5,14 @@
     <label>test golem profile</label>
     <race>MSKF_TestGolem</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <independentPlayerControl>true</independentPlayerControl>
+    <suppressionAura>
+      <radius>30</radius>
+      <affectHostile>true</affectHostile><affectAllied>false</affectAllied>
+      <affectNeutral>false</affectNeutral><affectSelf>false</affectSelf>
+      <durationTicks>0</durationTicks><cooldownTicks>0</cooldownTicks>
+      <requiredPartAbility>suppressionAura</requiredPartAbility>
+    </suppressionAura>
     <!-- One multiplier before native armor, exact damage type. Part rules replace global values. -->
     <damageResistances>
       <li><damageDef>Blunt</damageDef><multiplier>0.8</multiplier></li>
@@ -95,6 +103,14 @@
     <label>test golem 5x5 profile</label>
     <race>MSKF_TestGolem5</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <independentPlayerControl>true</independentPlayerControl>
+    <suppressionAura>
+      <radius>30</radius>
+      <affectHostile>true</affectHostile><affectAllied>false</affectAllied>
+      <affectNeutral>false</affectNeutral><affectSelf>false</affectSelf>
+      <durationTicks>0</durationTicks><cooldownTicks>0</cooldownTicks>
+      <requiredPartAbility>suppressionAura</requiredPartAbility>
+    </suppressionAura>
     <!-- One multiplier before native armor, exact damage type. Part rules replace global values. -->
     <damageResistances>
       <li><damageDef>Blunt</damageDef><multiplier>0.8</multiplier></li>
@@ -172,6 +188,14 @@
     <label>test golem 7x7 profile</label>
     <race>MSKF_TestGolem7</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <independentPlayerControl>true</independentPlayerControl>
+    <suppressionAura>
+      <radius>30</radius>
+      <affectHostile>true</affectHostile><affectAllied>false</affectAllied>
+      <affectNeutral>false</affectNeutral><affectSelf>false</affectSelf>
+      <durationTicks>0</durationTicks><cooldownTicks>0</cooldownTicks>
+      <requiredPartAbility>suppressionAura</requiredPartAbility>
+    </suppressionAura>
     <!-- One multiplier before native armor, exact damage type. Part rules replace global values. -->
     <damageResistances>
       <li><damageDef>Blunt</damageDef><multiplier>0.8</multiplier></li>
@@ -249,6 +273,14 @@
     <label>test golem 9x9 profile</label>
     <race>MSKF_TestGolem9</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <independentPlayerControl>true</independentPlayerControl>
+    <suppressionAura>
+      <radius>30</radius>
+      <affectHostile>true</affectHostile><affectAllied>false</affectAllied>
+      <affectNeutral>false</affectNeutral><affectSelf>false</affectSelf>
+      <durationTicks>0</durationTicks><cooldownTicks>0</cooldownTicks>
+      <requiredPartAbility>suppressionAura</requiredPartAbility>
+    </suppressionAura>
     <!-- One multiplier before native armor, exact damage type. Part rules replace global values. -->
     <damageResistances>
       <li><damageDef>Blunt</damageDef><multiplier>0.8</multiplier></li>

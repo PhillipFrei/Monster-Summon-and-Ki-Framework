@@ -14,6 +14,7 @@ namespace MSKF
     {
         private static bool attempted;
         private static bool installed;
+        internal static bool IsReady => installed;
 
         // Owned arrays are immutable after publication. The native grid job reads them
         // asynchronously. Release ONLY after PathFinder completes its scheduled jobs
@@ -64,11 +65,11 @@ namespace MSKF
         private static void BeforeCreate(PathFinder __instance, Map ___map,
             Pawn pawn, TraverseParms traverseParms, ref PathRequest.IPathGridCustomizer customizer)
         {
-            if (!installed || !Prefs.DevMode || customizer != null) return;
+            if (!installed || customizer != null) return;
             pawn = pawn ?? traverseParms.pawn;
             if (pawn == null || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.Map != ___map) return;
             var state = ___map.GetComponent<FootprintCollision>();
-            if (state == null || !state.Active || !state.PathingActive || state.RadiusFor(pawn) == 0) return;
+            if (state == null || !state.PathingActiveFor(pawn) || state.RadiusFor(pawn) == 0) return;
             customizer = new ClearanceCustomizer(__instance, state, pawn);
         }
 
@@ -121,7 +122,7 @@ namespace MSKF
                 // Called when the native grid job is parameterized, not on its worker thread.
                 // The snapshot includes current obstacles at job scheduling time.
                 Map map = pawn.Map;
-                if (map == null || !state.Active || !state.PathingActive || !pawn.Spawned || pawn.Dead || pawn.Downed)
+                if (map == null || !state.PathingActiveFor(pawn) || !pawn.Spawned || pawn.Dead || pawn.Downed)
                     return Publish(owner, Array.Empty<ushort>());
                 try
                 {

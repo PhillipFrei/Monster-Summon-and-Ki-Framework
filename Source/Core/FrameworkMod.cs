@@ -10,7 +10,7 @@ namespace MSKF
     public sealed class FrameworkMod : Mod
     {
         public const string PackageId = "phillipfrei.mskf.core";
-        public const string Version = "0.0.1-alpha.13";
+        public const string Version = "0.0.1-alpha.14.8";
 
         public FrameworkMod(ModContentPack content) : base(content)
         {
@@ -41,7 +41,17 @@ namespace MSKF
                 FootprintMath.SelfTest();
                 Log.Message("[MSKF] Footprint geometry self-test PASS: 16 checks.");
                 RunPatchProbe();
-                Log.Message("[MSKF] Core startup callback reached. No game methods patched.");
+                if (ModsConfig.BiotechActive) IndependentPlayerControl.Install(profiles);
+                PlayerFootprintOrders.Install(profiles);
+                CreatureGizmos.Register(PlayerAuraGizmos.Build);
+                CreatureGizmos.Register(FootprintOverlay.BuildGizmos);
+                CreatureGizmos.Install(profiles);
+                if (profiles.Any(p => p.suppressionAura != null && !p.ConfigErrors().Any()))
+                {
+                    try { SuppressionNativeHooks.Ensure(); }
+                    catch (Exception ex) { Log.Error("[MSKF] Aura hooks unavailable: " + ex); }
+                }
+                Log.Message("[MSKF] Core ready: profile-scoped player orders and aura; other experimental combat opt-ins retained.");
             }
             catch (Exception ex)
             {

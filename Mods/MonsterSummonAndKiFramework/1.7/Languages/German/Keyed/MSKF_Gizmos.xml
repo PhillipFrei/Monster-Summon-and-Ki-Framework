@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MSKF_AuraUnavailable>Diese Einheit kann die Aura nicht benutzen.</MSKF_AuraUnavailable>
+  <MSKF_AuraHooksUnavailable>Unterdrückungs-Schnittstelle nicht verfügbar. Siehe Log.</MSKF_AuraHooksUnavailable>
+  <MSKF_AuraCoreUnavailable>Runenkern oder erforderliche Körperteile nicht funktionsfähig; Einheit darf nicht kampfunfähig sein.</MSKF_AuraCoreUnavailable>
+  <MSKF_AuraCooldown>Aura lädt sich noch auf.</MSKF_AuraCooldown>
+  <MSKF_AuraOff>Aura aus</MSKF_AuraOff>
+  <MSKF_AuraOffDesc>Deaktiviert die Unterdrückungsaura dieser Kreatur.</MSKF_AuraOffDesc>
+  <MSKF_AuraAlreadyOff>Aura ist bereits aus.</MSKF_AuraAlreadyOff>
+  <MSKF_AuraPsychic>Psycast-Sperre</MSKF_AuraPsychic>
+  <MSKF_AuraMagic>Magiesperre</MSKF_AuraMagic>
+  <MSKF_AuraAll>Totale Sperre</MSKF_AuraAll>
+  <MSKF_AuraPsychicDesc>Sperrt unterstützte Psycasts feindlicher Einheiten in {0} Feldern. Normale Angriffe und Bewegung bleiben verfügbar.</MSKF_AuraPsychicDesc>
+  <MSKF_AuraMagicDesc>Sperrt unterstützte Psycasts und ausdrücklich klassifizierte Magie in {0} Feldern.</MSKF_AuraMagicDesc>
+  <MSKF_AuraAllDesc>Sperrt alle unterstützten Spezialfähigkeiten in {0} Feldern. Normale Angriffe und Bewegung bleiben verfügbar.</MSKF_AuraAllDesc>
+  <MSKF_AuraSuspended>Gewählter Modus vorübergehend unwirksam (Körperzustand oder Schnittstelle). Er kann ausgeschaltet werden.</MSKF_AuraSuspended>
+  <MSKF_AuraActive>Aura aktiv.</MSKF_AuraActive>
+  <MSKF_AuraAffected>Sichtbare betroffene Einheiten: {0}; erfasste native Fähigkeiten: {1}. Noch kein Nachweis tatsächlich verhinderter Aktivierungen.</MSKF_AuraAffected>
+  <MSKF_AuraBlocked>MSKF: Unterdrückungsaura – {0} ({1})</MSKF_AuraBlocked>
+  <MSKF_Footprint>Kollisionsfläche</MSKF_Footprint>
+  <MSKF_FootprintDesc>Zeigt die gemeinsame Kollisionsfläche und Blick-/Bewegungsrichtung. Keine separaten Trefferzonen.</MSKF_FootprintDesc>
+</LanguageData>

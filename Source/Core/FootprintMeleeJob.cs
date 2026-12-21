@@ -70,13 +70,17 @@ namespace MSKF
             yield return toil;
         }
 
+        private bool PlayerOrder => job?.playerForced == true;
+        internal bool AllowsMelee() => PlayerOrder ? PlayerFootprintOrders.AllowsPart(pawn,"melee") : PartAbilityGate.Allows(pawn,"melee");
+        private bool AllowsMove() => PlayerOrder ? PlayerFootprintOrders.AllowsPart(pawn,"groundMove") : PartAbilityGate.Allows(pawn,"groundMove");
+
         internal bool Matches(Pawn target)
         {
             var gate = Gate;
-            return Prefs.DevMode && gate != null && gate.Active && pawn.Spawned &&
+            return gate != null && (PlayerOrder ? PlayerFootprintOrders.IsPlayerActor(pawn) : gate.Active) && pawn.Spawned &&
                 !pawn.Dead && !pawn.Downed && target != null && target == Victim &&
                 target != pawn && target.Spawned && !target.Dead && !target.Downed &&
-                target.Map == pawn.Map && (gate.RadiusFor(pawn) > 0 || gate.RadiusFor(target) > 0);
+                target.Map == pawn.Map && (!PlayerOrder || pawn.HostileTo(target)) && (gate.RadiusFor(pawn) > 0 || gate.RadiusFor(target) > 0);
         }
 
         internal bool Contact(IntVec3 center, out IntVec3 from, out IntVec3 to)
@@ -120,11 +124,13 @@ namespace MSKF
                 // A successful submission is not proof of damage. Do not start a second attack.
                 if (submitted)
                 {
-                    if (!pawn.stances.FullBodyBusy) EndJobWith(JobCondition.Succeeded);
-                    return;
+                    if (pawn.stances.FullBodyBusy) return;
+                    if (!PlayerOrder) { EndJobWith(JobCondition.Succeeded); return; }
+                    // Continue only native repeated strikes from live legal contact.
+                    submitted=false; travelling=false; route=null; failures=0; startedAt=now;
                 }
-                if (!PartAbilityGate.Allows(pawn, "melee") ||
-                    (!Contact(pawn.Position, out _, out _) && !PartAbilityGate.Allows(pawn, "groundMove")))
+                if (!AllowsMelee() ||
+                    (!Contact(pawn.Position, out _, out _) && !AllowsMove()))
                 { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 if (now < retryAt) return;
                 if (travelling)

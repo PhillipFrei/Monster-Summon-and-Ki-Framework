@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MSKF_AuraUnavailable>This unit cannot use its aura.</MSKF_AuraUnavailable>
+  <MSKF_AuraHooksUnavailable>Suppression API unavailable. See log.</MSKF_AuraHooksUnavailable>
+  <MSKF_AuraCoreUnavailable>Required body parts or rune core are not functional; unit must not be downed.</MSKF_AuraCoreUnavailable>
+  <MSKF_AuraCooldown>Aura is on cooldown.</MSKF_AuraCooldown>
+  <MSKF_AuraOff>Aura off</MSKF_AuraOff>
+  <MSKF_AuraOffDesc>Deactivate this creature's suppression aura.</MSKF_AuraOffDesc>
+  <MSKF_AuraAlreadyOff>Aura is already off.</MSKF_AuraAlreadyOff>
+  <MSKF_AuraPsychic>Psycast suppression</MSKF_AuraPsychic>
+  <MSKF_AuraMagic>Magic suppression</MSKF_AuraMagic>
+  <MSKF_AuraAll>Special suppression</MSKF_AuraAll>
+  <MSKF_AuraPsychicDesc>Block supported hostile psycasts within {0} cells. Normal attacks and movement remain available.</MSKF_AuraPsychicDesc>
+  <MSKF_AuraMagicDesc>Block supported psycasts and explicitly classified magic within {0} cells.</MSKF_AuraMagicDesc>
+  <MSKF_AuraAllDesc>Block all supported special abilities within {0} cells. Normal attacks and movement remain available.</MSKF_AuraAllDesc>
+  <MSKF_AuraSuspended>Selected mode temporarily ineffective (body state or API). It can be switched off.</MSKF_AuraSuspended>
+  <MSKF_AuraActive>Aura active.</MSKF_AuraActive>
+  <MSKF_AuraAffected>Visible affected units: {0}; matched native abilities: {1}. This is not proof of actual activation denial.</MSKF_AuraAffected>
+  <MSKF_AuraBlocked>MSKF: suppression aura – {0} ({1})</MSKF_AuraBlocked>
+  <MSKF_Footprint>Footprint</MSKF_Footprint>
+  <MSKF_FootprintDesc>Show the shared footprint and facing/movement direction. No separate hit zones.</MSKF_FootprintDesc>
+</LanguageData>

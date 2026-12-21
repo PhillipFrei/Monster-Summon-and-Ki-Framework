@@ -4,10 +4,10 @@
   <author>PhillipFrei</author>
   <packageId>phillipfrei.mskf.testcreatures</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <modVersion>0.0.1-alpha.13</modVersion>
+  <modVersion>0.0.1-alpha.14.8</modVersion>
   <modDependencies>
     <li><packageId>phillipfrei.mskf.core</packageId><displayName>Monster Summon and Ki Framework</displayName><downloadUrl>https://github.com/PhillipFrei/Monster-Summon-and-Ki-Framework</downloadUrl></li>
   </modDependencies>
   <loadAfter><li>phillipfrei.mskf.core</li></loadAfter>
-  <description>Experimental 3x3, 5x5, 7x7 and 9x9 test golems using original violet rune guardian textures and original native stone anatomy, plus unspawnable wolf and dragon profiles. Use newly spawned golems in a new disposable save; old Lancer-body saves are not supported. Single ground footprint; opt-in clearance pathing, directional combat, perimeter melee, projectile/explosion footprint, native body-part abilities and resistances. No separate anatomical hit zones.</description>
+  <description>Experimental 3x3, 5x5, 7x7 and 9x9 test golems using original violet rune guardian textures and original native stone anatomy, plus unspawnable wolf and dragon profiles. Use newly spawned golems in a new disposable save; old Lancer-body saves are not supported. Single ground footprint; opt-in clearance pathing, directional combat, perimeter melee, projectile/explosion footprint, native body-part abilities and resistances. No separate anatomical hit zones. All four golems have the configurable historical three-mode suppression aura and native-mirror facing trial. Biotech is used for independent mech control; Royalty only for actual psycast tests.</description>
 </ModMetaData>

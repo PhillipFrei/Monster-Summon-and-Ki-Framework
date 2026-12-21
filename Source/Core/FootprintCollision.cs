@@ -17,6 +17,7 @@ namespace MSKF
     {
         private bool active;
         private bool pathingActive;
+        private bool playerPathingFaulted;
         private readonly Dictionary<Pawn, int> lastPathLog = new Dictionary<Pawn, int>();
         private static bool patchInstalled;
         private readonly Dictionary<ThingDef, int> radii = new Dictionary<ThingDef, int>();
@@ -28,6 +29,11 @@ namespace MSKF
 
         internal bool Active => active && Prefs.DevMode;
         internal bool PathingActive => Active && pathingActive;
+        internal bool ActiveFor(Pawn pawn) => Active ||
+            (PlayerFootprintOrders.IsPlayerJob(pawn) && PlayerFootprintOrders.IsPlayerActor(pawn));
+        internal bool PathingActiveFor(Pawn pawn) => PathingActive ||
+            (!playerPathingFaulted && FootprintPathing.IsReady && PlayerFootprintOrders.IsPlayerJob(pawn) &&
+            PlayerFootprintOrders.IsPlayerActor(pawn));
 
         internal static int RadiusFor(CreatureProfileDef profile)
         {
@@ -40,7 +46,7 @@ namespace MSKF
         internal int RadiusFor(Pawn pawn)
         {
             if (pawn == null || pawn.Dead || pawn.Downed || !pawn.Spawned || pawn.Map != map) return 0;
-            return radii.TryGetValue(pawn.def, out int r) ? r : 0;
+            return (Active && radii.TryGetValue(pawn.def, out int r)) ? r : PlayerFootprintOrders.RadiusFor(pawn.def);
         }
 
         [DebugAction("MSKF", "Toggle experimental footprint collision", allowedGameStates = AllowedGameStates.PlayingOnMap)]
@@ -127,6 +133,14 @@ namespace MSKF
         {
             if (___pawn == null || !___pawn.Spawned || ___pawn.Dead || ___pawn.Downed) return true;
             var meleeJob = ___pawn.jobs?.curDriver as FootprintMeleeJob;
+            bool playerJob = PlayerFootprintOrders.IsPlayerJob(___pawn);
+            if (playerJob && (!PlayerFootprintOrders.IsPlayerActor(___pawn) ||
+                !PlayerFootprintOrders.AllowsPart(___pawn,"groundMove")))
+            {
+                __instance.StopDead();
+                ___pawn.jobs?.curDriver?.Notify_PatherFailed();
+                return false;
+            }
             // Stop only framework-issued movement if native part health has changed.
             if (___nextCell != ___pawn.Position &&
                 (meleeJob != null || PartAbilityGate.IsTrackedMove(___pawn)) &&
@@ -137,7 +151,7 @@ namespace MSKF
                 return false;
             }
             var state = ___pawn.Map?.GetComponent<FootprintCollision>();
-            if (!Prefs.DevMode || state == null || !state.Active)
+            if (state == null || !state.ActiveFor(___pawn))
             {
                 if (meleeJob == null) return true;
                 __instance.StopDead();
@@ -161,8 +175,8 @@ namespace MSKF
             {
                 state.active = false;
                 Log.Error("[MSKF] Footprint collision disabled after exception: " + ex);
-                if (meleeJob == null) return true;
-                reason = "melee collision check failed";
+                if (meleeJob == null && !playerJob) return true;
+                reason = "scoped collision check failed";
             }
             // Cancel this path rather than enter an obstacle that changed after the snapshot.
             __instance.StopDead();
@@ -173,13 +187,13 @@ namespace MSKF
 
         internal void DisablePathing(Exception ex)
         {
-            pathingActive = false;
+            pathingActive = false; playerPathingFaulted = true;
             Log.Error("[MSKF] Native footprint pathing disabled on this map: " + ex);
         }
 
         internal ushort[] BuildPathClearance(Pawn pawn)
         {
-            if (!PathingActive || pawn.Map != map || RadiusFor(pawn) == 0)
+            if (!PathingActiveFor(pawn) || pawn.Map != map || RadiusFor(pawn) == 0)
                 return Array.Empty<ushort>();
             int radius = RadiusFor(pawn);
             int width = map.Size.x, height = map.Size.z;
@@ -208,7 +222,7 @@ namespace MSKF
         // ordinary attackers; the native path request itself remains separate.
         internal ushort[] BuildMeleeClearance(Pawn pawn)
         {
-            if (!Active || pawn == null || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.Map != map)
+            if (pawn == null || !ActiveFor(pawn) || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.Map != map)
                 return Array.Empty<ushort>();
             return BuildClearanceSnapshot(pawn, RadiusFor(pawn));
         }
@@ -285,7 +299,7 @@ namespace MSKF
         // placements, including ordinary attackers and all other standing pawns.
         internal bool CanStepForMelee(Pawn pawn, IntVec3 from, IntVec3 next)
         {
-            if (!Active || pawn == null || !pawn.Spawned || pawn.Map != map || pawn.Dead || pawn.Downed ||
+            if (pawn == null || !ActiveFor(pawn) || !pawn.Spawned || pawn.Map != map || pawn.Dead || pawn.Downed ||
                 Math.Abs(next.x - from.x) > 1 || Math.Abs(next.z - from.z) > 1 || next == from)
                 return false;
             int radius = RadiusFor(pawn);
