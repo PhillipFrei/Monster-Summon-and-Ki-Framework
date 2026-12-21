@@ -143,3 +143,7 @@ GolemAnatomyTests.Run(args.Length > 0 ? args[0] :
 // Deferred Alpha.12 native part rule policy and profile checks.
 PartAbilityTests.Run(args.Length > 0 ? args[0] :
     System.IO.Path.Combine("Mods","MonsterSummonAndKiFrameworkTestCreatures","1.7","Defs"));
+
+// Deferred Alpha.13 native armor-input policy and profile checks.
+ProtectionTests.Run(args.Length > 0 ? args[0] :
+    System.IO.Path.Combine("Mods","MonsterSummonAndKiFrameworkTestCreatures","1.7","Defs"));

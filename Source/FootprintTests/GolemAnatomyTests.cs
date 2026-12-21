@@ -79,20 +79,9 @@ internal static class GolemAnatomyTests
                 Number(profile,"drawWidth")==size&&Number(profile,"drawHeight")==size,"geometry unchanged "+id);
             Check(new[]{"experimentalGroundCollision","experimentalDirectionalCombat","experimentalProjectileFootprint","experimentalExplosionFootprint"}
                 .All(k=>Value(profile,k)=="true"),"combat and footprint feature opt-ins "+id);
-            Check(size==3 || profile.Element("hitZones")==null,"no new zone geometry on larger sizes "+id);
+            Check(profile.Element("hitZones")==null,"no separate hit-zone geometry "+id);
         }
-        var golem=profiles.Single(p=>Value(p,"race")=="MSKF_TestGolem");
-        var zones=golem.Element("hitZones").Elements("li").ToDictionary(z=>Value(z,"id"),StringComparer.Ordinal);
-        Check(zones.Count==4,"only four pre-existing diagnostic zones retained");
-        var expected=new Dictionary<string,string>{{"torso","Torso"},{"head","Head"},{"leftArm","LeftArm"},{"rightArm","RightArm"}};
-        foreach(var pair in expected)
-        {
-            var zone=zones[pair.Key];
-            var part="MSKF_Golem"+pair.Value;
-            Check(Value(zone,"bodyPart")==part&&records.Count(r=>Value(r,"def")==part)==1&&
-                (Value(zone,"bodyPartIndex")==null||Value(zone,"bodyPartIndex")=="0"),"unique diagnostic mapping "+pair.Key);
-        }
-        Check(Value(golem,"requireDistinctBodyPartMappings")=="true","strict diagnostic mapping contract");
+        Check(profiles.All(p=>p.Element("hitZones")==null&&p.Element("requireDistinctBodyPartMappings")==null),"legacy separate zone system removed");
         Console.WriteLine("Golem native anatomy XML: "+n+"/"+n+" checks passed (structural only).");
     }
 }

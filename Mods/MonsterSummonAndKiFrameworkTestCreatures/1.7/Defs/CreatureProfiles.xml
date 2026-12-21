@@ -5,6 +5,19 @@
     <label>test golem profile</label>
     <race>MSKF_TestGolem</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <!-- One multiplier before native armor, exact damage type. Part rules replace global values. -->
+    <damageResistances>
+      <li><damageDef>Blunt</damageDef><multiplier>0.8</multiplier></li>
+      <li><damageDef>Flame</damageDef><multiplier>0.5</multiplier></li>
+      <li><damageDef>Burn</damageDef><multiplier>0.5</multiplier></li>
+      <li><damageDef>Bomb</damageDef><multiplier>1.1</multiplier></li>
+    </damageResistances>
+    <partProtectionRules>
+      <li><bodyPart>MSKF_GolemTorso</bodyPart><damageDef>Bullet</damageDef><multiplier>0.75</multiplier></li>
+      <li><bodyPart>MSKF_GolemHead</bodyPart><damageDef>Bullet</damageDef><multiplier>1.2</multiplier></li>
+      <li><bodyPart>MSKF_GolemLeftArm</bodyPart><damageDef>Blunt</damageDef><multiplier>0.65</multiplier></li>
+      <li><bodyPart>MSKF_GolemRightArm</bodyPart><damageDef>Blunt</damageDef><multiplier>0.65</multiplier></li>
+    </partProtectionRules>
     <partAbilityRules>
       <li><id>groundMove</id><groups>
         <li><minimumAvailable>1</minimumAvailable><parts>
@@ -63,21 +76,12 @@
     <frontDamageMultiplier>1.25</frontDamageMultiplier>
     <sideDamageMultiplier>1.15</sideDamageMultiplier>
     <rearDamageMultiplier>0.60</rearDamageMultiplier>
-    <!-- Diagnostic-only points retained for backward compatibility. Not used by combat. -->
-    <requireDistinctBodyPartMappings>true</requireDistinctBodyPartMappings>
-    <hitZones>
-      <li><id>torso</id><radius>0.8</radius><bodyPart>MSKF_GolemTorso</bodyPart></li>
-      <li><id>head</id><offsetZ>0.8</offsetZ><radius>0.35</radius><bodyPart>MSKF_GolemHead</bodyPart></li>
-      <li><id>leftArm</id><offsetX>-0.8</offsetX><radius>0.4</radius><bodyPart>MSKF_GolemLeftArm</bodyPart></li>
-      <li><id>rightArm</id><offsetX>0.8</offsetX><radius>0.4</radius><bodyPart>MSKF_GolemRightArm</bodyPart></li>
-    </hitZones>
   </MSKF.CreatureProfileDef>
   <MSKF.CreatureProfileDef>
     <defName>MSKF_TestWolfProfile</defName>
     <label>test wolf profile</label>
     <drawWidth>1.5</drawWidth><drawHeight>1.5</drawHeight>
     <allowJump>true</allowJump>
-    <hitZones><li><id>body</id><radius>0.65</radius></li></hitZones>
   </MSKF.CreatureProfileDef>
   <MSKF.CreatureProfileDef>
     <defName>MSKF_TestDragonProfile</defName>
@@ -85,18 +89,25 @@
     <drawWidth>6</drawWidth><drawHeight>6</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>4</collisionLength>
     <allowLowFlight>true</allowLowFlight><allowHighFlight>true</allowHighFlight>
-    <hitZones>
-      <li><id>body</id><radius>1.2</radius></li>
-      <li><id>head</id><offsetZ>1.5</offsetZ><radius>0.55</radius></li>
-      <li><id>leftWing</id><offsetX>-2</offsetX><radius>1</radius></li>
-      <li><id>rightWing</id><offsetX>2</offsetX><radius>1</radius></li>
-    </hitZones>
   </MSKF.CreatureProfileDef>
   <MSKF.CreatureProfileDef>
     <defName>MSKF_TestGolem5Profile</defName>
     <label>test golem 5x5 profile</label>
     <race>MSKF_TestGolem5</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <!-- One multiplier before native armor, exact damage type. Part rules replace global values. -->
+    <damageResistances>
+      <li><damageDef>Blunt</damageDef><multiplier>0.8</multiplier></li>
+      <li><damageDef>Flame</damageDef><multiplier>0.5</multiplier></li>
+      <li><damageDef>Burn</damageDef><multiplier>0.5</multiplier></li>
+      <li><damageDef>Bomb</damageDef><multiplier>1.1</multiplier></li>
+    </damageResistances>
+    <partProtectionRules>
+      <li><bodyPart>MSKF_GolemTorso</bodyPart><damageDef>Bullet</damageDef><multiplier>0.75</multiplier></li>
+      <li><bodyPart>MSKF_GolemHead</bodyPart><damageDef>Bullet</damageDef><multiplier>1.2</multiplier></li>
+      <li><bodyPart>MSKF_GolemLeftArm</bodyPart><damageDef>Blunt</damageDef><multiplier>0.65</multiplier></li>
+      <li><bodyPart>MSKF_GolemRightArm</bodyPart><damageDef>Blunt</damageDef><multiplier>0.65</multiplier></li>
+    </partProtectionRules>
     <partAbilityRules>
       <li><id>groundMove</id><groups>
         <li><minimumAvailable>1</minimumAvailable><parts>
@@ -161,6 +172,19 @@
     <label>test golem 7x7 profile</label>
     <race>MSKF_TestGolem7</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <!-- One multiplier before native armor, exact damage type. Part rules replace global values. -->
+    <damageResistances>
+      <li><damageDef>Blunt</damageDef><multiplier>0.8</multiplier></li>
+      <li><damageDef>Flame</damageDef><multiplier>0.5</multiplier></li>
+      <li><damageDef>Burn</damageDef><multiplier>0.5</multiplier></li>
+      <li><damageDef>Bomb</damageDef><multiplier>1.1</multiplier></li>
+    </damageResistances>
+    <partProtectionRules>
+      <li><bodyPart>MSKF_GolemTorso</bodyPart><damageDef>Bullet</damageDef><multiplier>0.75</multiplier></li>
+      <li><bodyPart>MSKF_GolemHead</bodyPart><damageDef>Bullet</damageDef><multiplier>1.2</multiplier></li>
+      <li><bodyPart>MSKF_GolemLeftArm</bodyPart><damageDef>Blunt</damageDef><multiplier>0.65</multiplier></li>
+      <li><bodyPart>MSKF_GolemRightArm</bodyPart><damageDef>Blunt</damageDef><multiplier>0.65</multiplier></li>
+    </partProtectionRules>
     <partAbilityRules>
       <li><id>groundMove</id><groups>
         <li><minimumAvailable>1</minimumAvailable><parts>
@@ -225,6 +249,19 @@
     <label>test golem 9x9 profile</label>
     <race>MSKF_TestGolem9</race>
     <expectedBody>MSKF_GolemBody</expectedBody>
+    <!-- One multiplier before native armor, exact damage type. Part rules replace global values. -->
+    <damageResistances>
+      <li><damageDef>Blunt</damageDef><multiplier>0.8</multiplier></li>
+      <li><damageDef>Flame</damageDef><multiplier>0.5</multiplier></li>
+      <li><damageDef>Burn</damageDef><multiplier>0.5</multiplier></li>
+      <li><damageDef>Bomb</damageDef><multiplier>1.1</multiplier></li>
+    </damageResistances>
+    <partProtectionRules>
+      <li><bodyPart>MSKF_GolemTorso</bodyPart><damageDef>Bullet</damageDef><multiplier>0.75</multiplier></li>
+      <li><bodyPart>MSKF_GolemHead</bodyPart><damageDef>Bullet</damageDef><multiplier>1.2</multiplier></li>
+      <li><bodyPart>MSKF_GolemLeftArm</bodyPart><damageDef>Blunt</damageDef><multiplier>0.65</multiplier></li>
+      <li><bodyPart>MSKF_GolemRightArm</bodyPart><damageDef>Blunt</damageDef><multiplier>0.65</multiplier></li>
+    </partProtectionRules>
     <partAbilityRules>
       <li><id>groundMove</id><groups>
         <li><minimumAvailable>1</minimumAvailable><parts>

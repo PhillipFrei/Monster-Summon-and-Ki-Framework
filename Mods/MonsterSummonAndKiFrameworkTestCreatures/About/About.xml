@@ -4,10 +4,10 @@
   <author>PhillipFrei</author>
   <packageId>phillipfrei.mskf.testcreatures</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <modVersion>0.0.1-alpha.12</modVersion>
+  <modVersion>0.0.1-alpha.13</modVersion>
   <modDependencies>
     <li><packageId>phillipfrei.mskf.core</packageId><displayName>Monster Summon and Ki Framework</displayName><downloadUrl>https://github.com/PhillipFrei/Monster-Summon-and-Ki-Framework</downloadUrl></li>
   </modDependencies>
   <loadAfter><li>phillipfrei.mskf.core</li></loadAfter>
-  <description>Experimental 3x3, 5x5, 7x7 and 9x9 test golems using original violet rune guardian textures and original native stone anatomy, plus unspawnable wolf and dragon profiles. Use newly spawned golems in a new disposable save; old Lancer-body saves are not supported. Debug hit-zone and opt-in ground collision and clearance pathing and directional combat, perimeter melee, projectile and explosion footprint tests.</description>
+  <description>Experimental 3x3, 5x5, 7x7 and 9x9 test golems using original violet rune guardian textures and original native stone anatomy, plus unspawnable wolf and dragon profiles. Use newly spawned golems in a new disposable save; old Lancer-body saves are not supported. Single ground footprint; opt-in clearance pathing, directional combat, perimeter melee, projectile/explosion footprint, native body-part abilities and resistances. No separate anatomical hit zones.</description>
 </ModMetaData>

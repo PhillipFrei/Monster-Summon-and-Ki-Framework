@@ -6,8 +6,9 @@
     <description>Experimental 5x5 footprint geometry test. Uses the same native stone anatomy and provisional stats as the 3x3 golem.</description>
     <statBases>
       <MoveSpeed>2</MoveSpeed>
-      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
-      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
     </statBases>
     <tools>
       <li>
@@ -54,8 +55,9 @@
     <description>Experimental 7x7 footprint geometry test. Uses the same native stone anatomy and provisional stats as the 3x3 golem.</description>
     <statBases>
       <MoveSpeed>2</MoveSpeed>
-      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
-      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
     </statBases>
     <tools>
       <li>
@@ -102,8 +104,9 @@
     <description>Experimental 9x9 footprint geometry test. Uses the same native stone anatomy and provisional stats as the 3x3 golem.</description>
     <statBases>
       <MoveSpeed>2</MoveSpeed>
-      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
-      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.6</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.9</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
     </statBases>
     <tools>
       <li>

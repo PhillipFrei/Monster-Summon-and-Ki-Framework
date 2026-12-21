@@ -1,5 +1,7 @@
 # Alpha.11 — native stone golem anatomy
 
+**Alpha.13 update:** all legacy geometric hit-zone mappings, overlay circles and point damage tools have been removed; continue with the native anatomy/footprint checks, not those diagnostics.
+
 Important: use a NEW disposable save and newly spawned golems. The four existing race and pawn-kind DefNames now reference a different native BodyDef. Old saves containing the Lancer-body test golems are not migration-compatible or tested; do not load production saves with old test creatures. No automatic migration.
 
 ## Design

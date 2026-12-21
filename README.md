@@ -1,13 +1,13 @@
 # Monster Summon and Ki Framework
 
-Experimental RimWorld creature framework. No playable release yet.
+Experimental RimWorld creature framework. No playable release yet. Historical point hit-zone tools were completely removed in Alpha.13; current builds use a single footprint and native anatomy.
 
 ## Build baseline
 - RimWorld 1.7.5028: Krafs.Rimworld.Ref 1.7.5028.
 - Harmony: Lib.Harmony.Ref 3.0.0-rc.7; installed Harmony supplies runtime.
 - .NET 10, AnyCPU.
 - Alpha.1 startup passed under 1.7.5028 rev893 on macOS Apple M3 with Waylith and Harmony 3.0.0.0-rc.7.
-- Alpha.2 through alpha.12 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
+- Alpha.2 through alpha.13 target 1.7 natively. 1.6 is not shipped in current builds; the historical alpha.1 source remains in Git history.
 
 Core package ID: phillipfrei.mskf.core. Core folder: MonsterSummonAndKiFramework.
 Optional test profiles: phillipfrei.mskf.testcreatures, folder MonsterSummonAndKiFrameworkTestCreatures.
@@ -31,5 +31,8 @@ Reuses the original stone body definitions (commit f4abfe0), with added power/fl
 
 ## Alpha.12 — native body-part-dependent abilities (experimental)
 All four test golem sizes now share six configurable ability rules, evaluated against native surviving body records and remaining native part HP (provisional inclusive 25% threshold). Dev Mode > MSKF > Inspect selected creature part abilities reports availability independently of the map-local, nonpersistent Toggle experimental part ability restrictions (default OFF). Explicit framework Goto jobs issued while enabled and footprint melee approach check the rune core and at least one leg, including live cell entry. Native melee cast for the registered golems checks the rune core and head. Left/right/two-arm strikes and suppression aura currently expose rules only, without implementing attacks or aura. No extra HP, capacity override, normal movement AI modification, or new geometric hit zones. Native restrictions remain authoritative. Tests deferred; see Documentation/TEST-0.0.1-alpha.12.md.
+
+## Alpha.13 — native armor, resistances and weak points
+Removes the legacy spatial anatomical point zones, hit-zone resolver, probe/damage tool, and mapping fields from every profile. Dev Mode > MSKF > Toggle footprint overlay retains only footprint grid and facing/movement arrows. Alpha.11 native BodyDefs/HP and Alpha.12 ability rules remain unchanged. All four golem races use provisional native armor ratings Sharp 0.90, Blunt 0.60, Heat 0.80 (always active; ratings, not guaranteed percentages). The independent map-local nonpersistent Toggle experimental armor and resistances (default OFF) applies one exact DamageDef multiplier at the native ArmorUtility.GetPostArmorDamage input, after RimWorld resolves the actual body part (random or explicit) and before native armor. A part-specific factor replaces the global factor, never multiplies it again. Native armor and penetration, injury and damage propagation stay unchanged. No second armor formula, synthetic damage, extra HP, zero multipliers or geometric body-part targeting. Native armor-bypassing and instant permanent injury paths do not use the optional multiplier. The provisional factors (all golem sizes) are Blunt 0.8, Flame/Burn 0.5, Bomb 1.1; torso Bullet 0.75, head Bullet 1.2, either arm Blunt 0.65. Native rune core retains its lower existing HP. Directional factor remains separate. Runtime verification deferred; see Documentation/TEST-0.0.1-alpha.13.md.
 
 Only original project code and distributable assets belong here. Do not commit proprietary game DLLs, decompiled third-party code or private reference archives.
