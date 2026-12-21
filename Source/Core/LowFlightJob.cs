@@ -27,6 +27,18 @@ namespace MSKF
                 actor.flight != null && actor.flight.CanEverFly;
         }
 
+        private bool Autonomous => FlightCombatAI.IsFlightJob(job);
+
+        private bool CombatTargetStillValid()
+        {
+            if (!Autonomous) return true;
+            var enemy = job.targetB.Thing as Pawn;
+            return FlightCombatAI.EligibleActor(pawn) && FlightCombatAI.ValidEnemy(pawn,enemy) &&
+                job.targetC.Cell.IsValid &&
+                FlightCombatMath.Distance(enemy.Position.x,enemy.Position.z,
+                    job.targetC.Cell.x,job.targetC.Cell.z) <= FlightCombatMath.TargetMoveLimit;
+        }
+
         private static int Radius(Pawn actor) => LowFlightCollision.Radius(actor.def);
 
         private static bool LandingCell(IntVec3 cell, Map map, Pawn actor)
@@ -127,6 +139,8 @@ namespace MSKF
             return Eligible(pawn) && FlightHealth.Allows(pawn, out _) &&
                 !job.targetA.HasThing && LowFlightCollision.TakeoffClear(pawn.Map, pawn.Position, Radius(pawn), pawn) &&
                 LandingCell(job.targetA.Cell, pawn.Map, pawn) &&
+                (!Autonomous || CombatTargetStillValid() && !pawn.flight.Flying && pawn.flight.CanFlyNow && LowFlightCollision.NonCrushingLandingClear(
+                    pawn.Map,job.targetA.Cell,Radius(pawn),pawn)) &&
                 base.TryMakePreToilReservations(errorOnFailed);
         }
 
@@ -182,7 +196,7 @@ namespace MSKF
         internal bool PermitsFlightStep(IntVec3 next)
         {
             if (finished || !FlightHealth.CanSteer(pawn)) return false;
-            if (!emergency) return FlightHealth.Allows(pawn, out _);
+            if (!emergency) return FlightHealth.Allows(pawn, out _) && CombatTargetStillValid();
             return Find.TickManager.TicksGame < glideDeadline &&
                 EmergencyLandingMath.Within(next.x, next.z, glideOrigin.x, glideOrigin.z);
         }
@@ -288,6 +302,8 @@ namespace MSKF
                     started = true;
                     if (!FlightHealth.Allows(pawn, out string firstReason))
                         BeginEmergency(firstReason, remaining);
+                    else if (!CombatTargetStillValid())
+                        BeginEmergency("native combat target invalid or moved", remaining);
                     else if (remaining <= EmergencyLandingMath.ReserveTicks)
                         BeginEmergency("flight time reserve", remaining);
                     else if (pawn.Position != job.targetA.Cell)
@@ -297,6 +313,8 @@ namespace MSKF
                 {
                     if (!FlightHealth.Allows(pawn, out string reason))
                         BeginEmergency(reason, remaining);
+                    else if (!CombatTargetStillValid())
+                        BeginEmergency("native combat target invalid or moved", remaining);
                     else if (remaining <= EmergencyLandingMath.ReserveTicks)
                         BeginEmergency("flight time reserve", remaining);
                     else if (pathFailed || (!pathSubmitted && pawn.Position != job.targetA.Cell) ||
@@ -304,7 +322,7 @@ namespace MSKF
                         BeginEmergency("native path denied or stopped", remaining);
                     else if (pawn.Position == job.targetA.Cell)
                     {
-                        if (TryTouchdown()) return;
+                        if ((!Autonomous || LowFlightCollision.NonCrushingLandingClear(pawn.Map,pawn.Position,Radius(pawn),pawn)) && TryTouchdown()) return;
                         BeginEmergency("destination obstructed", remaining);
                     }
                 }

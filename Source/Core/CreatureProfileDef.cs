@@ -17,6 +17,7 @@ namespace MSKF
         public bool independentPlayerControl;
         public bool experimentalGroundCollision;
         public bool experimentalLowFlightCollision;
+        public bool autonomousLowFlightCombat;
         // Opt-in capacity for large landings, independent of the provisional pawn stats.
         public int landingCrushMaxHitPoints;
         public float emergencyCrashDamage;
@@ -76,6 +77,7 @@ namespace MSKF
                 yield return "independent player control requires a bound mechanical race.";
             foreach (var error in LandingObstacles.ConfigErrors(this)) yield return error;
             foreach (var error in FlightHealth.ConfigErrors(this)) yield return error;
+            foreach (var error in FlightCombatAI.ConfigErrors(this)) yield return error;
             foreach (var error in SuppressionConfig.Errors(this)) yield return error;
             foreach (var error in PartAbilityRules.ConfigErrors(this)) yield return error;
             foreach (var error in ProtectionRules.ConfigErrors(this)) yield return error;

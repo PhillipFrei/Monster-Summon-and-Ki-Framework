@@ -40,9 +40,12 @@ internal static class LowFlightTests
                 profile.Element("suppressionAura") == null, "no combat or aura opt-in " + id);
             var race = defs.Elements("ThingDef").Single(e => V(e,"defName") == id);
             var kind = defs.Elements("PawnKindDef").Single(e => V(e,"defName") == id);
-            Check(V(kind,"race") == V(race,"defName") && V(kind,"canMeleeAttack") == "false", "separate non-melee prototype " + id);
+            Check(V(kind,"race") == V(race,"defName") && V(kind,"canMeleeAttack") == "true", "native melee prototype " + id);
             Check(V(race.Element("statBases"),"MaxFlightTime") == "30" && V(race.Element("statBases"),"FlightCooldown") == "3", "native flight limits " + id);
             Check(V(race.Element("race"),"flightStartChanceOnJobStart") == "0", "no random job takeoff " + id);
+            Check(V(profile,"autonomousLowFlightCombat")=="true" &&
+                V(race.Element("tools").Element("li"),"linkedBodyPartsGroup")=="HeadAttackTool" &&
+                V(race.Element("tools").Element("li"),"power")=="5","scoped flight AI and native head tool " + id);
             Check(V(profile,"expectedBody")=="MSKF_FlyerBody" && V(race.Element("race"),"body")=="MSKF_FlyerBody",
                 "wing body contract " + id);
             var rule=profile.Element("partAbilityRules").Elements("li").Single();
@@ -117,6 +120,20 @@ internal static class LowFlightTests
         var job = XDocument.Load(Path.Combine(mods,"MonsterSummonAndKiFramework","1.7","Defs","LowFlightJobs.xml")).Root.Element("JobDef");
         Check(V(job,"driverClass") == "MSKF.LowFlightJob" && V(job,"tryStartFlying") == "true" &&
             V(job,"overrideFlyChance") == "1" && V(job,"ifFlyingKeepFlying") == "true", "native job flight flags");
+        var aiJobs=XDocument.Load(Path.Combine(mods,"MonsterSummonAndKiFramework","1.7","Defs","FlightAIJobs.xml")).Root.Elements("JobDef").ToArray();
+        Check(aiJobs.Length==2 && aiJobs.Any(j=>V(j,"defName")=="MSKF_AutonomousLowFlight" &&
+            V(j,"driverClass")=="MSKF.LowFlightJob"&&V(j,"tryStartFlying")=="true"&&V(j,"overrideFlyChance")=="1") &&
+            aiJobs.Any(j=>V(j,"defName")=="MSKF_FlightAIMelee"&&V(j,"driverClass")=="MSKF.FootprintMeleeJob"),
+            "reuse existing native flight and ground melee drivers");
+        Check(profiles.Count(p=>V(p,"autonomousLowFlightCombat")=="true")==5,"AI scoped to five flyers");
+        Check(!FlightCombatMath.WorthFlight(5)&&FlightCombatMath.WorthFlight(6)&&FlightCombatMath.WorthFlight(20)&&
+            !FlightCombatMath.WorthFlight(21),"flight bounds inclusive");
+        Check(!FlightCombatMath.MeleeLandingCandidates(0,0,4,10,0,0).Any(),"near target remains on ground");
+        var aiCells=FlightCombatMath.MeleeLandingCandidates(0,0,4,15,0,0).ToArray();
+        Check(aiCells.Length>0&&aiCells.Length<=16&&aiCells.Distinct().Count()==aiCells.Length&&
+            aiCells.All(c=>MeleeReachMath.Touching(c.x,c.z,4,15,0,0)&&
+                FlightCombatMath.WorthFlight(FlightCombatMath.Distance(c.x,c.z,0,0))),"bounded real contact ring");
+        Check(aiCells[0]==(10,0),"near side preferred");
         Console.WriteLine($"Low-flight XML: {count}/{count} checks passed (structural only).");
     }
 }

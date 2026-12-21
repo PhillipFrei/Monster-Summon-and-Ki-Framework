@@ -67,6 +67,9 @@ namespace MSKF
         internal static bool LandingClear(Map map, IntVec3 center, int radius, Pawn actor)
             => TryPlanLanding(map, center, radius, actor, true, out _);
 
+        internal static bool NonCrushingLandingClear(Map map, IntVec3 center, int radius, Pawn actor)
+            => TryPlanLanding(map, center, radius, actor, true, out var crush) && crush.Count == 0;
+
         internal static bool TakeoffClear(Map map, IntVec3 center, int radius, Pawn actor)
             => TryPlanLanding(map, center, radius, actor, false, out _);
 

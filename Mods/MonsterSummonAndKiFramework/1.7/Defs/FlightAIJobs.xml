@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>MSKF_AutonomousLowFlight</defName>
+    <driverClass>MSKF.LowFlightJob</driverClass>
+    <reportString>flying to a combat position.</reportString>
+    <tryStartFlying>true</tryStartFlying>
+    <overrideFlyChance>1</overrideFlyChance>
+    <ifFlyingKeepFlying>true</ifFlyingKeepFlying>
+    <checkOverrideOnExpire>false</checkOverrideOnExpire>
+  </JobDef>
+  <JobDef>
+    <defName>MSKF_FlightAIMelee</defName>
+    <driverClass>MSKF.FootprintMeleeJob</driverClass>
+    <reportString>approaching a perimeter melee target.</reportString>
+    <checkOverrideOnExpire>false</checkOverrideOnExpire>
+  </JobDef>
+</Defs>

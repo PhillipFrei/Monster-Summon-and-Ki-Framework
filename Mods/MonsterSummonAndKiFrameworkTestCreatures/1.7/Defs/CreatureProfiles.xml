@@ -356,6 +356,7 @@
   <MSKF.CreatureProfileDef>
     <defName>MSKF_TestLowFlightProfile</defName>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+    <autonomousLowFlightCombat>true</autonomousLowFlightCombat>
     <label>low-flight test drone profile</label>
     <race>MSKF_TestLowFlight</race>
     <expectedBody>MSKF_FlyerBody</expectedBody>
@@ -401,6 +402,7 @@
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+    <autonomousLowFlightCombat>true</autonomousLowFlightCombat>
     <landingCrushMaxHitPoints>200</landingCrushMaxHitPoints>
     <landingCrushTrees>true</landingCrushTrees>
     <landingCrushFences>true</landingCrushFences>
@@ -431,6 +433,7 @@
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+    <autonomousLowFlightCombat>true</autonomousLowFlightCombat>
     <landingCrushMaxHitPoints>300</landingCrushMaxHitPoints>
     <landingCrushTrees>true</landingCrushTrees>
     <landingCrushFences>true</landingCrushFences>
@@ -461,6 +464,7 @@
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+    <autonomousLowFlightCombat>true</autonomousLowFlightCombat>
     <landingCrushMaxHitPoints>450</landingCrushMaxHitPoints>
     <landingCrushTrees>true</landingCrushTrees>
     <landingCrushFences>true</landingCrushFences>
@@ -491,6 +495,7 @@
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+    <autonomousLowFlightCombat>true</autonomousLowFlightCombat>
     <landingCrushMaxHitPoints>600</landingCrushMaxHitPoints>
     <landingCrushTrees>true</landingCrushTrees>
     <landingCrushFences>true</landingCrushFences>

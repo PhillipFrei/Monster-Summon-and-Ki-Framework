@@ -9,6 +9,9 @@
       <MaxFlightTime>30</MaxFlightTime>
       <FlightCooldown>3</FlightCooldown>
     </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
     <race>
       <body>MSKF_FlyerBody</body>
       <baseBodySize>0.6</baseBodySize>
@@ -21,7 +24,7 @@
     <label>MSKF low-flight test drone</label>
     <race>MSKF_TestLowFlight</race>
     <combatPower>10</combatPower>
-    <canMeleeAttack>false</canMeleeAttack>
+    <canMeleeAttack>true</canMeleeAttack>
     <lifeStages>
       <li>
         <bodyGraphicData>
@@ -52,6 +55,9 @@
       <MaxFlightTime>30</MaxFlightTime>
       <FlightCooldown>3</FlightCooldown>
     </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
     <race>
       <body>MSKF_FlyerBody</body>
       <baseBodySize>2</baseBodySize>
@@ -64,7 +70,7 @@
     <label>MSKF low-flight test drone 3x3</label>
     <race>MSKF_TestLowFlight3</race>
     <combatPower>10</combatPower>
-    <canMeleeAttack>false</canMeleeAttack>
+    <canMeleeAttack>true</canMeleeAttack>
     <lifeStages>
       <li>
         <bodyGraphicData>
@@ -95,6 +101,9 @@
       <MaxFlightTime>30</MaxFlightTime>
       <FlightCooldown>3</FlightCooldown>
     </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
     <race>
       <body>MSKF_FlyerBody</body>
       <baseBodySize>2</baseBodySize>
@@ -107,7 +116,7 @@
     <label>MSKF low-flight test drone 5x5</label>
     <race>MSKF_TestLowFlight5</race>
     <combatPower>10</combatPower>
-    <canMeleeAttack>false</canMeleeAttack>
+    <canMeleeAttack>true</canMeleeAttack>
     <lifeStages>
       <li>
         <bodyGraphicData>
@@ -138,6 +147,9 @@
       <MaxFlightTime>30</MaxFlightTime>
       <FlightCooldown>3</FlightCooldown>
     </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
     <race>
       <body>MSKF_FlyerBody</body>
       <baseBodySize>2</baseBodySize>
@@ -150,7 +162,7 @@
     <label>MSKF low-flight test drone 7x7</label>
     <race>MSKF_TestLowFlight7</race>
     <combatPower>10</combatPower>
-    <canMeleeAttack>false</canMeleeAttack>
+    <canMeleeAttack>true</canMeleeAttack>
     <lifeStages>
       <li>
         <bodyGraphicData>
@@ -181,6 +193,9 @@
       <MaxFlightTime>30</MaxFlightTime>
       <FlightCooldown>3</FlightCooldown>
     </statBases>
+    <tools>
+      <li><label>head</label><capacities><li>Blunt</li></capacities><power>5</power><cooldownTime>2</cooldownTime><linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup></li>
+    </tools>
     <race>
       <body>MSKF_FlyerBody</body>
       <baseBodySize>2</baseBodySize>
@@ -193,7 +208,7 @@
     <label>MSKF low-flight test drone 9x9</label>
     <race>MSKF_TestLowFlight9</race>
     <combatPower>10</combatPower>
-    <canMeleeAttack>false</canMeleeAttack>
+    <canMeleeAttack>true</canMeleeAttack>
     <lifeStages>
       <li>
         <bodyGraphicData>

@@ -64,20 +64,22 @@ namespace MSKF
         public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
         protected override IEnumerable<Toil> MakeNewToils()
         {
+            AddFinishAction(condition => { if (AIOrder && condition != JobCondition.Succeeded) MarkAIFailure(); });
             var toil = ToilMaker.MakeToil("MSKF footprint melee");
             toil.defaultCompleteMode = ToilCompleteMode.Never;
             toil.tickIntervalAction = delta => Advance();
             yield return toil;
         }
 
+        private bool AIOrder => FlightCombatAI.IsMeleeJob(job);
         private bool PlayerOrder => job?.playerForced == true;
-        internal bool AllowsMelee() => PlayerOrder ? PlayerFootprintOrders.AllowsPart(pawn,"melee") : PartAbilityGate.Allows(pawn,"melee");
-        private bool AllowsMove() => PlayerOrder ? PlayerFootprintOrders.AllowsPart(pawn,"groundMove") : PartAbilityGate.Allows(pawn,"groundMove");
+        internal bool AllowsMelee() => PlayerOrder ? PlayerFootprintOrders.AllowsPart(pawn,"melee") : AIOrder ? FlightCombatAI.AllowsGround(pawn,"melee") : PartAbilityGate.Allows(pawn,"melee");
+        private bool AllowsMove() => PlayerOrder ? PlayerFootprintOrders.AllowsPart(pawn,"groundMove") : AIOrder ? FlightCombatAI.AllowsGround(pawn,"groundMove") : PartAbilityGate.Allows(pawn,"groundMove");
 
         internal bool Matches(Pawn target)
         {
             var gate = Gate;
-            return gate != null && (PlayerOrder ? PlayerFootprintOrders.IsPlayerActor(pawn) : gate.Active) && pawn.Spawned &&
+            return gate != null && (PlayerOrder ? PlayerFootprintOrders.IsPlayerActor(pawn) : AIOrder ? FlightCombatAI.EligibleActor(pawn) && LowFlightCollision.IsLarge(pawn) && pawn.flight?.Flying!=true && FlightCombatAI.ValidEnemy(pawn,target) && target.flight?.Flying!=true : gate.Active) && pawn.Spawned &&
                 !pawn.Dead && !pawn.Downed && target != null && target == Victim &&
                 target != pawn && target.Spawned && !target.Dead && !target.Downed &&
                 target.Map == pawn.Map && (!PlayerOrder || pawn.HostileTo(target)) && (gate.RadiusFor(pawn) > 0 || gate.RadiusFor(target) > 0);
@@ -110,6 +112,8 @@ namespace MSKF
             Log.Message("[MSKF] Footprint melee replan " + failures + "/3: " + reason);
         }
 
+        private void MarkAIFailure() { if (AIOrder) FlightCombatAI.GroundFailed(pawn); }
+
         private void Advance()
         {
             try
@@ -120,7 +124,7 @@ namespace MSKF
                 int now = Find.TickManager.TicksGame;
                 if (!started) { started = true; startedAt = now; }
                 if (failures >= 3 || now - startedAt > 7200)
-                { pawn.pather.StopDead(); Log.Message("[MSKF] Footprint melee stopped: retry/time limit."); EndJobWith(JobCondition.Incompletable); return; }
+                { pawn.pather.StopDead(); Log.Message("[MSKF] Footprint melee stopped: retry/time limit."); MarkAIFailure(); EndJobWith(JobCondition.Incompletable); return; }
                 // A successful submission is not proof of damage. Do not start a second attack.
                 if (submitted)
                 {
@@ -177,7 +181,7 @@ namespace MSKF
                         (a,b) => FootprintClearance.CanStep(grid,width,height,a%width,a/width,b%width,b/width),
                         Budget, out route);
                     if (status != FootprintPathSearch.Status.Found)
-                    { route=null; Log.Message("[MSKF] Footprint melee approach refused: " + status); EndJobWith(JobCondition.Incompletable); return; }
+                    { route=null; Log.Message("[MSKF] Footprint melee approach refused: " + status); MarkAIFailure(); EndJobWith(JobCondition.Incompletable); return; }
                     index=0;
                     Log.Message("[MSKF] Footprint melee approach planned: " + route.Count + " steps.");
                 }
@@ -193,6 +197,7 @@ namespace MSKF
             catch (Exception ex)
             {
                 Log.Error("[MSKF] Footprint melee aborted: " + ex);
+                MarkAIFailure();
                 EndJobWith(JobCondition.Errored);
             }
         }
