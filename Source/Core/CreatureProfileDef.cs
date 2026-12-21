@@ -16,6 +16,7 @@ namespace MSKF
         public int collisionLength = 1;
         public bool independentPlayerControl;
         public bool experimentalGroundCollision;
+        public bool experimentalLowFlightCollision;
         public bool experimentalDirectionalCombat;
         public bool experimentalProjectileFootprint;
         public bool experimentalExplosionFootprint;
@@ -52,11 +53,13 @@ namespace MSKF
             if (collisionWidth < 1 || collisionLength < 1)
                 yield return "collision dimensions must be positive.";
             if (experimentalGroundCollision && (race == null || !FootprintMath.ValidSize(collisionWidth, collisionLength) ||
-                !allowGround || allowLowFlight || allowHighFlight || allowJump))
-                yield return "experimental collision requires a bound ground-only profile and an odd square (3, 5, 7 or 9 cells wide).";
-            if (experimentalProjectileFootprint && FootprintCollision.RadiusFor(this) == 0)
+                !allowGround || (allowLowFlight && !LowFlightCollision.ValidProfile(this)) || allowHighFlight || allowJump))
+                yield return "experimental ground collision requires a bound odd square (3, 5, 7 or 9), ground movement and no other movement mode except explicitly enabled low flight.";
+            if (experimentalLowFlightCollision && !LowFlightCollision.ValidProfile(this))
+                yield return "low-flight collision requires a bound 1x1 or odd 3–9 square ground/low-flight profile, with ground collision for large sizes.";
+            if (experimentalProjectileFootprint && (allowLowFlight || FootprintCollision.RadiusFor(this) == 0))
                 yield return "experimental projectile footprint requires an active-capable, bound ground-only square footprint.";
-            if (experimentalExplosionFootprint && FootprintCollision.RadiusFor(this) == 0)
+            if (experimentalExplosionFootprint && (allowLowFlight || FootprintCollision.RadiusFor(this) == 0))
                 yield return "experimental explosion footprint requires an active-capable, bound ground-only square footprint.";
             if (experimentalDirectionalCombat && !ValidDirectionalCombat)
                 yield return "experimental directional combat requires a bound race and finite damage multipliers from 0.05 to 10.";

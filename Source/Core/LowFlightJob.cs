@@ -8,8 +8,8 @@ using Verse.AI;
 
 namespace MSKF
 {
-    // Alpha 15.1: only the 1x1 flight prototype. Native JobDriver_Goto, flight
-    // tracker, path grid and save state; no custom path search or global patch.
+    // Native JobDriver_Goto and flight tracker; explicit registered flight profiles.
+    // Alpha 15.2 adds request-local footprint clearance and live placement checks.
     public sealed class LowFlightJob : JobDriver_Goto
     {
         private const string RaceName = "MSKF_TestLowFlight";
@@ -18,24 +18,15 @@ namespace MSKF
 
         private static bool Eligible(Pawn actor)
         {
-            if (actor == null || !actor.Spawned || actor.Dead || actor.Downed ||
-                actor.def.defName != RaceName || actor.flight == null || !actor.flight.CanEverFly)
-                return false;
-            var profiles = DefDatabase<CreatureProfileDef>.AllDefsListForReading
-                .Where(p => p.race == actor.def).ToArray();
-            if (profiles.Length != 1) return false;
-            var p1 = profiles[0];
-            return p1.allowGround && p1.allowLowFlight && !p1.allowHighFlight && !p1.allowJump &&
-                p1.collisionWidth == 1 && p1.collisionLength == 1 && !p1.ConfigErrors().Any();
+            return LowFlightCollision.IsReady && LowFlightCollision.Registered(actor) &&
+                actor.Spawned && !actor.Dead && !actor.Downed &&
+                actor.flight != null && actor.flight.CanEverFly;
         }
 
-        // Deliberately conservative landing cells for the first 1x1 trial.
+        private static int Radius(Pawn actor) => LowFlightCollision.Radius(actor.def);
+
         private static bool LandingCell(IntVec3 cell, Map map, Pawn actor)
-        {
-            return map != null && cell.InBounds(map) && cell.Standable(map) &&
-                !cell.GetThingList(map).Any(t => (t is Pawn && t != actor) ||
-                    t.def.category == ThingCategory.Building);
-        }
+            => LowFlightCollision.LandingClear(map, cell, Radius(actor), actor);
 
         private static void Reject(string reason)
         {
@@ -44,15 +35,35 @@ namespace MSKF
 
         [DebugAction("MSKF", "Spawn player low-flight test creature", actionType = DebugActionType.ToolMap,
             allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        private static void Spawn()
+        private static void SpawnOne() => Spawn(1);
+
+        [DebugAction("MSKF", "Spawn player low-flight test creature 3x3", actionType = DebugActionType.ToolMap,
+            allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnThree() => Spawn(3);
+
+        [DebugAction("MSKF", "Spawn player low-flight test creature 5x5", actionType = DebugActionType.ToolMap,
+            allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnFive() => Spawn(5);
+
+        [DebugAction("MSKF", "Spawn player low-flight test creature 7x7", actionType = DebugActionType.ToolMap,
+            allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnSeven() => Spawn(7);
+
+        [DebugAction("MSKF", "Spawn player low-flight test creature 9x9", actionType = DebugActionType.ToolMap,
+            allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnNine() => Spawn(9);
+
+        private static void Spawn(int size)
         {
             if (!Prefs.DevMode) return;
             var map = Find.CurrentMap;
             var cell = UI.MouseCell();
             if (!ModsConfig.BiotechActive || !IndependentPlayerControl.IsReady)
             { Reject("Biotech and independent player control required for player spawn; use native debug spawn otherwise."); return; }
-            if (!LandingCell(cell, map, null)) { Reject("Choose an empty standable cell."); return; }
-            var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(RaceName);
+            if (!LowFlightCollision.IsReady) { Reject("Native footprint hooks are unavailable."); return; }
+            if (!LowFlightCollision.LandingClear(map, cell, size / 2, null))
+            { Reject("Choose a completely empty standable footprint."); return; }
+            var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(RaceName + (size == 1 ? "" : size.ToString()));
             if (kind == null) { Reject("Test creature definition missing."); return; }
             try
             {
@@ -71,14 +82,16 @@ namespace MSKF
             var actor = Find.Selector.SingleSelectedThing as Pawn;
             var map = Find.CurrentMap;
             if (!Eligible(actor) || actor.Map != map)
-            { Reject("Select a standing 1x1 low-flight test creature."); return; }
+            { Reject("Select a standing registered low-flight test creature."); return; }
             if (actor.flight.Flying || !actor.flight.CanFlyNow)
             { Reject("Wait until the current flight and cooldown have finished."); return; }
+            if (!LandingCell(actor.Position, map, actor))
+            { Reject("The entire takeoff footprint must be clear."); return; }
             var destination = UI.MouseCell();
             if (destination == actor.Position || !LandingCell(destination, map, actor) ||
                 Math.Abs(destination.x - actor.Position.x) > MaxOrderDistance ||
                 Math.Abs(destination.z - actor.Position.z) > MaxOrderDistance)
-            { Reject("Choose a different empty ground cell within 20 cells."); return; }
+            { Reject("Choose a different completely clear landing footprint within 20 cells."); return; }
             var def = DefDatabase<JobDef>.GetNamedSilentFail(JobName);
             if (def == null) { Reject("Flight job definition missing."); return; }
             try
@@ -100,14 +113,15 @@ namespace MSKF
             if (!Eligible(actor) || actor.CurJob?.def.defName != JobName || !actor.flight.Flying)
             { Reject("Select the test creature during its flight job."); return; }
             if (!LandingCell(actor.Position, actor.Map, actor))
-            { Reject("Current cell is not safe for landing; let the flight finish."); return; }
+            { Reject("Current footprint is not safe for landing; let the flight finish."); return; }
             actor.flight.ForceLand();
             actor.jobs.EndCurrentJob(JobCondition.InterruptForced);
         }
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return Eligible(pawn) && LandingCell(job.targetA.Cell, pawn.Map, pawn) &&
+            return Eligible(pawn) && !job.targetA.HasThing && LandingCell(pawn.Position, pawn.Map, pawn) &&
+                LandingCell(job.targetA.Cell, pawn.Map, pawn) &&
                 base.TryMakePreToilReservations(errorOnFailed);
         }
 
@@ -122,12 +136,12 @@ namespace MSKF
             AddFinishAction(condition =>
             {
                 if (condition != JobCondition.Succeeded || !Eligible(pawn)) return;
-                if (LandingCell(pawn.Position, pawn.Map, pawn))
+                if (pawn.Position == job.targetA.Cell && LandingCell(pawn.Position, pawn.Map, pawn))
                 {
                     pawn.flight.ForceLand();
                     Log.Message("[MSKF] Low-flight job arrived; native landing requested for " + pawn.ThingID);
                 }
-                else Log.Warning("[MSKF] Low-flight destination changed. Native interruption/landing rules apply.");
+                else Log.Warning("[MSKF] Low-flight destination changed. Native interruption/landing rules apply; emergency recovery is not implemented.");
             });
             var awaitNativeFlight = ToilMaker.MakeToil("MSKF await native flight notification");
             awaitNativeFlight.defaultCompleteMode = ToilCompleteMode.Never;

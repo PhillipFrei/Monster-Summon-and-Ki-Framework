@@ -45,3 +45,8 @@ Only original project code and distributable assets belong here. Do not commit p
 ## Alpha.15.1 — native low flight, 1x1 prototype
 
 Separate 1x1 rune drone, native flight tracker and native Goto driver/path grid. Explicit Dev Mode flight orders to empty ground cells, native landing and cooldown, no custom flight path search or global hooks. Large ground golems and unbound dragon/wolf profiles are unchanged. Prototype stats (30-second nominal flight, 3-second cooldown, 20-cell order bounds) are not balanced. Native obstacle and interruption behavior must be verified in the later cumulative runtime test. See Documentation/TEST-0.0.1-alpha.15.1.md.
+
+
+## Alpha.15.2 — size-aware low-flight clearance
+
+Five separate 1x1, 3x3, 5x5, 7x7, 9x9 flight test profiles. Native Flying PathGrid plus the existing request-local clearance customizer and shared centered-square geometry; live validation at each step and conservative full-footprint takeoff/landing checks. Ground pawns are not obstacles in the flight layer; other flyers and high obstacles are. The four original ground golems remain ground-only. No new hitboxes, emergency recovery or autonomous flight AI. See Documentation/TEST-0.0.1-alpha.15.2.md.

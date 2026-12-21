@@ -29,23 +29,25 @@ namespace MSKF
 
         internal bool Active => active && Prefs.DevMode;
         internal bool PathingActive => Active && pathingActive;
-        internal bool ActiveFor(Pawn pawn) => Active ||
+        internal bool ActiveFor(Pawn pawn) => Active || LowFlightCollision.IsLarge(pawn) ||
             (PlayerFootprintOrders.IsPlayerJob(pawn) && PlayerFootprintOrders.IsPlayerActor(pawn));
         internal bool PathingActiveFor(Pawn pawn) => PathingActive ||
+            (!playerPathingFaulted && FootprintPathing.IsReady && LowFlightCollision.IsLarge(pawn)) ||
             (!playerPathingFaulted && FootprintPathing.IsReady && PlayerFootprintOrders.IsPlayerJob(pawn) &&
             PlayerFootprintOrders.IsPlayerActor(pawn));
 
         internal static int RadiusFor(CreatureProfileDef profile)
         {
             return profile != null && profile.experimentalGroundCollision && profile.race != null && profile.HasExpectedBody &&
-                profile.allowGround && !profile.allowLowFlight && !profile.allowHighFlight && !profile.allowJump &&
+                profile.allowGround && (!profile.allowLowFlight || LowFlightCollision.ValidProfile(profile)) && !profile.allowHighFlight && !profile.allowJump &&
                 FootprintMath.ValidSize(profile.collisionWidth, profile.collisionLength)
                 ? profile.collisionWidth / 2 : 0;
         }
 
         internal int RadiusFor(Pawn pawn)
         {
-            if (pawn == null || pawn.Dead || pawn.Downed || !pawn.Spawned || pawn.Map != map) return 0;
+            if (pawn == null || pawn.Dead || pawn.Downed || !pawn.Spawned || pawn.Map != map || LowFlightCollision.InFlight(pawn)) return 0;
+            if (LowFlightCollision.IsLarge(pawn)) return LowFlightCollision.Radius(pawn.def);
             return (Active && radii.TryGetValue(pawn.def, out int r)) ? r : PlayerFootprintOrders.RadiusFor(pawn.def);
         }
 
@@ -132,6 +134,16 @@ namespace MSKF
         private static bool BeforeEnter(Pawn_PathFollower __instance, Pawn ___pawn, IntVec3 ___nextCell)
         {
             if (___pawn == null || !___pawn.Spawned || ___pawn.Dead || ___pawn.Downed) return true;
+            // Only explicitly registered flight-capable pawns use this policy.
+            if (LowFlightCollision.InFlight(___pawn))
+            {
+                try { if (LowFlightCollision.CanStep(___pawn, ___nextCell)) return true; }
+                catch (Exception ex) { Log.Error("[MSKF] Flight clearance failed: " + ex); }
+                __instance.StopDead();
+                ___pawn.jobs?.curDriver?.Notify_PatherFailed();
+                Log.Warning("[MSKF] Low-flight step blocked: " + ___nextCell);
+                return false;
+            }
             var meleeJob = ___pawn.jobs?.curDriver as FootprintMeleeJob;
             bool playerJob = PlayerFootprintOrders.IsPlayerJob(___pawn);
             if (playerJob && (!PlayerFootprintOrders.IsPlayerActor(___pawn) ||
@@ -153,7 +165,14 @@ namespace MSKF
             var state = ___pawn.Map?.GetComponent<FootprintCollision>();
             if (state == null || !state.ActiveFor(___pawn))
             {
-                if (meleeJob == null) return true;
+                if (meleeJob == null)
+                {
+                    // Ordinary walkers must not enter the footprint of a landed flight prototype.
+                    if (state == null || !state.BlockedByLandedFlight(___pawn, ___nextCell)) return true;
+                    __instance.StopDead();
+                    ___pawn.jobs?.curDriver?.Notify_PatherFailed();
+                    return false;
+                }
                 __instance.StopDead();
                 meleeJob.Notify_PatherFailed();
                 return false;
@@ -253,7 +272,7 @@ namespace MSKF
                 }
             foreach (var other in map.mapPawns.AllPawnsSpawned)
             {
-                if (other == pawn || other.Dead || other.Downed || !other.Spawned || other.Map != map) continue;
+                if (other == pawn || other.Dead || other.Downed || !other.Spawned || other.Map != map || LowFlightCollision.InFlight(other)) continue;
                 FootprintClearance.MarkSquare(obstacles, width, height, other.Position.x, other.Position.z, RadiusFor(other));
             }
 
@@ -269,7 +288,7 @@ namespace MSKF
             {
                 if (thing == actor || thing == victim) continue;
                 if (thing is Pawn other)
-                { if (!other.Dead && !other.Downed) return false; }
+                { if (!other.Dead && !other.Downed && !LowFlightCollision.InFlight(other)) return false; }
                 else if (thing is Building_Door door)
                 { if (!door.Open) return false; }
                 else if (thing.def.passability == Traversability.Impassable) return false;
@@ -328,6 +347,20 @@ namespace MSKF
             Log.Message("[MSKF] Footprint BLOCK: " + pawn.def.defName + " -> " + cell + " (" + reason + ")");
         }
 
+        private bool BlockedByLandedFlight(Pawn pawn, IntVec3 next)
+        {
+            if (next == pawn.Position || pawn.flight?.Flying == true && pawn.CurJob?.flying == true) return false;
+            RefreshRegistered();
+            foreach (var other in registered)
+            {
+                if (other == pawn || !LowFlightCollision.IsLarge(other) || LowFlightCollision.InFlight(other)) continue;
+                int radius = RadiusFor(other);
+                if (radius > 0 && FootprintMath.BlocksOverlap(pawn.Position.x, pawn.Position.z,
+                    next.x, next.z, 0, other.Position.x, other.Position.z, radius)) return true;
+            }
+            return false;
+        }
+
         private bool Blocked(Pawn pawn, IntVec3 next, out string reason)
         {
             reason = null;
@@ -373,7 +406,7 @@ namespace MSKF
                         if (thing == pawn) continue;
                         if (thing is Pawn otherPawn)
                         {
-                            if (!otherPawn.Dead && !otherPawn.Downed)
+                            if (!otherPawn.Dead && !otherPawn.Downed && !LowFlightCollision.InFlight(otherPawn))
                             { reason = "standing pawn"; return true; }
                         }
                         else if (thing is Building_Door door)

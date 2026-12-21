@@ -355,6 +355,7 @@
   </MSKF.CreatureProfileDef>
   <MSKF.CreatureProfileDef>
     <defName>MSKF_TestLowFlightProfile</defName>
+    <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
     <label>low-flight test drone profile</label>
     <race>MSKF_TestLowFlight</race>
     <drawWidth>1</drawWidth><drawHeight>1</drawHeight>
@@ -362,5 +363,53 @@
     <independentPlayerControl>true</independentPlayerControl>
     <allowGround>true</allowGround><allowLowFlight>true</allowLowFlight>
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
+  </MSKF.CreatureProfileDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_TestLowFlight3Profile</defName>
+    <label>low-flight test drone 3x3 profile</label>
+    <race>MSKF_TestLowFlight3</race>
+    <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
+    <collisionWidth>3</collisionWidth><collisionLength>3</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl>
+    <allowGround>true</allowGround><allowLowFlight>true</allowLowFlight>
+    <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
+    <experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+  </MSKF.CreatureProfileDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_TestLowFlight5Profile</defName>
+    <label>low-flight test drone 5x5 profile</label>
+    <race>MSKF_TestLowFlight5</race>
+    <drawWidth>5</drawWidth><drawHeight>5</drawHeight>
+    <collisionWidth>5</collisionWidth><collisionLength>5</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl>
+    <allowGround>true</allowGround><allowLowFlight>true</allowLowFlight>
+    <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
+    <experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+  </MSKF.CreatureProfileDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_TestLowFlight7Profile</defName>
+    <label>low-flight test drone 7x7 profile</label>
+    <race>MSKF_TestLowFlight7</race>
+    <drawWidth>7</drawWidth><drawHeight>7</drawHeight>
+    <collisionWidth>7</collisionWidth><collisionLength>7</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl>
+    <allowGround>true</allowGround><allowLowFlight>true</allowLowFlight>
+    <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
+    <experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
+  </MSKF.CreatureProfileDef>
+  <MSKF.CreatureProfileDef>
+    <defName>MSKF_TestLowFlight9Profile</defName>
+    <label>low-flight test drone 9x9 profile</label>
+    <race>MSKF_TestLowFlight9</race>
+    <drawWidth>9</drawWidth><drawHeight>9</drawHeight>
+    <collisionWidth>9</collisionWidth><collisionLength>9</collisionLength>
+    <independentPlayerControl>true</independentPlayerControl>
+    <allowGround>true</allowGround><allowLowFlight>true</allowLowFlight>
+    <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
+    <experimentalGroundCollision>true</experimentalGroundCollision>
+    <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
   </MSKF.CreatureProfileDef>
 </Defs>

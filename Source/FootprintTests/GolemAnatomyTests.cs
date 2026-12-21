@@ -64,7 +64,7 @@ internal static class GolemAnatomyTests
             Load("TestGolemSizes.xml").Elements("ThingDef")).ToArray();
         var profiles = Load("CreatureProfiles.xml").Elements("MSKF.CreatureProfileDef").ToArray();
         Check(allRaces.Length==4,"four size variants");
-        Check(profiles.Length==7 && profiles.Count(p=>p.Element("race")==null)==2,"seven profiles; wolf/dragon unbound");
+        Check(profiles.Length==11 && profiles.Count(p=>p.Element("race")==null)==2,"eleven profiles; wolf/dragon unbound");
         foreach (var size in new[]{3,5,7,9})
         {
             string id = "MSKF_TestGolem" + (size==3?"":size.ToString(CultureInfo.InvariantCulture));

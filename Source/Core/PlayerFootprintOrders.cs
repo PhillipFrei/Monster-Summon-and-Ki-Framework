@@ -88,7 +88,7 @@ namespace MSKF
                 if(AllowsPart(___pawn,"groundMove"))return true;
                 __result=false;return false;
             }
-            if(__0.def==JobDefOf.AttackMelee && __0.targetA.Thing is Pawn victim && victim!=___pawn &&
+            if(__0.def==JobDefOf.AttackMelee && ___pawn.kindDef.canMeleeAttack && __0.targetA.Thing is Pawn victim && victim!=___pawn &&
                 victim.Spawned && !victim.Dead && !victim.Downed && victim.Map==___pawn.Map && ___pawn.HostileTo(victim))
             {
                 if(!AllowsPart(___pawn,"melee")){__result=false;return false;}

@@ -69,8 +69,10 @@ namespace MSKF
             pawn = pawn ?? traverseParms.pawn;
             if (pawn == null || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.Map != ___map) return;
             var state = ___map.GetComponent<FootprintCollision>();
-            if (state == null || !state.PathingActiveFor(pawn) || state.RadiusFor(pawn) == 0) return;
-            customizer = new ClearanceCustomizer(__instance, state, pawn);
+            if (state == null) return;
+            bool flight = LowFlightCollision.InFlight(pawn);
+            if (!flight && (!state.PathingActiveFor(pawn) || state.RadiusFor(pawn) == 0)) return;
+            customizer = new ClearanceCustomizer(__instance, state, pawn, flight);
         }
 
         private static void AfterComplete(PathFinder __instance)
@@ -109,12 +111,14 @@ namespace MSKF
             private readonly PathFinder owner;
             private readonly FootprintCollision state;
             private readonly Pawn pawn;
+            private readonly bool flight;
 
-            internal ClearanceCustomizer(PathFinder owner, FootprintCollision state, Pawn pawn)
+            internal ClearanceCustomizer(PathFinder owner, FootprintCollision state, Pawn pawn, bool flight)
             {
                 this.owner = owner;
                 this.state = state;
                 this.pawn = pawn;
+                this.flight = flight;
             }
 
             public NativeArray<ushort> GetOffsetGrid()
@@ -122,16 +126,18 @@ namespace MSKF
                 // Called when the native grid job is parameterized, not on its worker thread.
                 // The snapshot includes current obstacles at job scheduling time.
                 Map map = pawn.Map;
-                if (map == null || !state.PathingActiveFor(pawn) || !pawn.Spawned || pawn.Dead || pawn.Downed)
+                if (map == null || !pawn.Spawned || pawn.Dead || pawn.Downed ||
+                    (flight ? !LowFlightCollision.InFlight(pawn) : !state.PathingActiveFor(pawn)))
                     return Publish(owner, Array.Empty<ushort>());
                 try
                 {
-                    var values = state.BuildPathClearance(pawn);
+                    var values = flight ? LowFlightCollision.Build(map, pawn) : state.BuildPathClearance(pawn);
                     return Publish(owner, values);
                 }
                 catch (Exception ex)
                 {
-                    state.DisablePathing(ex);
+                    if (flight) Log.Error("[MSKF] Flight path clearance unavailable; live flight gate retained: " + ex);
+                    else state.DisablePathing(ex);
                     // An empty grid is explicitly supported by the native pathfinder.
                     // Keep the separate movement gate in place if custom geometry fails.
                     return Publish(owner, Array.Empty<ushort>());
