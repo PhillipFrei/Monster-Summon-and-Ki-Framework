@@ -4,6 +4,8 @@
     <defName>MSKF_TestGolemProfile</defName>
     <label>test golem profile</label>
     <race>MSKF_TestGolem</race>
+    <aiModes><li>HoldPosition</li><li>GroundCombat</li></aiModes>
+    <defaultAIMode>GroundCombat</defaultAIMode>
     <expectedBody>MSKF_GolemBody</expectedBody>
     <independentPlayerControl>true</independentPlayerControl>
     <suppressionAura>
@@ -103,6 +105,8 @@
     <defName>MSKF_TestGolem5Profile</defName>
     <label>test golem 5x5 profile</label>
     <race>MSKF_TestGolem5</race>
+    <aiModes><li>HoldPosition</li><li>GroundCombat</li></aiModes>
+    <defaultAIMode>GroundCombat</defaultAIMode>
     <expectedBody>MSKF_GolemBody</expectedBody>
     <independentPlayerControl>true</independentPlayerControl>
     <suppressionAura>
@@ -189,6 +193,8 @@
     <defName>MSKF_TestGolem7Profile</defName>
     <label>test golem 7x7 profile</label>
     <race>MSKF_TestGolem7</race>
+    <aiModes><li>HoldPosition</li><li>GroundCombat</li></aiModes>
+    <defaultAIMode>GroundCombat</defaultAIMode>
     <expectedBody>MSKF_GolemBody</expectedBody>
     <independentPlayerControl>true</independentPlayerControl>
     <suppressionAura>
@@ -275,6 +281,8 @@
     <defName>MSKF_TestGolem9Profile</defName>
     <label>test golem 9x9 profile</label>
     <race>MSKF_TestGolem9</race>
+    <aiModes><li>HoldPosition</li><li>GroundCombat</li></aiModes>
+    <defaultAIMode>GroundCombat</defaultAIMode>
     <expectedBody>MSKF_GolemBody</expectedBody>
     <independentPlayerControl>true</independentPlayerControl>
     <suppressionAura>
@@ -363,6 +371,8 @@
     <autonomousLowFlightCombat>true</autonomousLowFlightCombat>
     <label>low-flight test drone profile</label>
     <race>MSKF_TestLowFlight</race>
+    <aiModes><li>HoldPosition</li><li>GroundCombat</li><li>MobileCombat</li></aiModes>
+    <defaultAIMode>MobileCombat</defaultAIMode>
     <expectedBody>MSKF_FlyerBody</expectedBody>
     <emergencyCrashDamage>8</emergencyCrashDamage>
     <partAbilityRules>
@@ -386,6 +396,8 @@
     <defName>MSKF_TestLowFlight3Profile</defName>
     <label>low-flight test drone 3x3 profile</label>
     <race>MSKF_TestLowFlight3</race>
+    <aiModes><li>HoldPosition</li><li>GroundCombat</li><li>MobileCombat</li></aiModes>
+    <defaultAIMode>MobileCombat</defaultAIMode>
     <expectedBody>MSKF_FlyerBody</expectedBody>
     <emergencyCrashDamage>12</emergencyCrashDamage>
     <partAbilityRules>
@@ -418,6 +430,8 @@
     <defName>MSKF_TestLowFlight5Profile</defName>
     <label>low-flight test drone 5x5 profile</label>
     <race>MSKF_TestLowFlight5</race>
+    <aiModes><li>HoldPosition</li><li>GroundCombat</li><li>MobileCombat</li></aiModes>
+    <defaultAIMode>MobileCombat</defaultAIMode>
     <expectedBody>MSKF_FlyerBody</expectedBody>
     <emergencyCrashDamage>16</emergencyCrashDamage>
     <partAbilityRules>
@@ -450,6 +464,8 @@
     <defName>MSKF_TestLowFlight7Profile</defName>
     <label>low-flight test drone 7x7 profile</label>
     <race>MSKF_TestLowFlight7</race>
+    <aiModes><li>HoldPosition</li><li>GroundCombat</li><li>MobileCombat</li></aiModes>
+    <defaultAIMode>MobileCombat</defaultAIMode>
     <expectedBody>MSKF_FlyerBody</expectedBody>
     <emergencyCrashDamage>20</emergencyCrashDamage>
     <partAbilityRules>
@@ -482,6 +498,8 @@
     <defName>MSKF_TestLowFlight9Profile</defName>
     <label>low-flight test drone 9x9 profile</label>
     <race>MSKF_TestLowFlight9</race>
+    <aiModes><li>HoldPosition</li><li>GroundCombat</li><li>MobileCombat</li></aiModes>
+    <defaultAIMode>MobileCombat</defaultAIMode>
     <expectedBody>MSKF_FlyerBody</expectedBody>
     <emergencyCrashDamage>24</emergencyCrashDamage>
     <partAbilityRules>

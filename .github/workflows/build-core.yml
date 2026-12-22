@@ -47,6 +47,11 @@ jobs:
           if ($combat.Defs.JobDef.defName -ne 'MSKF_CombatFootprintMelee' -or $combat.Defs.JobDef.driverClass -ne 'MSKF.FootprintMeleeJob' -or $combat.Defs.JobDef.tryStartFlying -ne 'false') { throw 'Incorrect unified ground melee job' }
           [xml]$profiles = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/CreatureProfiles.xml' -Raw
           if ($profiles.Defs.'MSKF.CreatureProfileDef'.Count -ne 11) { throw 'Expected eleven creature profiles' }
+          $aiProfiles = @($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.aiModes.li })
+          if ($aiProfiles.Count -ne 9) { throw 'Expected nine opted-in AI profiles' }
+          if (@($aiProfiles | Where-Object { $_.aiModes.li -contains 'HoldPosition' -and $_.aiModes.li -contains 'GroundCombat' }).Count -ne 9) { throw 'Missing shared AI modes' }
+          if (@($aiProfiles | Where-Object { $_.defaultAIMode -eq 'MobileCombat' -and $_.aiModes.li -contains 'MobileCombat' -and $_.autonomousLowFlightCombat -eq 'true' }).Count -ne 5) { throw 'Expected five mobile flight AI profiles' }
+          if (@($aiProfiles | Where-Object { $_.defaultAIMode -eq 'GroundCombat' -and $_.aiModes.li -notcontains 'MobileCombat' }).Count -ne 4) { throw 'Expected four ground-only AI profiles' }
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.unifiedMeleeCombat -eq 'true' -and $_.experimentalGroundCollision -eq 'true' -and [int]$_.collisionWidth -in @(3,5,7,9) }).Count -ne 8) { throw 'Expected eight valid large melee combat profiles' }
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.experimentalProjectileFootprint -eq 'true' }).Count -ne 4) { throw 'Expected four opt-in projectile footprints' }
           if (@($profiles.Defs.'MSKF.CreatureProfileDef' | Where-Object { $_.experimentalExplosionFootprint -eq 'true' }).Count -ne 4) { throw 'Expected four opt-in explosion footprints' }
@@ -92,7 +97,7 @@ jobs:
           if (@($probes.Defs.AbilityDef | Where-Object { $_.defName }).Count -ne 3) { throw 'Expected three native execution probe definitions' }
           foreach ($language in @('English','German')) {
             [xml]$keys = Get-Content "$core/1.7/Languages/$language/Keyed/MSKF_Gizmos.xml" -Raw
-            if (-not $keys.LanguageData.MSKF_AuraPsychic -or -not $keys.LanguageData.MSKF_Footprint) { throw "Missing $language gizmo keys" }
+            if (-not $keys.LanguageData.MSKF_AuraPsychic -or -not $keys.LanguageData.MSKF_Footprint -or -not $keys.LanguageData.MSKF_AI_Toggle -or -not $keys.LanguageData.MSKF_AI_MobileCombat) { throw "Missing $language gizmo keys" }
           }
           [xml]$sizes = Get-Content 'dist/MonsterSummonAndKiFrameworkTestCreatures/1.7/Defs/TestGolemSizes.xml' -Raw
           foreach ($n in @(5,7,9)) {
@@ -113,9 +118,9 @@ jobs:
             if (-not (Test-Path (Join-Path $mirrorRoot "Golem_$dir.png"))) { throw "Missing native mirror $dir" }
           }
           if (Test-Path (Join-Path $mirrorRoot 'Golem_west.png')) { throw 'Native mirror trial must leave west absent' }
-          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.16.2.zip'
+          Compress-Archive -Path 'dist/MonsterSummonAndKiFramework','dist/MonsterSummonAndKiFrameworkTestCreatures' -DestinationPath 'dist/MSKF_0.0.1-alpha.16.3.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MSKF-0.0.1-alpha.16.2
-          path: dist/MSKF_0.0.1-alpha.16.2.zip
+          name: MSKF-0.0.1-alpha.16.3
+          path: dist/MSKF_0.0.1-alpha.16.3.zip
           if-no-files-found: error

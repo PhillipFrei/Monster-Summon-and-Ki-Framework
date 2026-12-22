@@ -31,7 +31,7 @@ namespace MSKF
             {
                 if (group.Count() != 1) continue;
                 var profile = group.Single();
-                if (profile.independentPlayerControl && !profile.ConfigErrors().Any())
+                if ((profile.independentPlayerControl || profile.aiModes?.Count>0) && !profile.ConfigErrors().Any())
                     profiles.Add(profile.race, profile);
             }
             if (profiles.Count == 0) return;

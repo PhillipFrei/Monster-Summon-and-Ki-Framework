@@ -19,4 +19,13 @@
   <MSKF_AuraBlocked>MSKF: suppression aura – {0} ({1})</MSKF_AuraBlocked>
   <MSKF_Footprint>Footprint</MSKF_Footprint>
   <MSKF_FootprintDesc>Show the shared footprint and facing/movement direction. No separate hit zones.</MSKF_FootprintDesc>
+  <MSKF_AI_Toggle>Monster AI</MSKF_AI_Toggle>
+  <MSKF_AI_ToggleDesc>Enables the additional tactical AI of this creature. Undrafted native duties remain in place. Manual orders take priority.</MSKF_AI_ToggleDesc>
+  <MSKF_AI_Undrafted>Draft the creature for autonomous pursuit. While undrafted, AI only extends native combat decisions.</MSKF_AI_Undrafted>
+  <MSKF_AI_HoldPosition>Hold position</MSKF_AI_HoldPosition>
+  <MSKF_AI_HoldPositionDesc>No additional autonomous pursuit or flight maneuvers. Drafted creatures retain native combat readiness.</MSKF_AI_HoldPositionDesc>
+  <MSKF_AI_GroundCombat>Ground combat</MSKF_AI_GroundCombat>
+  <MSKF_AI_GroundCombatDesc>With AI enabled, autonomously engage native enemies on the ground, without automatic flight maneuvers.</MSKF_AI_GroundCombatDesc>
+  <MSKF_AI_MobileCombat>Mobile flight combat</MSKF_AI_MobileCombat>
+  <MSKF_AI_MobileCombatDesc>With AI enabled, extend native ground combat decisions with checked low-flight approaches and safe landings.</MSKF_AI_MobileCombatDesc>
 </LanguageData>

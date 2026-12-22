@@ -33,7 +33,7 @@ namespace MSKF
         {
             if (!Autonomous) return true;
             var enemy = job.targetB.Thing as Pawn;
-            return FlightCombatAI.EligibleActor(pawn) && FlightCombatAI.ValidEnemy(pawn,enemy) &&
+            return FlightCombatAI.EligibleActor(pawn) && (!MonsterAIState.Owns(pawn)||pawn.Drafted) && FlightCombatAI.ValidEnemy(pawn,enemy) &&
                 job.targetC.Cell.IsValid &&
                 FlightCombatMath.Distance(enemy.Position.x,enemy.Position.z,
                     job.targetC.Cell.x,job.targetC.Cell.z) <= FlightCombatMath.TargetMoveLimit;

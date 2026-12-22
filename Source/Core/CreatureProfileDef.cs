@@ -19,6 +19,10 @@ namespace MSKF
         public bool unifiedMeleeCombat;
         public bool experimentalLowFlightCollision;
         public bool autonomousLowFlightCombat;
+        // An empty list keeps legacy/native AI. NPC default is profile-specific,
+        // player tactical autonomy is initially off.
+        public List<MonsterAIMode> aiModes = new List<MonsterAIMode>();
+        public MonsterAIMode defaultAIMode = MonsterAIMode.GroundCombat;
         // Opt-in capacity for large landings, independent of the provisional pawn stats.
         public int landingCrushMaxHitPoints;
         public float emergencyCrashDamage;
@@ -80,6 +84,7 @@ namespace MSKF
             foreach (var error in FlightHealth.ConfigErrors(this)) yield return error;
             foreach (var error in FlightCombatAI.ConfigErrors(this)) yield return error;
             foreach (var error in GroundMeleeCombat.ConfigErrors(this)) yield return error;
+            foreach (var error in MonsterAI.ConfigErrors(this)) yield return error;
             foreach (var error in SuppressionConfig.Errors(this)) yield return error;
             foreach (var error in PartAbilityRules.ConfigErrors(this)) yield return error;
             foreach (var error in ProtectionRules.ConfigErrors(this)) yield return error;

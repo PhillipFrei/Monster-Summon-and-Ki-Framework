@@ -65,7 +65,7 @@ namespace MSKF
 
         internal static bool EligibleActor(Pawn pawn) =>
             IsReady && pawn!=null && profiles.ContainsKey(pawn.def) && pawn.Spawned && !pawn.Dead &&
-            !pawn.Downed && !pawn.Drafted && pawn.CurJob?.playerForced!=true && pawn.flight!=null;
+            !pawn.Downed && MonsterAI.AllowsFlight(pawn) && pawn.CurJob?.playerForced!=true && pawn.flight!=null;
 
         internal static bool ValidEnemy(Pawn pawn,Pawn enemy) =>
             pawn!=null && enemy!=null && enemy!=pawn && enemy.Spawned && !enemy.Dead && !enemy.Downed &&

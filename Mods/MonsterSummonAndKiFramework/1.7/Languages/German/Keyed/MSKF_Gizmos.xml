@@ -19,4 +19,13 @@
   <MSKF_AuraBlocked>MSKF: Unterdrückungsaura – {0} ({1})</MSKF_AuraBlocked>
   <MSKF_Footprint>Kollisionsfläche</MSKF_Footprint>
   <MSKF_FootprintDesc>Zeigt die gemeinsame Kollisionsfläche und Blick-/Bewegungsrichtung. Keine separaten Trefferzonen.</MSKF_FootprintDesc>
+  <MSKF_AI_Toggle>Monster-KI</MSKF_AI_Toggle>
+  <MSKF_AI_ToggleDesc>Schaltet die zusätzliche taktische KI dieser Kreatur ein oder aus. Außerhalb der Kampfbereitschaft bleiben native Aufgaben bestehen. Manuelle Befehle haben Vorrang.</MSKF_AI_ToggleDesc>
+  <MSKF_AI_Undrafted>Für selbstständige Verfolgung die Kreatur in Kampfbereitschaft versetzen. Sonst erweitert die KI nur native Kampfsituationen.</MSKF_AI_Undrafted>
+  <MSKF_AI_HoldPosition>Position halten</MSKF_AI_HoldPosition>
+  <MSKF_AI_HoldPositionDesc>Keine zusätzliche selbstständige Verfolgung oder Flugmanöver. Kampfbereite Kreaturen bleiben in der nativen Kampfbereitschaft.</MSKF_AI_HoldPositionDesc>
+  <MSKF_AI_GroundCombat>Bodenkampf</MSKF_AI_GroundCombat>
+  <MSKF_AI_GroundCombatDesc>Bei aktiver KI selbstständig native Gegner am Boden bekämpfen, ohne automatische Flugmanöver.</MSKF_AI_GroundCombatDesc>
+  <MSKF_AI_MobileCombat>Mobiler Flugkampf</MSKF_AI_MobileCombat>
+  <MSKF_AI_MobileCombatDesc>Bei aktiver KI native Bodenkampfentscheidungen um geprüfte Tiefflüge und sichere Landungen ergänzen.</MSKF_AI_MobileCombatDesc>
 </LanguageData>
