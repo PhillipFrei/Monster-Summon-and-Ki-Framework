@@ -108,8 +108,9 @@ namespace MSKF
             var destination = UI.MouseCell();
             if (destination == actor.Position || !LandingCell(destination, map, actor) ||
                 Math.Abs(destination.x - actor.Position.x) > MaxOrderDistance ||
-                Math.Abs(destination.z - actor.Position.z) > MaxOrderDistance)
-            { Reject("Choose a permitted landing footprint within 20 cells."); return; }
+                Math.Abs(destination.z - actor.Position.z) > MaxOrderDistance ||
+                !LowFlightCollision.HasAirRoute(actor,destination))
+            { Reject("Choose a permitted landing footprint within 20 cells with a clear air route."); return; }
             var def = DefDatabase<JobDef>.GetNamedSilentFail(JobName);
             if (def == null) { Reject("Flight job definition missing."); return; }
             try
@@ -138,7 +139,7 @@ namespace MSKF
         {
             return Eligible(pawn) && FlightHealth.Allows(pawn, out _) &&
                 !job.targetA.HasThing && LowFlightCollision.TakeoffClear(pawn.Map, pawn.Position, Radius(pawn), pawn) &&
-                LandingCell(job.targetA.Cell, pawn.Map, pawn) &&
+                LandingCell(job.targetA.Cell, pawn.Map, pawn) && LowFlightCollision.HasAirRoute(pawn, job.targetA.Cell) &&
                 (!Autonomous || CombatTargetStillValid() && !pawn.flight.Flying && pawn.flight.CanFlyNow && LowFlightCollision.NonCrushingLandingClear(
                     pawn.Map,job.targetA.Cell,Radius(pawn),pawn)) &&
                 base.TryMakePreToilReservations(errorOnFailed);

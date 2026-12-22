@@ -71,8 +71,9 @@ namespace MSKF
             var state = ___map.GetComponent<FootprintCollision>();
             if (state == null) return;
             bool flight = LowFlightCollision.InFlight(pawn);
-            if (!flight && (!state.PathingActiveFor(pawn) || state.RadiusFor(pawn) == 0)) return;
-            customizer = new ClearanceCustomizer(__instance, state, pawn, flight);
+            bool small = !flight && state.NeedsSmallPathClearance(pawn);
+            if (!flight && !small && (!state.PathingActiveFor(pawn) || state.RadiusFor(pawn) == 0)) return;
+            customizer = new ClearanceCustomizer(__instance, state, pawn, flight, small);
         }
 
         private static void AfterComplete(PathFinder __instance)
@@ -111,14 +112,15 @@ namespace MSKF
             private readonly PathFinder owner;
             private readonly FootprintCollision state;
             private readonly Pawn pawn;
-            private readonly bool flight;
+            private readonly bool flight, small;
 
-            internal ClearanceCustomizer(PathFinder owner, FootprintCollision state, Pawn pawn, bool flight)
+            internal ClearanceCustomizer(PathFinder owner, FootprintCollision state, Pawn pawn, bool flight, bool small)
             {
                 this.owner = owner;
                 this.state = state;
                 this.pawn = pawn;
                 this.flight = flight;
+                this.small = small;
             }
 
             public NativeArray<ushort> GetOffsetGrid()
@@ -127,11 +129,11 @@ namespace MSKF
                 // The snapshot includes current obstacles at job scheduling time.
                 Map map = pawn.Map;
                 if (map == null || !pawn.Spawned || pawn.Dead || pawn.Downed ||
-                    (flight ? !LowFlightCollision.InFlight(pawn) : !state.PathingActiveFor(pawn)))
+                    (flight ? !LowFlightCollision.InFlight(pawn) : small ? !state.NeedsSmallPathClearance(pawn) : !state.PathingActiveFor(pawn)))
                     return Publish(owner, Array.Empty<ushort>());
                 try
                 {
-                    var values = flight ? LowFlightCollision.Build(map, pawn) : state.BuildPathClearance(pawn);
+                    var values = flight ? LowFlightCollision.Build(map, pawn) : small ? state.BuildSmallPathClearance(pawn) : state.BuildPathClearance(pawn);
                     return Publish(owner, values);
                 }
                 catch (Exception ex)

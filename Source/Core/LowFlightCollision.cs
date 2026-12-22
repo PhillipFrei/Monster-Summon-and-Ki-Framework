@@ -204,6 +204,23 @@ namespace MSKF
             return FootprintClearance.Build(obstacles, width, height, radius);
         }
 
+        // Pure preflight route check on the same size-aware air grid used by
+        // native requests. Native movement still owns travel and actual flight time.
+        internal static bool HasAirRoute(Pawn actor,IntVec3 destination,ushort[] grid=null)
+        {
+            if (!IsReady || actor==null || !actor.Spawned || actor.Map==null ||
+                !destination.InBounds(actor.Map) || !Registered(actor)) return false;
+            var map=actor.Map;
+            int w=map.Size.x,h=map.Size.z;
+            grid=grid??Build(map,actor);
+            if(grid.Length!=checked(w*h))return false;
+            int start=actor.Position.z*w+actor.Position.x,goal=destination.z*w+destination.x;
+            if(grid[goal]>=FootprintClearance.BlockedCost)return false;
+            var result=FootprintPathSearch.Find(w,h,start,goal,
+                (a,b)=>FootprintClearance.CanStep(grid,w,h,a%w,a/w,b%w,b/w),3000,out var path);
+            return result==FootprintPathSearch.Status.Found && path.Count<=40;
+        }
+
         private static bool AirPlacement(Map map, Pawn actor, IntVec3 center)
         {
             int r = Radius(actor.def);

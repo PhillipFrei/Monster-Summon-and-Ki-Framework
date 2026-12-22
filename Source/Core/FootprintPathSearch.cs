@@ -24,6 +24,13 @@ namespace MSKF
             Func<int,int,bool> canStep,int budget,out List<int> path) =>
             Search(width,height,start,isGoal,c=>0L,canStep,budget,out path);
 
+        // Admissible lower bound to the entire square contact ring.
+        public static Status FindContact(int width,int height,int start,int targetX,int targetZ,int ring,
+            Func<int,bool> isGoal,Func<int,int,bool> canStep,int budget,out List<int> path) =>
+            Search(width,height,start,isGoal,c=>10L*Math.Max(0L,
+                Math.Max(Math.Abs((long)c%width-targetX),Math.Abs((long)c/width-targetZ))-ring),
+                canStep,budget,out path);
+
         private static Status Search(int width,int height,int start,Func<int,bool> isGoal,
             Func<int,long> heuristic,Func<int,int,bool> canStep,int budget,out List<int> path)
         {

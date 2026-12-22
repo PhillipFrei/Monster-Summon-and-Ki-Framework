@@ -23,6 +23,9 @@ namespace MSKF
         private readonly Dictionary<ThingDef, int> radii = new Dictionary<ThingDef, int>();
         private readonly List<Pawn> registered = new List<Pawn>();
         private int cachedTick = int.MinValue;
+        private int smallGridTick = int.MinValue;
+        private ushort[] smallGrid = Array.Empty<ushort>();
+        private int previewTick = int.MinValue, previewsThisTick;
         private readonly Dictionary<Pawn, int> lastLog = new Dictionary<Pawn, int>();
 
         public FootprintCollision(Map map) : base(map) { }
@@ -251,11 +254,68 @@ namespace MSKF
 
         // Reuse Alpha.7's snapshot for perimeter goal selection, including radius-zero
         // ordinary attackers; the native path request itself remains separate.
-        internal ushort[] BuildMeleeClearance(Pawn pawn)
+        internal ushort[] BuildMeleeClearance(Pawn pawn, bool preview = false)
         {
-            if (pawn == null || !ActiveFor(pawn) || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.Map != map)
+            if (pawn == null || (!preview && !ActiveFor(pawn)) || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.Map != map)
                 return Array.Empty<ushort>();
             return BuildClearanceSnapshot(pawn, RadiusFor(pawn));
+        }
+
+        // A radius-zero normal walker keeps native door, terrain, danger and
+        // pawn costs. Only the occupied cells of grounded large profiles are added.
+        internal bool NeedsSmallPathClearance(Pawn pawn)
+        {
+            if (pawn == null || playerPathingFaulted || !FootprintPathing.IsReady ||
+                pawn.Map != map || RadiusFor(pawn) != 0 ||
+                pawn.flight?.Flying == true && pawn.CurJob?.flying == true) return false;
+            RefreshRegistered();
+            bool any=false;
+            foreach (var other in registered)
+            {
+                if(other==pawn||(!LowFlightCollision.IsLarge(other)&&GroundMeleeCombat.Radius(other.def)==0))continue;
+                int r=RadiusFor(other);
+                if(r==0)continue;
+                // Do not trap a pawn already overlapped by a spawned/landed
+                // creature. Its live gate still forbids increasing overlap.
+                if(FootprintMath.Contains(other.Position.x,other.Position.z,pawn.Position.x,pawn.Position.z,r))return false;
+                any=true;
+            }
+            return any;
+        }
+
+        internal ushort[] BuildSmallPathClearance(Pawn pawn)
+        {
+            if (!NeedsSmallPathClearance(pawn)) return Array.Empty<ushort>();
+            int tick=Find.TickManager.TicksGame;
+            if (smallGridTick == tick) return smallGrid;
+            int width=map.Size.x,height=map.Size.z;
+            if(map.cellIndices.NumGridCells!=checked(width*height) ||
+                map.cellIndices.CellToIndex(new IntVec3(width-1,0,height-1))!=width*height-1 ||
+                (width>1 && map.cellIndices.CellToIndex(new IntVec3(1,0,0))!=1) ||
+                (height>1 && map.cellIndices.CellToIndex(new IntVec3(0,0,1))!=width))
+                throw new NotSupportedException("Unexpected small-pawn grid layout.");
+            var grid=new ushort[width*height];
+            foreach(var other in registered)
+            {
+                if(!LowFlightCollision.IsLarge(other)&&GroundMeleeCombat.Radius(other.def)==0)continue;
+                int r=RadiusFor(other);
+                if(r==0)continue;
+                var c=other.Position;
+                for(int z=Math.Max(0,c.z-r);z<=Math.Min(height-1,c.z+r);z++)
+                    for(int x=Math.Max(0,c.x-r);x<=Math.Min(width-1,c.x+r);x++)
+                        grid[z*width+x]=FootprintClearance.BlockedCost;
+            }
+            smallGrid=grid;smallGridTick=tick;
+            return grid;
+        }
+
+        // Hard per-map cap for speculative combat target checks; actual jobs are not capped here.
+        internal bool SpendCombatPreview()
+        {
+            int tick=Find.TickManager.TicksGame/30;
+            if(tick!=previewTick){previewTick=tick;previewsThisTick=0;}
+            if(previewsThisTick>=6)return false;
+            previewsThisTick++;return true;
         }
 
         private ushort[] BuildClearanceSnapshot(Pawn pawn, int radius)

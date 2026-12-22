@@ -10,7 +10,7 @@ namespace MSKF
     public sealed class FrameworkMod : Mod
     {
         public const string PackageId = "phillipfrei.mskf.core";
-        public const string Version = "0.0.1-alpha.16.1";
+        public const string Version = "0.0.1-alpha.16.2";
 
         public FrameworkMod(ModContentPack content) : base(content)
         {
@@ -47,6 +47,7 @@ namespace MSKF
                 FlightHealth.Install(profiles);
                 GroundMeleeCombat.Install(profiles);
                 FlightCombatAI.Install(profiles);
+                CombatReachability.Install();
                 CreatureGizmos.Register(PlayerAuraGizmos.Build);
                 CreatureGizmos.Register(FootprintOverlay.BuildGizmos);
                 CreatureGizmos.Install(profiles);

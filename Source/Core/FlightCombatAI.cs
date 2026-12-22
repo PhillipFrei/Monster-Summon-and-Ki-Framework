@@ -100,15 +100,26 @@ namespace MSKF
             var a=pawn.Position; var b=enemy.Position;
             int ar=gate.RadiusFor(pawn),br=gate.RadiusFor(enemy);
             if(enemy.flight?.Flying==true)return IntVec3.Invalid;
+            ushort[] airGrid=null;
             foreach(var c in FlightCombatMath.MeleeLandingCandidates(a.x,a.z,ar,b.x,b.z,br))
             {
                 var cell=new IntVec3(c.x,0,c.z);
                 if(!SafeLanding(pawn,cell))continue;
                 if(MeleeReachMath.TryContact(c.x,c.z,ar,b.x,b.z,br,
-                    (x,z)=>gate.ClearMeleeCell(new IntVec3(x,0,z),pawn,enemy),out _,out _,out _,out _))
+                    (x,z)=>gate.ClearMeleeCell(new IntVec3(x,0,z),pawn,enemy),out _,out _,out _,out _) && LowFlightCollision.HasAirRoute(pawn,cell,
+                        airGrid??(airGrid=LowFlightCollision.Build(pawn.Map,pawn))))
                     return cell;
             }
             return IntVec3.Invalid;
+        }
+
+        // Used only by native fight-job reachability preview, not ordinary
+        // path requests. A valid landing without a legal approach is insufficient.
+        internal static bool CanReachByFlight(Pawn pawn,Pawn enemy)
+        {
+            if(!CanLaunch(pawn)||!ValidEnemy(pawn,enemy)||enemy.flight?.Flying==true)return false;
+            if(retries.TryGetValue(pawn,out var retry)&&Find.TickManager.TicksGame<retry.next)return false;
+            return ChooseMeleeLanding(pawn,enemy).IsValid;
         }
 
         private static void AfterFightJob(Pawn __0,ref Job __result)
@@ -137,7 +148,7 @@ namespace MSKF
                         // Preserve the exact native ranged/ability positioning cell.
                         var c=__result.targetA.Cell;
                         if(FlightCombatMath.WorthFlight(FlightCombatMath.Distance(pawn.Position.x,pawn.Position.z,c.x,c.z)) &&
-                            SafeLanding(pawn,c))landing=c;
+                            SafeLanding(pawn,c) && LowFlightCollision.HasAirRoute(pawn,c))landing=c;
                     }
                     if(landing.IsValid)
                     {

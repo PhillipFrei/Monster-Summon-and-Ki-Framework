@@ -207,7 +207,8 @@ namespace MSKF
                     { EndJobWith(JobCondition.Incompletable); return; }
                     // Select a reachable perimeter cell using Alpha.7's clearance grid.
                     // Native movement executes the individual legal steps.
-                    var status = FootprintPathSearch.FindAny(width, height, start,
+                    var status = FootprintPathSearch.FindContact(width, height, start, targetAt.x,targetAt.z,
+                        Gate.RadiusFor(pawn)+Gate.RadiusFor(target)+1,
                         c => grid[c] < FootprintClearance.BlockedCost && Contact(Cell(c,width),out _,out _),
                         (a,b) => FootprintClearance.CanStep(grid,width,height,a%width,a/width,b%width,b/width),
                         Budget, out route);
