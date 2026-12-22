@@ -126,6 +126,12 @@ internal static class LowFlightTests
             aiJobs.Any(j=>V(j,"defName")=="MSKF_FlightAIMelee"&&V(j,"driverClass")=="MSKF.FootprintMeleeJob"),
             "reuse existing native flight and ground melee drivers");
         Check(profiles.Count(p=>V(p,"autonomousLowFlightCombat")=="true")==5,"AI scoped to five flyers");
+        Check(profiles.Count(p=>V(p,"unifiedMeleeCombat")=="true")==8 &&
+            profiles.Where(p=>V(p,"unifiedMeleeCombat")=="true").All(p=>V(p,"experimentalGroundCollision")=="true"),
+            "unified ground melee scoped to eight large profiles");
+        var combat=XDocument.Load(Path.Combine(mods,"MonsterSummonAndKiFramework","1.7","Defs","CombatMeleeJobs.xml")).Root.Element("JobDef");
+        Check(V(combat,"defName")=="MSKF_CombatFootprintMelee" && V(combat,"driverClass")=="MSKF.FootprintMeleeJob" &&
+            V(combat,"tryStartFlying")=="false","ground adapter reuses perimeter driver");
         Check(!FlightCombatMath.WorthFlight(5)&&FlightCombatMath.WorthFlight(6)&&FlightCombatMath.WorthFlight(20)&&
             !FlightCombatMath.WorthFlight(21),"flight bounds inclusive");
         Check(!FlightCombatMath.MeleeLandingCandidates(0,0,4,10,0,0).Any(),"near target remains on ground");

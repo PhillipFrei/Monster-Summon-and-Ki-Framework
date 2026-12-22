@@ -16,6 +16,7 @@ namespace MSKF
         public int collisionLength = 1;
         public bool independentPlayerControl;
         public bool experimentalGroundCollision;
+        public bool unifiedMeleeCombat;
         public bool experimentalLowFlightCollision;
         public bool autonomousLowFlightCombat;
         // Opt-in capacity for large landings, independent of the provisional pawn stats.
@@ -78,6 +79,7 @@ namespace MSKF
             foreach (var error in LandingObstacles.ConfigErrors(this)) yield return error;
             foreach (var error in FlightHealth.ConfigErrors(this)) yield return error;
             foreach (var error in FlightCombatAI.ConfigErrors(this)) yield return error;
+            foreach (var error in GroundMeleeCombat.ConfigErrors(this)) yield return error;
             foreach (var error in SuppressionConfig.Errors(this)) yield return error;
             foreach (var error in PartAbilityRules.ConfigErrors(this)) yield return error;
             foreach (var error in ProtectionRules.ConfigErrors(this)) yield return error;

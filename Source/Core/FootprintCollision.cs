@@ -30,9 +30,10 @@ namespace MSKF
         internal bool Active => active && Prefs.DevMode;
         internal bool PathingActive => Active && pathingActive;
         internal bool ActiveFor(Pawn pawn) => Active || LowFlightCollision.IsLarge(pawn) ||
+            GroundMeleeCombat.Radius(pawn?.def)>0 || GroundMeleeCombat.IsCombatActor(pawn) ||
             (PlayerFootprintOrders.IsPlayerJob(pawn) && PlayerFootprintOrders.IsPlayerActor(pawn));
         internal bool PathingActiveFor(Pawn pawn) => PathingActive ||
-            (!playerPathingFaulted && FootprintPathing.IsReady && LowFlightCollision.IsLarge(pawn)) ||
+            (!playerPathingFaulted && FootprintPathing.IsReady && (LowFlightCollision.IsLarge(pawn)||GroundMeleeCombat.Radius(pawn?.def)>0)) ||
             (!playerPathingFaulted && FootprintPathing.IsReady && PlayerFootprintOrders.IsPlayerJob(pawn) &&
             PlayerFootprintOrders.IsPlayerActor(pawn));
 
@@ -48,6 +49,8 @@ namespace MSKF
         {
             if (pawn == null || pawn.Dead || pawn.Downed || !pawn.Spawned || pawn.Map != map || LowFlightCollision.InFlight(pawn)) return 0;
             if (LowFlightCollision.IsLarge(pawn)) return LowFlightCollision.Radius(pawn.def);
+            int combat = GroundMeleeCombat.Radius(pawn.def);
+            if(combat>0) return combat;
             return (Active && radii.TryGetValue(pawn.def, out int r)) ? r : PlayerFootprintOrders.RadiusFor(pawn.def);
         }
 
@@ -175,8 +178,8 @@ namespace MSKF
             {
                 if (meleeJob == null)
                 {
-                    // Ordinary walkers must not enter the footprint of a landed flight prototype.
-                    if (state == null || !state.BlockedByLandedFlight(___pawn, ___nextCell)) return true;
+                    // Ordinary walkers must not enter a registered grounded monster footprint.
+                    if (state == null || !state.BlockedByActiveMonster(___pawn, ___nextCell)) return true;
                     __instance.StopDead();
                     ___pawn.jobs?.curDriver?.Notify_PatherFailed();
                     return false;
@@ -191,7 +194,8 @@ namespace MSKF
             {
                 if (meleeJob != null)
                 {
-                    if (!meleeJob.PermitsStep(___nextCell)) reason = "native detour outside melee approach edge";
+                    if (!meleeJob.AllowsMovement()) reason = "melee movement part unavailable";
+                    else if (!meleeJob.PermitsStep(___nextCell)) reason = "native detour outside melee approach edge";
                     else if (!state.CanStepForMelee(___pawn, ___pawn.Position, ___nextCell))
                         reason = "melee approach edge no longer clear";
                     else return true;
@@ -355,13 +359,13 @@ namespace MSKF
             Log.Message("[MSKF] Footprint BLOCK: " + pawn.def.defName + " -> " + cell + " (" + reason + ")");
         }
 
-        private bool BlockedByLandedFlight(Pawn pawn, IntVec3 next)
+        private bool BlockedByActiveMonster(Pawn pawn, IntVec3 next)
         {
             if (next == pawn.Position || pawn.flight?.Flying == true && pawn.CurJob?.flying == true) return false;
             RefreshRegistered();
             foreach (var other in registered)
             {
-                if (other == pawn || !LowFlightCollision.IsLarge(other) || LowFlightCollision.InFlight(other)) continue;
+                if (other == pawn || (!LowFlightCollision.IsLarge(other) && GroundMeleeCombat.Radius(other.def)==0) || LowFlightCollision.InFlight(other)) continue;
                 int radius = RadiusFor(other);
                 if (radius > 0 && FootprintMath.BlocksOverlap(pawn.Position.x, pawn.Position.z,
                     next.x, next.z, 0, other.Position.x, other.Position.z, radius)) return true;

@@ -78,6 +78,7 @@
     <drawWidth>3</drawWidth><drawHeight>3</drawHeight>
     <collisionWidth>3</collisionWidth><collisionLength>3</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <unifiedMeleeCombat>true</unifiedMeleeCombat>
     <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
     <experimentalProjectileFootprint>true</experimentalProjectileFootprint>
     <experimentalExplosionFootprint>true</experimentalExplosionFootprint>
@@ -176,6 +177,7 @@
     <drawWidth>5</drawWidth><drawHeight>5</drawHeight>
     <collisionWidth>5</collisionWidth><collisionLength>5</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <unifiedMeleeCombat>true</unifiedMeleeCombat>
     <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
     <experimentalProjectileFootprint>true</experimentalProjectileFootprint>
     <experimentalExplosionFootprint>true</experimentalExplosionFootprint>
@@ -261,6 +263,7 @@
     <drawWidth>7</drawWidth><drawHeight>7</drawHeight>
     <collisionWidth>7</collisionWidth><collisionLength>7</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <unifiedMeleeCombat>true</unifiedMeleeCombat>
     <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
     <experimentalProjectileFootprint>true</experimentalProjectileFootprint>
     <experimentalExplosionFootprint>true</experimentalExplosionFootprint>
@@ -346,6 +349,7 @@
     <drawWidth>9</drawWidth><drawHeight>9</drawHeight>
     <collisionWidth>9</collisionWidth><collisionLength>9</collisionLength>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <unifiedMeleeCombat>true</unifiedMeleeCombat>
     <experimentalDirectionalCombat>true</experimentalDirectionalCombat>
     <experimentalProjectileFootprint>true</experimentalProjectileFootprint>
     <experimentalExplosionFootprint>true</experimentalExplosionFootprint>
@@ -401,6 +405,7 @@
     <allowGround>true</allowGround><allowLowFlight>true</allowLowFlight>
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <unifiedMeleeCombat>true</unifiedMeleeCombat>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
     <autonomousLowFlightCombat>true</autonomousLowFlightCombat>
     <landingCrushMaxHitPoints>200</landingCrushMaxHitPoints>
@@ -432,6 +437,7 @@
     <allowGround>true</allowGround><allowLowFlight>true</allowLowFlight>
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <unifiedMeleeCombat>true</unifiedMeleeCombat>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
     <autonomousLowFlightCombat>true</autonomousLowFlightCombat>
     <landingCrushMaxHitPoints>300</landingCrushMaxHitPoints>
@@ -463,6 +469,7 @@
     <allowGround>true</allowGround><allowLowFlight>true</allowLowFlight>
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <unifiedMeleeCombat>true</unifiedMeleeCombat>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
     <autonomousLowFlightCombat>true</autonomousLowFlightCombat>
     <landingCrushMaxHitPoints>450</landingCrushMaxHitPoints>
@@ -494,6 +501,7 @@
     <allowGround>true</allowGround><allowLowFlight>true</allowLowFlight>
     <allowHighFlight>false</allowHighFlight><allowJump>false</allowJump>
     <experimentalGroundCollision>true</experimentalGroundCollision>
+    <unifiedMeleeCombat>true</unifiedMeleeCombat>
     <experimentalLowFlightCollision>true</experimentalLowFlightCollision>
     <autonomousLowFlightCombat>true</autonomousLowFlightCombat>
     <landingCrushMaxHitPoints>600</landingCrushMaxHitPoints>

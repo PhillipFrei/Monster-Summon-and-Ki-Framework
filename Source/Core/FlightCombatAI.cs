@@ -151,7 +151,7 @@ namespace MSKF
                 }
                 // Large flyers cannot use vanilla center-touch melee on the ground.
                 // Reuse Alpha.8.1's single native strike with its existing bounded approach.
-                if(melee && LowFlightCollision.IsLarge(pawn) && enemy.flight?.Flying!=true &&
+                if(melee && !GroundMeleeCombat.Pair(pawn,enemy) && LowFlightCollision.IsLarge(pawn) && enemy.flight?.Flying!=true &&
                     AllowsGround(pawn,"melee") && now>=retry.groundNext)
                 {
                     var replacement=JobMaker.MakeJob(meleeDef,enemy,600,false);

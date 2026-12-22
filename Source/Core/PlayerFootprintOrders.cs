@@ -92,6 +92,7 @@ namespace MSKF
                 victim.Spawned && !victim.Dead && !victim.Downed && victim.Map==___pawn.Map && ___pawn.HostileTo(victim))
             {
                 if(!AllowsPart(___pawn,"melee")){__result=false;return false;}
+                if(GroundMeleeCombat.Pair(___pawn,victim)) return true; // unified StartJob adapter handles the native order
                 __0.def=meleeDef;
                 Log.Message("[MSKF] Player perimeter melee order: "+___pawn.ThingID+" -> "+victim.ThingID);
             }

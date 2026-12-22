@@ -60,6 +60,15 @@ internal static class MeleeReachTests
                 ==FootprintPathSearch.Status.Found && found.Count>0 && GoalAt(found[^1]) &&
                 !found.Contains(15*w+15-r-1));
         }
+        // Reciprocal contact between every supported size pair. No synthetic center overlap.
+        for(int ar=0;ar<=4;ar++)
+            for(int br=0;br<=4;br++)
+            {
+                int d=ar+br+1;
+                Check(Contact(0,0,ar,d,0,br)&&Contact(d,0,br,0,0,ar));
+                Check(!Contact(0,0,ar,d-1,0,br)&&!Contact(0,0,ar,d+1,0,br));
+                Check(Contact(0,0,ar,d,d,br)&&Contact(d,d,br,0,0,ar));
+            }
         Console.WriteLine("Melee reach and multi-goal approach: "+n+"/"+n+" checks passed.");
     }
 }

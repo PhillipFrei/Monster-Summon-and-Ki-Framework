@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>MSKF_CombatFootprintMelee</defName>
+    <driverClass>MSKF.FootprintMeleeJob</driverClass>
+    <reportString>melee attacking TargetA at its reachable perimeter.</reportString>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <casualInterruptible>false</casualInterruptible>
+    <collideWithPawns>true</collideWithPawns>
+    <tryStartFlying>false</tryStartFlying>
+  </JobDef>
+</Defs>

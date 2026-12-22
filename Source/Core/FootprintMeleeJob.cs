@@ -13,7 +13,7 @@ namespace MSKF
     {
         private List<int> route;
         private IntVec3 targetAt, expected;
-        private int index, failures, retryAt, deadline, startedAt;
+        private int index, failures, retryAt, deadline, startedAt, attackCount;
         private bool travelling, submitted, started;
         private const int Budget = 12000;
         private Pawn Victim => job.targetA.Thing as Pawn;
@@ -61,10 +61,32 @@ namespace MSKF
             actor.jobs.StartJob(JobMaker.MakeJob(def, victim), JobCondition.InterruptForced);
         }
 
-        public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
+        public override bool TryMakePreToilReservations(bool errorOnFailed) =>
+            !UnifiedOrder || GroundMeleeCombat.Pair(pawn,Victim);
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Collections.Look(ref route,"mskfMeleeRoute",LookMode.Value);
+            Scribe_Values.Look(ref targetAt,"mskfMeleeTargetAt",IntVec3.Invalid);
+            Scribe_Values.Look(ref expected,"mskfMeleeExpected",IntVec3.Invalid);
+            Scribe_Values.Look(ref index,"mskfMeleeIndex",0);
+            Scribe_Values.Look(ref failures,"mskfMeleeFailures",0);
+            Scribe_Values.Look(ref retryAt,"mskfMeleeRetryAt",0);
+            Scribe_Values.Look(ref deadline,"mskfMeleeStepDeadline",0);
+            Scribe_Values.Look(ref startedAt,"mskfMeleeStartedAt",0);
+            Scribe_Values.Look(ref attackCount,"mskfMeleeAttackCount",0);
+            Scribe_Values.Look(ref travelling,"mskfMeleeTravelling",false);
+            Scribe_Values.Look(ref submitted,"mskfMeleeSubmitted",false);
+            Scribe_Values.Look(ref started,"mskfMeleeStarted",false);
+        }
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            AddFinishAction(condition => { if (AIOrder && condition != JobCondition.Succeeded) MarkAIFailure(); });
+            AddFinishAction(condition =>
+            {
+                if (AIOrder && condition != JobCondition.Succeeded) MarkAIFailure();
+                if (UnifiedOrder && !PlayerOrder && (condition==JobCondition.Incompletable||condition==JobCondition.Errored))
+                    MarkAIFailure();
+            });
             var toil = ToilMaker.MakeToil("MSKF footprint melee");
             toil.defaultCompleteMode = ToilCompleteMode.Never;
             toil.tickIntervalAction = delta => Advance();
@@ -72,14 +94,15 @@ namespace MSKF
         }
 
         private bool AIOrder => FlightCombatAI.IsMeleeJob(job);
+        private bool UnifiedOrder => GroundMeleeCombat.IsCombatJob(job);
         private bool PlayerOrder => job?.playerForced == true;
-        internal bool AllowsMelee() => PlayerOrder ? PlayerFootprintOrders.AllowsPart(pawn,"melee") : AIOrder ? FlightCombatAI.AllowsGround(pawn,"melee") : PartAbilityGate.Allows(pawn,"melee");
-        private bool AllowsMove() => PlayerOrder ? PlayerFootprintOrders.AllowsPart(pawn,"groundMove") : AIOrder ? FlightCombatAI.AllowsGround(pawn,"groundMove") : PartAbilityGate.Allows(pawn,"groundMove");
+        internal bool AllowsMelee() => UnifiedOrder ? GroundMeleeCombat.AllowsPart(pawn,"melee") : PlayerOrder ? PlayerFootprintOrders.AllowsPart(pawn,"melee") : AIOrder ? FlightCombatAI.AllowsGround(pawn,"melee") : PartAbilityGate.Allows(pawn,"melee");
+        internal bool AllowsMovement() => UnifiedOrder ? GroundMeleeCombat.AllowsPart(pawn,"groundMove") : PlayerOrder ? PlayerFootprintOrders.AllowsPart(pawn,"groundMove") : AIOrder ? FlightCombatAI.AllowsGround(pawn,"groundMove") : PartAbilityGate.Allows(pawn,"groundMove");
 
         internal bool Matches(Pawn target)
         {
             var gate = Gate;
-            return gate != null && (PlayerOrder ? PlayerFootprintOrders.IsPlayerActor(pawn) : AIOrder ? FlightCombatAI.EligibleActor(pawn) && LowFlightCollision.IsLarge(pawn) && pawn.flight?.Flying!=true && FlightCombatAI.ValidEnemy(pawn,target) && target.flight?.Flying!=true : gate.Active) && pawn.Spawned &&
+            return gate != null && (UnifiedOrder ? GroundMeleeCombat.Pair(pawn,target) : PlayerOrder ? PlayerFootprintOrders.IsPlayerActor(pawn) : AIOrder ? FlightCombatAI.EligibleActor(pawn) && LowFlightCollision.IsLarge(pawn) && pawn.flight?.Flying!=true && FlightCombatAI.ValidEnemy(pawn,target) && target.flight?.Flying!=true : gate.Active) && pawn.Spawned &&
                 !pawn.Dead && !pawn.Downed && target != null && target == Victim &&
                 target != pawn && target.Spawned && !target.Dead && !target.Downed &&
                 target.Map == pawn.Map && (!PlayerOrder || pawn.HostileTo(target)) && (gate.RadiusFor(pawn) > 0 || gate.RadiusFor(target) > 0);
@@ -100,7 +123,8 @@ namespace MSKF
             return true;
         }
 
-        internal bool PermitsStep(IntVec3 next) => travelling && next == expected;
+        internal bool PermitsStep(IntVec3 next) => travelling && next == expected &&
+            (!UnifiedOrder || GroundMeleeCombat.Pair(pawn,Victim));
         public override void Notify_PatherFailed() => Replan("native path failed or blocked");
 
         private void Replan(string reason)
@@ -112,7 +136,11 @@ namespace MSKF
             Log.Message("[MSKF] Footprint melee replan " + failures + "/3: " + reason);
         }
 
-        private void MarkAIFailure() { if (AIOrder) FlightCombatAI.GroundFailed(pawn); }
+        private void MarkAIFailure()
+        {
+            if (AIOrder) FlightCombatAI.GroundFailed(pawn);
+            if (UnifiedOrder && !PlayerOrder) GroundMeleeCombat.Failed(pawn,Victim);
+        }
 
         private void Advance()
         {
@@ -129,12 +157,14 @@ namespace MSKF
                 if (submitted)
                 {
                     if (pawn.stances.FullBodyBusy) return;
-                    if (!PlayerOrder) { EndJobWith(JobCondition.Succeeded); return; }
+                    if (!PlayerOrder || UnifiedOrder && job.maxNumMeleeAttacks>0 && attackCount>=job.maxNumMeleeAttacks)
+                    { EndJobWith(JobCondition.Succeeded); return; }
                     // Continue only native repeated strikes from live legal contact.
                     submitted=false; travelling=false; route=null; failures=0; startedAt=now;
                 }
+                if (UnifiedOrder && !PlayerOrder && GroundMeleeCombat.WaitingToRetry(pawn,target)) return;
                 if (!AllowsMelee() ||
-                    (!Contact(pawn.Position, out _, out _) && !AllowsMove()))
+                    (!Contact(pawn.Position, out _, out _) && !AllowsMovement()))
                 { pawn.pather.StopDead(); EndJobWith(JobCondition.Incompletable); return; }
                 if (now < retryAt) return;
                 if (travelling)
@@ -154,11 +184,12 @@ namespace MSKF
                     // In 1.7 TryMeleeAttack discards the TryStartCastOn return and can
                     // report success even when the verb refuses the cast. Use its native
                     // verb selector and the actual cast return instead.
-                    var verb = pawn.kindDef.canMeleeAttack ? pawn.meleeVerbs?.TryGetMeleeVerb(target) : null;
+                    var verb = UnifiedOrder ? GroundMeleeCombat.SelectVerb(pawn,target,job) :
+                        pawn.kindDef.canMeleeAttack ? pawn.meleeVerbs?.TryGetMeleeVerb(target) : null;
                     if (verb is Verb_MeleeAttack && verb.IsStillUsableBy(pawn) &&
                         verb.TryStartCastOn(target, false, true, false, false))
                     {
-                        submitted = true;
+                        submitted = true; attackCount++;
                         Log.Message("[MSKF] Native melee submitted at footprint contact " + from + " -> " + to);
                     }
                     else Replan("native melee refused");
